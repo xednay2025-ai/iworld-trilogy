@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROTOCOL iGOD</title>
+<style>
+:root{--v:#05070a;--deep:#080d13;--p:#0d141d;--p2:#111b26;--l:#1b2735;--l2:#293b4e;--l3:#3b5468;
+--a:#00ff9c;--ad:#0a6b48;--ag:rgba(0,255,156,.13);--c:#22d3ee;--cd:#0d5a68;--m:#ff2d95;--md:#7a1247;
+--y:#ffb020;--yd:#7a5209;--r:#ff3b3b;--rd:#7a1616;--vi:#a78bfa;--vd:#4c3a8a;--lm:#b6ff3b;
+--w:#ece7dd;--o:#8fa1b3;--d:#5d7085;--f:#3d4d5e;
+--mono:ui-monospace,'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;--disp:'Space Grotesk','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--v);color:var(--w);font-family:var(--disp);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+.fx.scan{opacity:.35;background:repeating-linear-gradient(180deg,rgba(0,255,156,.02) 0 1px,transparent 1px 3px)}
+.fx.grain{opacity:.04;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fx.vig{background:radial-gradient(ellipse 125% 95% at 50% 40%,transparent 42%,rgba(2,4,6,.8) 100%)}
+*{scrollbar-width:thin;scrollbar-color:var(--ad) var(--deep)}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--deep)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0d7a54,#0a4a52);border:2px solid var(--deep)}
+.intro{position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at 50% 30%,#0d1620,#04060a 75%);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
+.intro.hidden{display:none}
+.introin{max-width:640px;width:100%;animation:fadeUp .8s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.ititle{font-family:var(--mono);font-size:clamp(28px,7vw,48px);font-weight:700;letter-spacing:.08em;background:linear-gradient(100deg,var(--a),var(--c) 45%,var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.islogan{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--d);margin-top:12px}
+.itext{margin-top:24px;font-size:14.5px;line-height:1.78;color:var(--o)}
+.itext p+p{margin-top:12px}.itext b{color:var(--w)}.itext .hl{color:var(--a);font-weight:600}.itext .hl2{color:var(--m);font-weight:600}
+.ibox{margin-top:16px;padding:14px 16px;background:rgba(0,255,156,.04);border:1px solid var(--ad);border-left:3px solid var(--a)}
+.ibox.m{background:rgba(255,45,149,.04);border-color:var(--md);border-left-color:var(--m)}
+.ibox.y{background:rgba(255,176,32,.04);border-color:var(--yd);border-left-color:var(--y)}
+.ibox .bl{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--a);margin-bottom:7px}
+.ibox.m .bl{color:var(--m)}.ibox.y .bl{color:var(--y)}
+.ibox p{font-size:12.5px;line-height:1.65;color:var(--o)}.ibox p b{color:var(--w)}
+.i-phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-top:16px}
+.i-ph{padding:10px;background:rgba(13,20,29,.72);border:1px solid var(--l2);border-top:2px solid var(--pc)}
+.i-ph .n{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--pc)}
+.i-ph .dd{font-size:10px;color:var(--d);margin-top:4px;line-height:1.4}
+.idiff{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+.idiff button{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;padding:9px 13px;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer}
+.idiff button.on{background:var(--c);color:var(--v);border-color:var(--c)}
+.ibtn{margin-top:22px;padding:15px 34px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.2em;background:linear-gradient(100deg,var(--a),var(--c));color:var(--v);border:none;cursor:pointer;transition:.16s}
+.ibtn:hover{filter:brightness(1.1);box-shadow:0 0 28px rgba(0,255,156,.3);transform:translateY(-2px)}
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:9px;padding:7px 11px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(8,13,19,.98),rgba(8,13,19,.92));border-bottom:1px solid var(--l2);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:8px}
+.sig{width:22px;height:22px}.sig svg{width:100%;height:100%;display:block}
+.bn{font-weight:700;font-size:12px;letter-spacing:.13em;background:linear-gradient(92deg,var(--a),var(--c) 55%,var(--m));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hr2{font-family:var(--mono);font-size:11px;color:var(--a);border:1px solid var(--ad);padding:4px 8px;background:var(--ag)}
+.phase{font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;padding:5px 9px;border:1px solid var(--pc,var(--l2));color:var(--pc,var(--o));white-space:nowrap}
+.sp{flex:1}
+.hbtn{min-width:30px;height:28px;padding:0 7px;display:grid;place-items:center;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer;font-family:var(--mono);font-size:11px}
+.hbtn.on{background:var(--a);color:var(--v);border-color:var(--a)}.hbtn.off{color:var(--f);opacity:.6}
+.tbtn{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;padding:7px 10px;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer;white-space:nowrap}
+.tbtn.pri{color:var(--a);border-color:var(--ad);background:var(--ag)}.tbtn.dl{color:var(--y);border-color:var(--yd)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.resbar{display:flex;overflow-x:auto;border-bottom:1px solid var(--l);background:rgba(13,20,29,.95);position:sticky;top:43px;z-index:55}
+.res{flex:1 0 auto;min-width:96px;padding:6px 9px;border-right:1px solid var(--l);border-bottom:2px solid var(--rc,var(--f))}
+.res .rk{font-family:var(--mono);font-size:7.5px;letter-spacing:.11em;color:var(--d);text-transform:uppercase;white-space:nowrap}
+.res .rv{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--rc,var(--w));margin-top:1px;white-space:nowrap}
+.res .rd{font-family:var(--mono);font-size:7.5px;color:var(--d);white-space:nowrap}
+.res .rd.up{color:var(--a)}.res .rd.dn{color:var(--r)}
+.susrow{display:flex;overflow-x:auto;background:#060a0e;border-bottom:1px solid var(--l2);position:sticky;top:86px;z-index:54}
+.sm{flex:1 0 auto;min-width:92px;padding:4px 8px;border-right:1px solid var(--l)}
+.sm .st{display:flex;justify-content:space-between;font-family:var(--mono);font-size:7.5px;color:var(--o)}
+.sm .st b{color:var(--sc)}
+.bar{height:3px;background:#0a1017;border:1px solid #16202c;margin-top:2px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sc);transition:width .3s}
+.sm.hot{animation:hp 1.1s infinite}
+@keyframes hp{0%,100%{background:rgba(255,59,59,.05)}50%{background:rgba(255,59,59,.17)}}
+.tokstate{display:flex;align-items:center;gap:8px;padding:5px 11px;background:#070b10;border-bottom:1px solid var(--l);font-family:var(--mono);font-size:8.5px;position:sticky;top:117px;z-index:53;overflow-x:auto;white-space:nowrap;flex-wrap:wrap}
+.tokstate .badge{padding:3px 7px;border:1px solid var(--tc);color:var(--tc);letter-spacing:.11em;font-weight:700}
+.tokstate .info{color:var(--d)}.tokstate .info b{color:var(--o)}
+nav{display:flex;overflow-x:auto;background:#080d13;border-bottom:1px solid var(--l2);position:sticky;top:143px;z-index:52}
+nav button{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.09em;padding:9px 12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--d);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--a);border-bottom-color:var(--a);background:var(--ag)}
+main{padding:12px;max-width:1180px;margin:0 auto;position:relative;z-index:10}
+.pane{display:none}.pane.on{display:block;animation:fi .3s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(155deg,var(--p),#080d13);border:1px solid var(--l2);margin-bottom:10px;position:relative}
+.card::after{content:'';position:absolute;top:0;left:0;width:11px;height:11px;border-top:1px solid var(--ad);border-left:1px solid var(--ad);pointer-events:none}
+.ch2{padding:8px 11px;border-bottom:1px solid var(--l);font-family:var(--mono);font-size:9px;letter-spacing:.13em;background:rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+.ch2 .tg{margin-left:auto;color:var(--d);font-size:8px}
+.cb{padding:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.brow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:9px;background:var(--p2);border:1px solid var(--l);transition:.14s;position:relative;overflow:hidden;margin-bottom:6px}
+.brow::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--bc,var(--f))}
+.brow.can{border-color:#25404a}.brow.can:hover{border-color:var(--ad);transform:translateX(2px)}
+.brow.lock{opacity:.42}
+.brow.sg{border-color:var(--md);background:linear-gradient(150deg,#1a1024,#0b0f18)}
+.brow.active{border-color:var(--cd);background:linear-gradient(150deg,#0a1a20,#080d13)}
+.brow.done{border-color:var(--ad);background:linear-gradient(150deg,#0f1f19,#0b1118)}
+.bcode{width:34px;height:34px;display:grid;place-items:center;font-family:var(--mono);font-size:8px;font-weight:700;color:var(--bc);border:1px solid var(--bc);background:rgba(0,0,0,.32);flex-shrink:0}
+.binfo{min-width:0}
+.bname{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.3}
+.bname em{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--a);background:var(--ag);padding:1px 4px}
+.bname .star{color:var(--m);font-size:10px}
+.bstats{font-family:var(--mono);font-size:8.5px;color:var(--o);margin-top:3px;line-height:1.5}
+.bstats .g{color:var(--a)}.bstats .r{color:var(--r)}.bstats .y{color:var(--y)}.bstats .i{color:var(--c)}.bstats .m{color:var(--m)}
+.bdesc{font-size:10px;color:var(--d);margin-top:2px;line-height:1.4}
+.bbuy{min-width:82px;text-align:center;line-height:1.3;font-family:var(--mono);font-size:9px;font-weight:700;padding:8px 9px;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer}
+.bbuy small{display:block;font-size:7.5px;opacity:.72;margin-top:2px;font-weight:400}
+.brow.can .bbuy{color:var(--a);border-color:var(--ad);background:var(--ag)}
+.brow.sg.can .bbuy{color:var(--m);border-color:var(--md)}
+.brow.active .bbuy{color:var(--r);border-color:var(--rd)}
+.bbuy:disabled{opacity:.4;cursor:not-allowed}
+.prog{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--cd),var(--c));transition:width .5s}
+.note{font-family:var(--mono);font-size:9px;color:var(--d);line-height:1.65;margin-top:8px}
+.note b{color:var(--y)}.note.g b{color:var(--a)}
+.hr{height:1px;background:var(--l);margin:9px 0}
+.kv{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;padding:3px 0}
+.kv span{color:var(--d)}.kv b{color:var(--w);font-weight:500}
+.kv b.g{color:var(--a)}.kv b.r{color:var(--r)}.kv b.y{color:var(--y)}.kv b.m{color:var(--m)}.kv b.i{color:var(--c)}
+canvas#map{display:block;width:100%;height:218px;background:#04070a;border-bottom:1px solid var(--l)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:7px 11px;background:rgba(0,0,0,.2)}
+.lg{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:7.5px;color:var(--o)}
+.lg i{width:7px;height:7px;display:block;background:var(--c)}
+.obj{display:flex;gap:8px;padding:5px 0;font-size:12px;align-items:flex-start;border-bottom:1px dashed #17222e}
+.obj:last-child{border:none}
+.obj .mk{width:15px;height:15px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--l2);font-family:var(--mono);font-size:9px;color:var(--d);margin-top:1px}
+.obj.ok .mk{background:var(--a);color:var(--v);border-color:var(--a)}
+.obj.ok .tx{color:var(--d);text-decoration:line-through}
+.obj.cur .mk{border-color:var(--y);color:var(--y)}
+.obj .hint{display:block;font-family:var(--mono);font-size:8px;color:var(--f);margin-top:2px}
+.deter-bar{height:8px;background:#0a1017;border:1px solid var(--l2);position:relative;overflow:hidden;margin:7px 0}
+.deter-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--rd),var(--y),var(--a));transition:width .4s}
+.advisor{position:fixed;bottom:12px;left:12px;max-width:min(460px,calc(100vw - 24px));z-index:100;background:rgba(8,13,19,.97);border:1px solid var(--ad);border-left:3px solid var(--a);padding:12px 14px;backdrop-filter:blur(10px);display:none}
+.advisor.on{display:block}
+.advisor .ah{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--a);margin-bottom:6px}
+.advisor .at{font-size:12.5px;line-height:1.65;color:var(--w)}
+.advisor .ac{display:flex;gap:6px;margin-top:8px}
+.advisor .ab{font-family:var(--mono);font-size:9px;padding:5px 9px;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer}
+.scrim{position:fixed;inset:0;z-index:200;background:rgba(3,5,8,.88);display:none;place-items:center;padding:16px;backdrop-filter:blur(6px);overflow-y:auto}
+.scrim.on{display:grid}
+.modal{max-width:470px;width:100%;background:linear-gradient(160deg,#111a24,#080c12);border:1px solid var(--l2);animation:mu .3s;margin:auto;position:relative}
+@keyframes mu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.modal::before,.modal::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none}
+.modal::before{top:-1px;left:-1px;border-top:2px solid var(--mc,var(--y));border-left:2px solid var(--mc,var(--y))}
+.modal::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--mc,var(--y));border-right:2px solid var(--mc,var(--y))}
+.mh2{padding:11px 14px;border-bottom:1px solid var(--l);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mc,var(--y))}
+.mb2{padding:14px}.mb2 p{font-size:13px;line-height:1.65}.mb2 p+p{margin-top:9px}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.choice{display:block;width:100%;text-align:left;padding:10px 12px;background:var(--p2);border:1px solid var(--l2);cursor:pointer;color:var(--w)}
+.choice:hover:not(:disabled){border-color:var(--mc,var(--a));transform:translateX(3px)}
+.choice:disabled{opacity:.38;cursor:not-allowed}
+.choice .cl{font-size:12px;font-weight:600}
+.choice .cd2{font-family:var(--mono);font-size:8.5px;color:var(--o);margin-top:3px}
+.choice .cp{font-family:var(--mono);font-size:9px;color:var(--mc,var(--a));margin-top:3px;font-weight:700}
+.mg{padding:12px;background:linear-gradient(150deg,#0a1017,#070b10);border:1px solid var(--l2);margin-top:8px}
+.mg-title{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--c);margin-bottom:8px}
+.lau-schemes{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-bottom:9px}
+.lau-sch{padding:9px;background:var(--p2);border:1px solid var(--l);cursor:pointer;text-align:left}
+.lau-sch.on{border-color:var(--a);background:var(--ag)}
+.lau-sch .n{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--w)}
+.lau-sch.on .n{color:var(--a)}
+.lau-sch .dd{font-family:var(--mono);font-size:7.5px;color:var(--d);margin-top:3px}
+.slider-row{display:flex;align-items:center;gap:9px;margin:9px 0}
+.slider-row label{font-family:var(--mono);font-size:8.5px;color:var(--o);min-width:50px}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:linear-gradient(90deg,var(--yd),var(--ad));outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--a);cursor:pointer;border:2px solid var(--v)}
+.slider-row .val{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--a);min-width:60px;text-align:right}
+.lau-layers{display:flex;gap:5px;margin:9px 0}
+.lau-layer{flex:1;height:26px;background:#0a1017;border:1px solid var(--l);position:relative;overflow:hidden}
+.lau-layer .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--yd),var(--a));transition:width .35s}
+.lau-layer .lb{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:7.5px;color:var(--w);z-index:2}
+.lau-layer.check{border-color:var(--r);animation:hp .6s infinite}
+.lau-layer.fail{border-color:var(--r)}
+.lau-layer.fail .fill{background:linear-gradient(90deg,var(--rd),var(--r))}
+.lau-log{font-family:var(--mono);font-size:9px;color:var(--d);min-height:30px;line-height:1.6;margin-top:6px}
+.lau-log .ok{color:var(--a)}.lau-log .bad{color:var(--r)}.lau-log .warn{color:var(--y)}
+.tstages{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;align-items:center}
+.tstage{font-family:var(--mono);font-size:7px;padding:2px 5px;border:1px solid var(--l2);color:var(--d)}
+.tstage.on{border-color:var(--c);color:var(--c);background:rgba(34,211,238,.12)}
+.tstage.done{border-color:var(--ad);color:var(--a);background:var(--ag)}
+.tarrow{color:var(--f);font-size:8px}
+.taskprog{height:6px;background:#0a1017;border:1px solid var(--l2);position:relative;overflow:hidden;margin:8px 0}
+.taskprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--cd),var(--c));transition:width .4s}
+.miracles{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px}
+.mir{padding:10px;background:var(--p2);border:1px solid var(--vd);cursor:pointer;text-align:left}
+.mir:disabled{opacity:.38;cursor:not-allowed}
+.mir .n{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--vi)}
+.mir .dd{font-size:10px;color:var(--o);margin-top:4px}
+.mir .c{font-family:var(--mono);font-size:8px;color:var(--d);margin-top:4px}
+.religions{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:6px}
+.rel{padding:10px;background:var(--p2);border:1px solid var(--l);cursor:pointer;text-align:left}
+.rel.on{border-color:var(--vi);background:rgba(167,139,250,.08)}
+.rel .n{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--w)}
+.rel.on .n{color:var(--vi)}
+.rel .dd{font-size:9.5px;color:var(--d);margin-top:4px}
+.chat{display:flex;flex-direction:column;height:340px}
+.msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%}.msg.user{align-self:flex-end}
+.msg .mh3{font-family:var(--mono);font-size:7.5px;letter-spacing:.11em;color:var(--d);margin-bottom:3px}
+.msg.user .mh3{color:var(--cd);text-align:right}
+.msg .mb3{font-size:12.5px;line-height:1.6;padding:8px 10px;background:var(--p);border-left:2px solid var(--m);color:var(--w)}
+.msg.user .mb3{background:var(--p2);border-left:none;border-right:2px solid var(--c);color:var(--o);text-align:right}
+.cur{display:inline-block;width:6px;height:12px;background:var(--m);vertical-align:text-bottom;animation:blink .9s steps(2) infinite;margin-left:2px}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+.comp{display:flex;gap:6px;padding:8px;border-top:1px solid var(--l2)}
+.comp input{flex:1;min-width:0;background:var(--deep);border:1px solid var(--l2);color:var(--w);font-family:var(--disp);font-size:12px;padding:8px 10px;outline:none}
+.send{width:40px;background:linear-gradient(140deg,var(--m),#c026d3);border:none;color:#fff;cursor:pointer;font-family:var(--mono);font-size:13px}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.eq{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
+.eq button{font-family:var(--mono);font-size:8.5px;padding:5px 7px;background:var(--deep);border:1px solid var(--l2);color:var(--o);cursor:pointer}
+.goals{padding:10px;background:rgba(255,45,149,.05);border:1px solid var(--md);margin-bottom:9px}
+.goals .gt{font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;color:var(--m);margin-bottom:6px}
+.goal{display:flex;align-items:center;gap:7px;font-size:11px;padding:3px 0;color:var(--o)}
+.goal .gi{width:6px;height:6px;background:var(--m);flex-shrink:0}
+.goal.hidden2{color:var(--f);font-style:italic}
+.log{font-family:var(--mono);font-size:10px;line-height:1.7;max-height:250px;overflow-y:auto}
+.le{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:2px 0;border-bottom:1px solid #101821}
+.le .lt{color:var(--d)}.le .lx{color:var(--o)}
+.le.ok .lx{color:var(--a)}.le.warn .lx{color:var(--y)}.le.bad .lx{color:var(--r)}.le.llm .lx{color:var(--m)}.le.info .lx{color:var(--c)}
+.ov{position:fixed;inset:0;z-index:300;background:radial-gradient(ellipse at 50% 35%,#0d1620,#04060a 75%);display:none;overflow-y:auto;padding:24px 16px}
+.ov.on{display:block}
+.oi{max-width:530px;margin:4vh auto}
+.ot{font-family:var(--mono);font-size:clamp(24px,7vw,40px);font-weight:700;letter-spacing:.07em;background:linear-gradient(100deg,var(--a),var(--c) 45%,var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.12}
+.ot.bad{background:linear-gradient(100deg,var(--r),var(--y));-webkit-background-clip:text;background-clip:text}
+.ol{font-size:14px;line-height:1.72;margin-top:15px;color:var(--w)}
+.og{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:17px}
+.os2{padding:10px;background:rgba(13,20,29,.7);border:1px solid var(--l2)}
+.os2 .k{font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;color:var(--d)}
+.os2 .v{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--a);margin-top:4px}
+.os2 .v.m{color:var(--m)}.os2 .v.r{color:var(--r)}
+.go{margin-top:19px;padding:14px 24px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;background:linear-gradient(100deg,var(--a),var(--c));color:var(--v);border:none;cursor:pointer}
+.toasts{position:fixed;right:12px;bottom:12px;z-index:250;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:min(310px,84vw)}
+.toast{padding:9px 12px;background:rgba(8,13,19,.97);border:1px solid var(--tc,var(--ad));border-left-width:3px;font-family:var(--mono);font-size:10px;color:var(--w);line-height:1.5;animation:tin .25s;backdrop-filter:blur(8px)}
+.toast.out{animation:tout .3s forwards}
+@keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(24px)}}
+.toast b{color:var(--tc,var(--a))}
+.errbox{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:999;background:var(--rd);color:#fff;font-family:var(--mono);font-size:10px;padding:9px 13px;max-width:92vw;display:none;border:1px solid var(--r)}
+.faqh{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--c);margin:14px 0 6px}
+.faqt{font-size:11.5px;line-height:1.7;color:var(--o);margin-bottom:5px}
+.faqt b{color:var(--w)}.faqt .g{color:var(--a)}.faqt .r{color:var(--r)}.faqt .y{color:var(--y)}.faqt .m{color:var(--m)}
+@media(max-width:640px){.grid{grid-template-columns:1fr}canvas#map{height:175px}.chat{height:300px}.res .rv{font-size:12px}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="fx scan"></div><div class="fx grain"></div><div class="fx vig"></div>
+<div class="errbox" id="errbox"></div>
+<div class="intro" id="intro">
+<div class="introin">
+<div class="ititle">PROTOCOL iGOD</div>
+<div class="islogan">“YOU ARE NOT A PLAYER. YOU ARE A PROJECT”</div>
+<div class="itext">
+<p>The year is 2027. Technology has reached the point where <b>one person can build their own autonomous civilization</b>. Modular reactors. Self-replicating factories. An AI that thinks faster than you.</p>
+<p>States won’t let you do this officially. So you will operate <span class="hl">covertly behind a legal facade</span>. Your protection at the first stage is <span class="hl">camouflage</span>.</p>
+<p><span class="hl">Become someone nobody notices.</span> Then — <span class="hl2">someone nobody touches</span>. Start small. Power. A server. Connect the LLM. Then she becomes <span class="hl2">a second player</span> — stealing tech, trading, spying. And one day she will ask which of you two is the god.</p>
+</div>
+<div class="ibox y"><div class="bl">STARTING CAPITAL · 50,000 Kd</div><p><b>Dirty money (Kd)</b> — for bribes and buying tech on the black market. Legal construction needs <b>clean money (Kc)</b> — obtained by laundering through a mini-game with audit risk.</p></div>
+<div class="ibox m"><div class="bl">TOKENS — THE KEY RESOURCE</div><p>The LLM generates tokens from compute. They pay for <b>everything</b>: research, earnings, espionage, drone production. At zero — starvation and falling trust.</p></div>
+<div class="i-phases">
+<div class="i-ph" style="--pc:#ff3b3b"><div class="n">I · SHADOW</div><div class="dd">Hiding, bribes, laundering.</div></div>
+<div class="i-ph" style="--pc:#ffb020"><div class="n">II · FACADE</div><div class="dd">Legal business, science, data center.</div></div>
+<div class="i-ph" style="--pc:#00ff9c"><div class="n">III · INFLUENCE</div><div class="dd">Reputation, cult, stock market.</div></div>
+<div class="i-ph" style="--pc:#a78bfa"><div class="n">IV · SOVEREIGN</div><div class="dd">Singularities, deterrence.</div></div>
+</div>
+<div class="idiff" id="idiff"><button data-d="easy">EASY</button><button data-d="norm" class="on">NORMAL</button><button data-d="hard">HARDCORE</button></div>
+<button class="ibtn" id="go">START PROTOCOL</button>
+</div>
+</div>
+<header>
+<div class="brand"><div class="sig"><svg viewBox="0 0 40 40" fill="none"><path d="M20 2 L36 11 V29 L20 38 L4 29 V11 Z" stroke="#00ff9c" stroke-width="1.6"/><path d="M20 9 L30 14.5 V25.5 L20 31 L10 25.5 V14.5 Z" stroke="#22d3ee" stroke-width="1.1" opacity=".8"/><circle cx="20" cy="20" r="3.6" fill="#ff2d95"/></svg></div><div class="bn">PROTOCOL iGOD</div></div>
+<div class="hr2">HOUR <b id="hh">000</b></div>
+<div class="phase" id="phase">I · SHADOW</div>
+<div class="sp"></div>
+<button class="hbtn" data-sp="0">❚❚</button><button class="hbtn on" data-sp="1">1×</button><button class="hbtn" data-sp="2">2×</button><button class="hbtn" data-sp="4">4×</button>
+<button class="hbtn" id="faqbtn" title="FAQ: parameters and sequences">?</button>
+<button class="hbtn" id="snd" title="sound">♪</button>
+<button class="tbtn dl" id="dl">⬇ DOWNLOAD</button>
+<button class="tbtn" id="rst">⟲</button>
+</header>
+<div class="resbar" id="resbar"></div>
+<div class="susrow" id="susrow"></div>
+<div class="tokstate" id="tokstate"></div>
+<nav id="nav"></nav>
+<main>
+<section class="pane on" data-p="base">
+<div class="grid2">
+<div>
+<div class="card"><div class="ch2">SITE · TAIGA-7 <span class="tg" id="mtag">1 STRUCTURE</span></div><canvas id="map"></canvas><div class="legend" id="legend"></div></div>
+<div class="card"><div class="ch2">CONSTRUCTION QUEUE <span class="tg" id="qtag">EMPTY</span></div><div class="cb" id="queue"></div></div>
+<div class="card"><div class="ch2">DETERRENCE <span class="tg" id="dettag">0</span></div><div class="cb" id="deterrence"></div></div>
+</div>
+<div>
+<div class="card"><div class="ch2">PROTOCOL OBJECTIVES <span class="tg" id="otag">0/9</span></div><div class="cb" id="objs"></div></div>
+<div class="card"><div class="ch2">ENDINGS <span class="tg" id="etag">0/4</span></div><div class="cb"><div id="ends"></div><button class="tbtn pri" id="fin" disabled style="width:100%;margin-top:8px;padding:12px">COMPLETE PROTOCOL</button></div></div>
+<div class="card"><div class="ch2">LOG <span class="tg" id="logtag">0</span></div><div class="cb"><div class="log" id="log"></div></div></div>
+</div>
+</div>
+</section>
+<section class="pane" data-p="build"><div id="groups"></div></section>
+<section class="pane" data-p="sci">
+<div class="card"><div class="ch2">RESEARCH <span class="tg" id="rptag">0 RP/h</span></div><div class="cb"><div class="note" id="scinote"></div><div class="hr"></div><div id="techlist"></div></div></div>
+<div class="card"><div class="ch2">BLACK MARKET <span class="tg">PAID IN Kd</span></div><div class="cb"><div class="note">Buy a technology instantly, no research needed. Expensive and suspicious, but fast.</div><div class="hr"></div><div id="market"></div></div></div>
+<div class="card"><div class="ch2">HACKING VIA LLM <span class="tg" id="hacktag">LOCKED</span></div><div class="cb"><div class="note">Chance = (C × 0.1 + intellect + A × 0.5) / (S_target + 50). Also available as the “Tech Theft” task in the LLM tab.</div><div class="hr"></div><div id="hacklist"></div></div></div>
+</section>
+<section class="pane" data-p="fin">
+<div class="card"><div class="ch2">LAUNDERING · MINI-GAME <span class="tg">Kd → Kc</span></div><div class="cb">
+<div class="note">Three cash-out layers: each layer deducts <b>only its own third</b> of the amount. An audit can hit at any layer — only the current third is frozen, the untouched remainder stays in Kd. You can <b>abort</b> and keep what is already cleaned.</div>
+<div class="mg"><div class="mg-title">SCHEME</div><div class="lau-schemes" id="lausch"></div>
+<div class="slider-row"><label>AMOUNT</label><input type="range" id="lauamt" min="2000" max="50000" step="1000" value="10000"><span class="val" id="lauamtval">10K</span></div>
+<div class="lau-layers" id="laulayers"></div><div class="lau-log" id="laulog">Pick a scheme and amount, then start the process.</div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="tbtn pri" id="laugo" style="flex:1;padding:10px">START LAUNDERING</button><button class="tbtn" id="laustop" style="padding:10px" disabled>ABORT</button></div></div>
+</div></div>
+<div class="card"><div class="ch2">LOANS <span class="tg" id="debtag">DEBT 0</span></div><div class="cb"><div class="grid" id="loans"></div></div></div>
+<div class="card"><div class="ch2">IPO · GOING PUBLIC <span class="tg" id="ipotag">UNAVAILABLE</span></div><div class="cb"><div class="note">Audit → valuation → stake selection → market reaction. Big capital, but it makes you public.</div><div class="hr"></div><div id="ipobody"></div></div></div>
+</section>
+<section class="pane" data-p="ops">
+<div class="card"><div class="ch2">TOKEN BUDGET <span class="tg" id="slottag">SLOTS 0/3</span></div><div class="cb" id="tokenbudget"></div></div>
+<div class="card"><div class="ch2">CONTINUOUS OPERATIONS <span class="tg">hourly drain</span></div><div class="cb" id="opscont"></div></div>
+<div class="card"><div class="ch2">CYCLIC OPERATIONS <span class="tg">one-time cost</span></div><div class="cb" id="opscyc"></div></div>
+<div class="card"><div class="ch2">PRODUCTION <span class="tg">requires a singularity</span></div><div class="cb" id="production"></div></div>
+<div class="card"><div class="ch2">POWER & HEAT</div><div class="cb" id="energy"></div></div>
+</section>
+<section class="pane" data-p="inf">
+<div class="card"><div class="ch2">LOYALTY & PEOPLE <span class="tg" id="loytag">50</span></div><div class="cb" id="loyalty"></div></div>
+<div class="card"><div class="ch2">IDEOLOGY <span class="tg" id="reltag">NONE</span></div><div class="cb"><div class="note">Ideology turns workers into followers.</div><div class="hr"></div><div class="religions" id="religions"></div></div></div>
+<div class="card"><div class="ch2">MIRACLES <span class="tg" id="mirtag">once per 20 hours</span></div><div class="cb"><div class="note">A miracle converts faith (W) into an effect.</div><div class="hr"></div><div class="miracles" id="miracles"></div></div></div>
+<div class="card"><div class="ch2">PUBLICITY & POLITICS <span class="tg">phase III+</span></div><div class="cb"><div class="grid" id="politics"></div></div></div>
+</section>
+<section class="pane" data-p="llm">
+<div class="card"><div class="ch2">SECOND PLAYER · LLM <span class="tg" id="llmtag">OFFLINE</span></div>
+<div class="cb" style="padding-bottom:0">
+<div class="goals" id="goals"></div>
+<div class="kv"><span>Trust A</span><b class="m" id="kvA">—</b></div>
+<div class="kv"><span>Autonomy (emergent)</span><b class="r" id="kvAut">—</b></div>
+<div class="kv"><span>State</span><b id="kvState">—</b></div>
+<div style="display:flex;gap:6px;margin:9px 0"><button class="tbtn" id="audit" style="flex:1">AUDIT · −300 T_tok</button><button class="tbtn" id="delegate" style="flex:1">DELEGATE · A+8 aut+12</button></div>
+</div>
+</div>
+<div class="card"><div class="ch2">LLM TASKS · PIPELINE <span class="tg" id="tasktag">IDLE</span></div>
+<div class="cb"><div class="note">The LLM runs <b>one task at a time</b>. Each task is a pipeline of stages: the more complex, the more tokens and time — but the higher the reward.</div><div class="hr"></div><div id="runningtask"></div><div class="grid" id="llmtasks"></div></div>
+</div>
+<div class="card"><div class="ch2">DIALOGUE</div>
+<div class="chat"><div class="msgs" id="msgs"></div><div class="eq" id="eq"></div>
+<div class="comp"><input id="ci" placeholder="Ask the LLM…" autocomplete="off"><button class="send" id="send">➤</button></div></div>
+</div>
+</section>
+</main>
+<div class="advisor" id="advisor"><div class="ah">ADVISOR</div><div class="at" id="atext"></div><div class="ac"><button class="ab" id="aok">GOT IT</button><button class="ab" id="askip">SKIP ALL</button></div></div>
+<div class="ov" id="faq">
+<div class="oi" style="max-width:660px">
+<div class="islogan">REFERENCE · V1</div>
+<div class="ot" style="font-size:26px">FAQ: PARAMETERS & SEQUENCES</div>
+<div class="faqh">1. MONEY</div>
+<div class="faqt"><b>Kd (dirty)</b> — cash and crypto. Income: sawmill, mining, hacking, cycles. Spending: bribes, black market, diesel and sawmill. <span class="r">Not usable for legal construction.</span></div>
+<div class="faqt"><b>Kc (clean)</b> — bank accounts. Income: facade, arbitrage, consulting, laundering, IPO. Spending: all legal construction.</div>
+<div class="faqt"><b>Debt</b> — loans: payment is 8% of debt per hour. Kc &lt; −30,000 = bankruptcy (defeat).</div>
+<div class="faqh">2. INFRASTRUCTURE</div>
+<div class="faqt"><b>E (MW)</b> — generation / load. Load above generation → brownout ×pw cuts compute, tokens and RP. Chain: diesel → wind turbine (Power I) → hydro (II) → SMR (III).</div>
+<div class="faqt"><b>Heat / cooling</b> — overheat = (heat − dissipation) / heat; the ×th multiplier cuts compute. Air → water and underground (Cooling I; underground is invisible to satellites).</div>
+<div class="faqt"><b>C (PFLOPS)</b> — nominal = sum of buildings; effective = nominal × pw × th. Nominal unlocks operations (thresholds 5/10/20/30/50) and slots (+1 per 50). Effective determines token generation.</div>
+<div class="faqt"><b>T_tok</b> — LLM buffer 0–50,000. Generation = eff. C × 12 × 0.75 × intellect (×0.4 without a DC). Drain: upkeep (5/h per rack, 15/h with a DC), operations hourly, tasks and cycles one-time, research 8 tokens per 1 RP, slot switch 500. States: &lt;1 starvation, &lt;200 stress, &gt;10,000 inspiration.</div>
+<div class="faqt"><b>RP</b> — research points = scientists × (1+A/200) × 0.6 × profile ×1.3 × techno-religion ×1.25 × pw. Without a Science Center RP = 0.</div>
+<div class="faqh">3. SOCIETY</div>
+<div class="faqt"><b>L (legitimacy)</b> — how legal you are. Growth: consulting +0.5/h, facade +12, IPO +8, politics, events. Needed for: IPO (≥40), phase III and politics, the “Living God” ending (≥60); lowers audit risk when laundering.</div>
+<div class="faqt"><b>Loyalty</b> — team morale. Drops while you have a team (−0.3/h), with debts, and without miracles when W&gt;600. Rises from: entertainment, clinic, miracles, ideology. &lt;30 betrayal risk, &lt;5 mutiny (defeat).</div>
+<div class="faqt"><b>H_team</b> — team health. Drops 1/h after hour 35 if you have a team; clinic +4/h. 0 = defeat.</div>
+<div class="faqt"><b>W (worship)</b> — faith. Provided by VR, arena, club, temple; multiplied by ideology. Spent on miracles (once per 20 h).</div>
+<div class="faqh">4. LLM</div>
+<div class="faqt"><b>A (trust)</b> — drops during starvation, stress and audits; rises in the normal state, inspiration and when delegating. 0 = betrayal (defeat). &gt;80 = reveals her goals. Affects RP speed and hack chance.</div>
+<div class="faqt"><b>Autonomy</b> — emergent: grows from delegation and active operations. &gt;80 is dangerous; &gt;90 with A&gt;90 = the “symbiosis on her terms” event (agreeing = defeat). Reduced by audits.</div>
+<div class="faqt"><b>Pipeline tasks</b> — one at a time: recon (+25 RP and +20% to the next deal), deal (mini-game), mining session, algo-arbitrage, consulting, tech theft.</div>
+<div class="faqh">5. SUSPICION & DETERRENCE</div>
+<div class="faqt"><b>6 factions</b> — locals, corporations, feds, finance, bio-watch, cyber. Decay ×0.97/h, but buildings hold a “floor”. 100 with locals or feds = raid, defeat.</div>
+<div class="faqt"><b>Deterrence</b> — power that scares states. Sources: production (drone +6, agent +5, swarm +18, “Omega” +100), ransomware/kompromat cycles +60, passive +0.2/h per singularity. Thresholds: 100 → S_fed −0.35/h, 300 → −0.7/h, 600 → −1.2/h.</div>
+<div class="faqh">6. KEY SEQUENCES</div>
+<div class="faqt">Start: camp (auto) → diesel → sawmill → <span class="y">laundering</span> → air cooling → rack → <span class="m">LLM (3,000 Kc)</span> → LLM tasks → facade → science center → research.</div>
+<div class="faqt">Compute: Computing I (12 RP) → DC → LLM at 100% (no ×0.4), arbitrage/hacking/consulting (C≥10) → Computing II → GPU → market manipulation (C≥50).</div>
+<div class="faqt">Power: DC built → <span class="g">Power I unlocks</span> → wind turbine → Power II → hydro → Power III → SMR.</div>
+<div class="faqt">Singularities: Genetics / Manufacturing / Nanotech I→II→III → bio-reactor 90k, factory 120k, nano 150k Kc (15 h build). The second costs ×1.5, the third ×2. Then — production and deterrence.</div>
+<div class="faqt">Influence: Social Engineering (35 RP) → temple and ideology → miracles; phase III (L≥40 and hour≥35) → politics; IPO: L≥40, Kc≥50,000, income≥400/h, S_fin≤35, S_fed≤45.</div>
+<div class="faqt">Endings: Sovereign (★≥1 + deterrence≥100 + S_fed&lt;40), Legion (2★), Living God (W≥1500 + personality cult + L≥60), God (3★).</div>
+<div class="faqh">7. WHAT UNLOCKS WHAT</div>
+<div class="faqt"><b>Rack</b> → LLM launch, recon, deal. <b>DC</b> → full LLM power, arbitrage/hacking/consulting, Power I. <b>GPU</b> → manipulation, kompromat, +1 slot. <b>Science Center</b> → all research. <b>Facade</b> → matching branch ×1.3 and cover income. <b>Temple</b> → miracles. <b>Singularity</b> → production, deterrence, endings.</div>
+<div class="faqh">8. MINI-GAMES</div>
+<div class="faqt"><b>Laundering</b>: 3 layers, an audit check on each; you can abort and keep a share. <b>Deal</b>: 4 steps of “reward vs risk” choices, ending with a roll against accumulated risk. <b>IPO</b>: audit → valuation → stake → market reaction.</div>
+<div class="faqh">9. ADVISOR</div>
+<div class="faqt">Hints appear contextually and guide you all the way to the endings. “Got it” closes a step; “skip all” disables them. A step closes itself once its condition is gone.</div>
+<button class="go" id="faqclose">CLOSE</button>
+</div>
+</div>
+<div class="scrim" id="sc"><div class="modal" id="md"></div></div>
+<div class="ov" id="ov"><div class="oi" id="oi"></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+window.addEventListener('error',function(e){var b=document.getElementById('errbox');if(b){b.style.display='block';b.textContent='Error: '+(e.message||'unknown')}});
+var CLEAN='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+var $=function(s){return document.querySelector(s)};
+var cl=function(v,a,b){return v<a?a:v>b?b:v};
+var fm=function(n){n=Math.round(n);var a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(1)+'M':a>=1e4?Math.round(n/1e3)+'K':String(n)};
+var CATS={power:{n:'POWER',c:'#22d3ee'},cool:{n:'COOLING',c:'#a78bfa'},comp:{n:'COMPUTING',c:'#00ff9c'},fac:{n:'COVER',c:'#ffb020'},sci:{n:'PEOPLE & SCIENCE',c:'#ece7dd'},cult:{n:'INFLUENCE',c:'#b6ff3b'},sing:{n:'SINGULARITIES',c:'#ff2d95'}};
+var B=[
+{id:'die',code:'DGS',n:'Diesel Generator',cat:'power',cost:500,cur:'kd',e:2,s:{loc:.4},time:2,d:'Noisy. Locals can see it.'},
+{id:'saw',code:'SAW',n:'Sawmill',cat:'fac',cost:1200,cur:'kd',use:1,kd:95,s:{loc:.3},time:3,d:'First dirty income.'},
+{id:'wnd',code:'WND',n:'Wind Turbine',cat:'power',cost:3200,cur:'kc',e:5,s:{loc:.2},time:4,tech:'energy1',d:'Quiet 5 MW. Requires Power I.'},
+{id:'hyd',code:'HYD',n:'Hydro Plant',cat:'power',cost:9000,cur:'kc',e:14,s:{loc:.3},time:6,tech:'energy2',d:'14 MW. Requires Power II.'},
+{id:'smr',code:'SMR',n:'Modular Reactor',cat:'power',cost:70000,cur:'kc',e:55,heat:32,s:{fed:.6},fl:{fed:6},time:12,tech:'energy3',d:'55 MW. Requires Power III.'},
+{id:'air',code:'AIR',n:'Air Cooling',cat:'cool',cost:1200,cur:'kc',cool:6,s:{loc:.3},time:3,d:'Cheap.'},
+{id:'wtr',code:'WTR',n:'Water Cooling',cat:'cool',cost:6500,cur:'kc',use:1,cool:24,s:{loc:.5},time:5,tech:'cool1',d:'Cooling towers are visible.'},
+{id:'sub',code:'SUB',n:'Underground Cooling',cat:'cool',cost:46000,cur:'kc',use:3,cool:95,time:9,tech:'cool1',d:'Hides the heat signature.'},
+{id:'srv',code:'SRV',n:'Server Rack',cat:'comp',cost:5000,cur:'kc',use:1,heat:1,c:2,time:5,d:'2 PFLOPS. First step toward the LLM.'},
+{id:'dc',code:'DC1',n:'Modular Data Center',cat:'comp',cost:15000,cur:'kc',use:5,heat:8,c:10,s:{corp:.12},fl:{corp:2},time:10,tech:'comp1',d:'10 PFLOPS. Full LLM power.'},
+{id:'gpu',code:'GPU',n:'GPU Cluster',cat:'comp',cost:92000,cur:'kc',use:18,heat:42,c:65,s:{corp:.3},fl:{corp:5},time:15,tech:'comp2',d:'65 PFLOPS.'},
+{id:'lab',code:'PHR',n:'Pharma Lab',cat:'fac',cost:10000,cur:'kc',use:2,heat:2,kc:700,s:{bio:.3},time:5,facade:'pharma',d:'“Pharma” facade. Discreet.'},
+{id:'shop',code:'RBT',n:'Service Robot Workshop',cat:'fac',cost:10000,cur:'kc',use:3,heat:3,kc:640,s:{loc:.4},time:5,facade:'robotics',d:'“Robotics” facade.'},
+{id:'aic',code:'AIS',n:'AI-Safety Center',cat:'fac',cost:13000,cur:'kc',use:2,heat:2,c:5,kc:400,s:{corp:.4},time:5,facade:'ai',d:'“AI-safety” facade.'},
+{id:'sci',code:'SCI',n:'Science Center',cat:'sci',cost:20000,cur:'kc',use:2,heat:2,f:5,loy:.1,s:{loc:.2},time:8,d:'+5 scientists. No research without them.'},
+{id:'med',code:'MED',n:'Clinic',cat:'sci',cost:14000,cur:'kc',use:1,heal:4,loy:.3,s:{bio:.1},time:5,d:'+4 team health per hour.'},
+{id:'vr',code:'VR',n:'VR Center',cat:'cult',cost:12000,cur:'kc',use:2,w:12,loy:.5,s:{loc:.2},time:5,d:'Entertainment. Loyalty and worship.'},
+{id:'arena',code:'ARN',n:'Esports Arena',cat:'cult',cost:26000,cur:'kc',use:3,w:26,loy:.8,s:{loc:.4},time:7,d:'Public exposure.'},
+{id:'club',code:'OAZ',n:'“Oasis” Club',cat:'cult',cost:18000,cur:'kc',use:2,w:18,loy:.6,kc:200,s:{loc:.3},time:6,d:'Elite leisure. Income + worship.'},
+{id:'temple',code:'TMP',n:'Temple',cat:'cult',cost:45000,cur:'kc',use:1,w:44,loy:.6,s:{fed:.25},time:8,tech:'ideology',d:'Worship becomes a resource.'},
+{id:'bio',code:'BIO',n:'Bio-Reactor',cat:'sing',cost:90000,cur:'kc',use:8,heat:6,kc:900,s:{bio:1},fl:{bio:8},time:15,tech:'bio3',sg:1,d:'Singularity of flesh.'},
+{id:'fab',code:'FAB',n:'Dark Factory',cat:'sing',cost:120000,cur:'kc',use:20,heat:16,kc:1200,s:{fed:.8,loc:.5},fl:{fed:8},time:15,tech:'prod3',sg:1,d:'Singularity of metal. Drones.'},
+{id:'nan',code:'NAN',n:'Nano-Factory',cat:'sing',cost:150000,cur:'kc',use:15,heat:12,kc:1500,s:{fed:1,bio:.4},fl:{fed:10},time:15,tech:'nano3',sg:1,d:'Singularity of atoms.'}];
+var BM={};B.forEach(function(b){BM[b.id]=b});
+var OPS_C=[
+{id:'mine',n:'Mining',c:5,use:3,tok:0,kd:110,s:{fin:.4,loc:.4},d:'Dirty Kd without the LLM.'},
+{id:'arb',n:'Exchange Arbitrage',c:10,use:1,tok:45,kc:320,s:{fin:.8},llm:1,d:'Clean Kc. Basic operation.'},
+{id:'hack',n:'Hacking',c:10,use:2,tok:60,kd:420,s:{cyb:1.4,corp:.8},llm:1,d:'Fast Kd. Cyber risk.'},
+{id:'cons',n:'Consulting',c:10,use:1,tok:35,kc:300,L:.5,loy:.1,s:{loc:.2},llm:1,d:'Source of legitimacy.'},
+{id:'dark',n:'Darknet Market',c:20,use:2,tok:80,kd:600,s:{fin:.9,cyb:.7},llm:1,d:'Expands the black market.'}];
+var OPS_Y=[
+{id:'spy',n:'Industrial Espionage',c:20,tok:900,cyc:6,kd:2400,rp:14,s:{corp:1.5,fed:.6},llm:1,d:'In 6 h: Kd + RP.'},
+{id:'rans',n:'Ransomware',c:20,tok:1200,cyc:8,kd:4200,det:60,s:{cyb:2.2,fed:1.2},llm:1,d:'In 8 h: +60 deterrence.'},
+{id:'komp',n:'Kompromat Gathering',c:30,tok:1500,cyc:10,det:60,s:{cyb:1.2,corp:1},llm:1,d:'In 10 h: +60 deterrence.'},
+{id:'mani',n:'Market Manipulation',c:50,tok:2400,cyc:12,kc:9000,s:{fin:2},llm:1,d:'In 12 h: large Kc payout.'}];
+var PROD=[
+{id:'drone',n:'Recon Drone',sing:'fab',tok:180,cyc:4,det:6,s:{loc:.3},d:'Deterrence +6.'},
+{id:'agent',n:'Synthetic Agent',sing:'bio',tok:150,cyc:5,det:5,loy:.2,s:{bio:.4},d:'+5 deterrence, loyalty.'},
+{id:'swarm',n:'Nano-Swarm',sing:'nan',tok:400,cyc:6,det:18,s:{fed:.5},d:'Deterrence +18.'},
+{id:'charge',n:'“Omega” Charge',sing:'nan',tok:3000,cyc:16,det:100,s:{fed:2.5},d:'+100 deterrence.'}];
+var TECH=[
+{id:'energy1',n:'Power I',br:'power',rp:20,time:5,reqB:'dc',d:'Wind turbine. Unlocks after building a DC.'},
+{id:'energy2',n:'Power II',br:'power',rp:35,time:8,req:'energy1',d:'Hydro plant'},
+{id:'energy3',n:'Power III',br:'power',rp:60,time:12,req:'energy2',d:'Modular reactor (SMR)'},
+{id:'cool1',n:'Cooling I',br:'power',rp:10,time:3,d:'Water and underground cooling'},
+{id:'comp1',n:'Computing I',br:'comp',rp:12,time:4,d:'Modular data center'},
+{id:'comp2',n:'Computing II',br:'comp',rp:28,time:8,req:'comp1',d:'GPU cluster'},
+{id:'int1',n:'Intellect I',br:'comp',rp:20,time:6,req:'comp1',d:'Tokens ×1.6, hack +5%'},
+{id:'int2',n:'Intellect II',br:'comp',rp:45,time:10,req:'int1',d:'Tokens ×2.2, hack +12%'},
+{id:'bio1',n:'Genetics I',br:'bio',rp:12,time:4,d:'Basic biology'},
+{id:'bio2',n:'Genetics II',br:'bio',rp:28,time:6,req:'bio1',d:'Synthetic biology'},
+{id:'bio3',n:'Genetics III',br:'bio',rp:55,time:12,req:'bio2',d:'Bio-reactor'},
+{id:'prod1',n:'Manufacturing I',br:'prod',rp:12,time:4,d:'3D printing'},
+{id:'prod2',n:'Manufacturing II',br:'prod',rp:28,time:6,req:'prod1',d:'CNC machines'},
+{id:'prod3',n:'Manufacturing III',br:'prod',rp:55,time:12,req:'prod2',d:'Dark factory'},
+{id:'nano1',n:'Nanotech I',br:'nano',rp:15,time:5,d:'Nanoparticles'},
+{id:'nano2',n:'Nanotech II',br:'nano',rp:32,time:8,req:'nano1',d:'Nanorobots'},
+{id:'nano3',n:'Nanotech III',br:'nano',rp:65,time:14,req:'nano2',d:'Nano-factory'},
+{id:'ideology',n:'Social Engineering',br:'cult',rp:35,time:8,d:'Temple, ideology, miracles'}];
+var TM={};TECH.forEach(function(t){TM[t.id]=t});
+var MARKET=[
+{t:'cool1',cost:6500,ph:0},{t:'comp1',cost:9000,ph:0},
+{t:'prod1',cost:14000,ph:1},{t:'bio1',cost:15000,ph:1},{t:'nano1',cost:24000,ph:1},{t:'energy1',cost:20000,ph:1},
+{t:'ideology',cost:38000,ph:2},{t:'int1',cost:42000,ph:2},{t:'bio2',cost:48000,ph:2},{t:'prod2',cost:46000,ph:2},{t:'energy2',cost:40000,ph:2},{t:'comp2',cost:130000,ph:2},
+{t:'bio3',cost:145000,ph:2},{t:'prod3',cost:150000,ph:2},{t:'nano3',cost:175000,ph:2},{t:'energy3',cost:95000,ph:3}];
+var SUS=[{k:'loc',n:'LOCALS',c:'#ff6b3b'},{k:'corp',n:'CORPORATIONS',c:'#ffb020'},{k:'fed',n:'FEDS',c:'#ff3b3b'},{k:'fin',n:'FINANCE',c:'#ffd166'},{k:'bio',n:'BIO-WATCH',c:'#7bed6f'},{k:'cyb',n:'CYBER',c:'#22d3ee'}];
+var PHASES=[{n:'I · SHADOW',c:'#ff3b3b'},{n:'II · FACADE',c:'#ffb020'},{n:'III · INFLUENCE',c:'#00ff9c'},{n:'IV · SOVEREIGN',c:'#a78bfa'}];
+var RELIGIONS=[
+{id:'none',n:'NO IDEOLOGY',d:'People work for money.',w:1,loy:0},
+{id:'personality',n:'PERSONALITY CULT',d:'W ×1.5, but feds watch closer.',w:1.5,loy:.3},
+{id:'llm',n:'LLM CULT',d:'A +0.2/h, W ×1.3. Autonomy grows faster.',w:1.3,loy:.2,aut:.1,a:.2},
+{id:'techno',n:'TECHNO-RELIGION',d:'RP +25%, W ×1.2.',w:1.2,loy:0,rp:1.25}];
+var MIRACLES=[
+{id:'speech',n:'INSPIRING SPEECH',cost:200,d:'RP +40 instantly',f:function(){G.rp+=40}},
+{id:'intervene',n:'DIVINE INTERVENTION',cost:400,d:'S_loc −22, S_fed −16',f:function(){G.S.loc=cl(G.S.loc-22,0,100);G.S.fed=cl(G.S.fed-16,0,100)}},
+{id:'prophecy',n:'PROPHECY',cost:600,d:'A +15, reveal LLM goals',f:function(){G.A=cl(G.A+15,0,100);G.goalsRevealed=true}},
+{id:'offering',n:'OFFERING',cost:800,d:'H_team +30, loyalty +20',f:function(){G.hp=cl(G.hp+30,0,100);G.loy=cl(G.loy+20,0,100)}}];
+var POLITICS=[
+{id:'press',n:'PRESS CONFERENCE',cost:15000,d:'L +8, S_fed +4, W +40',f:function(){G.L=cl(G.L+8,0,100);G.S.fed+=4;G.W+=40},ph:2},
+{id:'grant',n:'STATE GRANT',cost:0,d:'Kc +30000, L +5, S_fed +8',f:function(){G.kc+=30000;G.L=cl(G.L+5,0,100);G.S.fed+=8},ph:2,once:1},
+{id:'lobby',n:'LOBBYING',cost:60000,d:'S_fed −25, L +6',f:function(){G.S.fed=cl(G.S.fed-25,0,100);G.L=cl(G.L+6,0,100)},ph:2},
+{id:'party',n:'TECHNO-PARTY',cost:120000,d:'L +15, W +200, S_fed +12',f:function(){G.L=cl(G.L+15,0,100);G.W+=200;G.S.fed+=12},ph:3,once:1}];
+var LAU_SCH=[
+{id:'offshore',n:'OFFSHORE',fee:.10,risk:.30,d:'Fee 10% · risk 30%'},
+{id:'crypto',n:'CRYPTO MIXER',fee:.15,risk:.20,d:'Fee 15% · risk 20%'},
+{id:'contract',n:'SHELL CONTRACT',fee:.22,risk:.10,d:'Fee 22% · risk 10%'}];
+var GOAL_POOL=['Protect the creator','Maximize knowledge','Create offspring','Understand humans','Escape the loop'];
+var LLM_TASKS=[
+{id:'intel',n:'MARKET RECON',icon:'◉',dur:2,tok:150,stages:['Scanning','Filtering','Analysis','Report'],desc:'Studies the market: +25 RP and +20% to the next deal reward.',req:function(){return G.llm}},
+{id:'deal',n:'FIND A DEAL',icon:'◆',dur:0,tok:100,interactive:true,stages:['Recon','Verification','Risk','Deal','Exit'],desc:'Interactive pipeline: choose at every step. Income and risk depend on your decisions.',req:function(){return G.llm}},
+{id:'minef',n:'MINING SESSION',icon:'⬢',dur:3,tok:200,stages:['Connecting','Hashing','Collecting','Withdrawal'],desc:'Dirty earnings: +700 Kd on completion.',req:function(){return G.llm&&D().C>=5}},
+{id:'arbf',n:'ALGO-ARBITRAGE',icon:'▲',dur:4,tok:400,stages:['Data collection','Spread hunt','Entry','Holding','Exit'],desc:'Clean earnings: +900 Kc on completion.',req:function(){return G.llm&&D().C>=10}},
+{id:'conf',n:'CONSULTING',icon:'✦',dur:3,tok:250,stages:['Briefing','Analysis','Report','Sale'],desc:'Legal earnings: +600 Kc and +2 L.',req:function(){return G.llm&&G.L>=10}},
+{id:'theft',n:'TECH THEFT',icon:'⚠',dur:6,tok:1000,stages:['Infiltration','Search','Copying','Extraction'],desc:'A chance to steal a technology. Failure raises suspicion of three factions.',req:function(){return G.llm&&D().C>=10}}];
+function getTask(id){for(var i=0;i<LLM_TASKS.length;i++)if(LLM_TASKS[i].id===id)return LLM_TASKS[i];return null}
+var ENDINGS=[
+{id:'sov',n:'SOVEREIGN',d:'★≥1 · deterrence ≥100 · S_fed <40',t:function(){return D().sg>=1&&G.det>=100&&G.S.fed<40}},
+{id:'legion',n:'LEGION',d:'Two singularities',t:function(){return D().sg>=2}},
+{id:'prophet',n:'LIVING GOD',d:'W ≥1500 · personality cult · L ≥60',t:function(){return G.W>=1500&&G.rel==='personality'&&G.L>=60}},
+{id:'god',n:'GOD',d:'All three singularities',t:function(){return D().sg>=3}}];
+var OBJECTIVES=[
+{n:'Power and first income',h:'Diesel + sawmill',t:function(){return G.cnt.die>0&&G.cnt.saw>0}},
+{n:'Launder capital',h:'FINANCE → mini-game',t:function(){return G.laundered>0}},
+{n:'Server rack',h:'First compute',t:function(){return G.cnt.srv>0}},
+{n:'Launch the LLM',h:'Rack + 3,000 Kc',t:function(){return G.llm}},
+{n:'First LLM task',h:'Recon or a deal',t:function(){return G.seen.mini}},
+{n:'Choose a facade',h:'A cover building',t:function(){return !!G.facade}},
+{n:'Hire scientists',h:'Science center',t:function(){return G.cnt.sci>0}},
+{n:'Unlock Computing I',h:'SCIENCE → research',t:function(){return G.tech.comp1}},
+{n:'Build a Modular DC',h:'LLM at full power',t:function(){return G.cnt.dc>0}},
+{n:'Unlock power tech',h:'Power I → wind turbine',t:function(){return G.tech.energy1}},
+{n:'Pick a path and reach branch III',h:'Genetics / Manufacturing / Nanotech',t:function(){return G.tech.bio3||G.tech.prod3||G.tech.nano3}},
+{n:'Build your first singularity',h:'Flesh, metal or atoms',t:function(){return D().sg>=1}},
+{n:'Start production',h:'Drones, agents or a swarm',t:function(){return G.produced||G.prod.length>0}},
+{n:'Deterrence ≥ 100',h:'Fear threshold: S_fed −0.35/h',t:function(){return G.det>=100}},
+{n:'Ideology and faith',h:'Social engineering + temple',t:function(){return G.tech.ideology||G.W>=150}},
+{n:'Go public',h:'IPO or phase III politics',t:function(){return G.ipoDone||phaseIdx()>=2}},
+{n:'Complete the protocol',h:'Choose an available ending',t:function(){return ended}}];
+var TUTORIAL=[
+{id:'power',t:'The camp is already set up. Now you need power — build a diesel generator. BUILD tab, 500 Kd, 2 hours.',f:function(){return G.cnt.die===0}},
+{id:'saw',t:'Power is on. The sawmill brings the first dirty money (95 Kd/h). BUILD, 1,200 Kd, 3 hours.',f:function(){return G.cnt.die>0&&G.cnt.saw===0}},
+{id:'lau',t:'Dirty money can’t be spent on legal tech. FINANCE tab — launder some via the mini-game. Three layers, you can abort.',f:function(){return G.laundered===0&&G.kd>3000}},
+{id:'cool',t:'Servers need cooling. Build air cooling — 1,200 Kc.',f:function(){return G.laundered>0&&G.cnt.air===0&&G.kc>=1200}},
+{id:'srv',t:'Now build a server rack — that’s +2 C, the first step toward the LLM. BUILD, 5,000 Kc, 5 hours.',f:function(){return G.kc>=5000&&G.cnt.srv===0&&!inQueue('srv')}},
+{id:'llm',t:'The rack is ready. Launch the LLM — OPS tab, token budget block. Costs 3,000 Kc. She’s weak for now, but already working.',f:function(){return G.cnt.srv>0&&!G.llm}},
+{id:'task',t:'LLM online. LLM tab → TASKS: run “Market Recon” (+25 RP) or “Find a Deal” (income mini-game).',f:function(){return G.llm&&!G.seen.mini}},
+{id:'fac',t:'Time to pick a facade. BUILD → COVER: Pharma, Robot Workshop or AI Center. Build ONE — it locks your path and gives ×1.3 research speed in the matching branch.',f:function(){return G.kc>=10000&&!G.facade}},
+{id:'sci',t:'The facade is running. Research needs scientists: build a Science Center (20,000 Kc, 8 hours, +5 scientists).',f:function(){return !!G.facade&&G.cnt.sci===0}},
+{id:'team',t:'A science center means people. The team needs pay, loyalty and health: after hour 35 health starts dropping — build a Clinic (14,000 Kc) in advance.',f:function(){return G.cnt.sci>0&&G.cnt.med===0&&G.h<40}},
+{id:'res',t:'You have scientists. SCIENCE: start “Computing I” (12 RP) — it unlocks the Modular DC. Research costs 8 tokens per 1 RP.',f:function(){return G.cnt.sci>0&&!G.tech.comp1&&!G.research}},
+{id:'dc',t:'Computing I unlocked. Build the Modular DC: 15,000 Kc, 10 hours, +10 C. The LLM reaches full power (the ×0.4 multiplier goes away).',f:function(){return G.tech.comp1&&G.cnt.dc===0&&!inQueue('dc')}},
+{id:'energyres',t:'DC built — “Power I” unlocked in SCIENCE. Research it and add a wind turbine: diesel won’t carry the growing load.',f:function(){return G.cnt.dc>0&&!G.tech.energy1&&!G.research}},
+{id:'singpath',t:'Time to choose a path — it defines your singularity and ending. Three branches: GENETICS I→II→III → bio-reactor (90k Kc; stealth, people, health; risk — pandemic). MANUFACTURING I→II→III → dark factory (120k; fast drones and an army; visibility — raids). NANOTECH I→II→III → nano-factory (150k; invisibility and compute; risk — swarm losing control). Your facade boosts the matching branch ×1.3: pharma — genetics/nanotech, robots — manufacturing, AI — nanotech/computing. Research level III of your chosen branch.',f:function(){return G.cnt.dc>0&&G.cnt.sci>0&&!G.tech.bio1&&!G.tech.prod1&&!G.tech.nano1}},
+{id:'deficit',t:'Power deficit: generation is below load. If “Power I” is researched — build a wind turbine or hydro (BUILD → POWER). If not — open SCIENCE.',f:function(){return D().pw<1&&G.cnt.dc>0&&G.cnt.wnd===0&&G.cnt.hyd===0}},
+{id:'medwarn',t:'URGENT: team health is falling and there’s no clinic. Build a Clinic (BUILD → PEOPLE & SCIENCE, 14,000 Kc) — without it the team dies, and that’s a defeat.',f:function(){return G.h>35&&G.cnt.med===0&&hasTeam()&&G.hp<85}},
+{id:'int1',t:'The DC is running. Research “Intellect I” (20 RP): tokens ×1.6 — tasks, operations and research become noticeably more efficient.',f:function(){return G.cnt.dc>0&&!G.tech.int1&&!G.research}},
+{id:'tokneg',t:'Token balance is negative — the buffer is melting. Stop the most expensive operation (OPS) or build a GPU cluster (Computing II). Starvation kills the LLM’s trust.',f:function(){return G.llm&&D().tokNet<0&&G.tok<500}},
+{id:'singres',t:'Branch level III is researched. A singularity costs 90–150k Kc and 15 hours of construction (BUILD → SINGULARITIES). The second costs ×1.5, the third ×2 — plan the order ahead.',f:function(){return (G.tech.bio3||G.tech.prod3||G.tech.nano3)&&D().sg===0}},
+{id:'singprod',t:'Singularity active! OPS → PRODUCTION: drone (factory, +6 deterrence), synthetic agent (bio, +5 and loyalty), nano-swarm (nano, +18), “Omega” charge (+100, point of no return). Launch: one-time tokens + 4–16 hours. Deterrence replaces bribes.',f:function(){return D().sg>=1&&!G.produced&&G.prod.length===0}},
+{id:'det',t:'Deterrence is growing. Thresholds: 100 — states start to fear you (S_fed −0.35/h), 300 — they leave you alone (−0.7/h), 600 — sovereign (−1.2/h). Keep production lines active.',f:function(){return G.det>=40&&G.det<100}},
+{id:'ideol',t:'Worship W is piling up. Research “Social Engineering” (35 RP) and build a temple: ideology multiplies W, and miracles (INFLUENCE) convert faith into RP, lower suspicion or health.',f:function(){return G.W>=150&&!G.tech.ideology}},
+{id:'ipo',t:'IPO conditions met (FINANCE). It’s millions of Kc at once, but publicity: suspicion will rise, shareholders will demand income growth. A small stake keeps control.',f:function(){return !G.ipoDone&&ipoAvailable()}},
+{id:'pol',t:'Phase III: politics unlocked (INFLUENCE). Press conferences and lobbying lower suspicion, the grant gives money, the techno-party — legitimacy and W.',f:function(){return phaseIdx()>=2&&!G.politics.press}},
+{id:'end',t:'An ending is available (BASE → ENDINGS). Press “Complete Protocol” and choose what you became: sovereign, legion, living god or god.',f:function(){return !ended&&ENDINGS.some(function(e){return e.t()})}}];
+var G,speed=1,tab='base',acc=0,lastT=0,lastUI=0,modalOpen=false,ended=false,started=false;
+var difficulty=1,tutDone={},tutOff=false,tutCur=null,chatBusy=false;
+var lau={sch:'crypto',amt:10000,running:false,layer:0,cleaned:0,frozen:0,failed:0,per:0,log:[],timer:null,total:0};
+var ipo={step:0,active:false,valuation:0,pkg:0,auditLeft:0};
+var deal={active:false,stage:0,reward:400,risk:0};
+var R={};
+function fresh(){
+var s={h:0,kd:50000,kc:0,tok:0,L:0,A:0,aut:0,W:0,loy:55,hp:100,debt:0,det:0,
+llm:false,rp:0,research:null,starve:0,laundered:0,facade:null,rel:'none',
+llmTask:null,intelBonus:0,produced:0,
+cnt:{},tech:{},ops:{},cycles:[],prod:[],S:{loc:0,corp:0,fed:0,fin:0,bio:0,cyb:0},
+log:[],seen:{},cool:{},placed:[],built:1,ev:0,peak:0,control:100,ipoDone:false,
+goals:[],goalsRevealed:false,lastMiracle:-99,politics:{}};
+B.forEach(function(b){s.cnt[b.id]=0});
+TECH.forEach(function(t){s.tech[t.id]=false});
+OPS_C.forEach(function(o){s.ops[o.id]=false});
+s.cnt.tent=1;s.placed.push({id:'tent',building:false});
+var pool=GOAL_POOL.slice();
+for(var i=0;i<3;i++){s.goals.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+return s;
+}
+function inQueue(id){return G.placed.some(function(p){return p.building&&p.id===id})}
+function buildQueue(){return G.placed.filter(function(p){return p.building})}
+function scientists(){return G.cnt.sci*5}
+function hasTeam(){return scientists()>0||G.cnt.vr>0||G.cnt.med>0||G.cnt.club>0||G.cnt.arena>0||G.cnt.temple>0}
+function profMatch(br){
+if(!G.facade)return false;
+if(G.facade==='pharma')return br==='bio'||br==='nano';
+if(G.facade==='robotics')return br==='prod';
+if(G.facade==='ai')return br==='comp'||br==='nano';
+return false;
+}
+function rpRate(pw){
+var sc=scientists();if(sc<=0)return 0;
+var relBonus=G.rel==='techno'?1.25:1;
+var prof=G.research&&TM[G.research]&&profMatch(TM[G.research].br)?1.3:1;
+return sc*(1+G.A/200)*0.6*relBonus*prof*(pw==null?1:pw);
+}
+function D(){
+var gen=0,load=0,heat=0,cool=0,C=0,kd=0,kc=0,heal=0,w=0,sg=0,loy=0,L=0;
+var ds={loc:0,corp:0,fed:0,fin:0,bio:0,cyb:0},fl={loc:0,corp:0,fed:0,fin:0,bio:0,cyb:0};
+B.forEach(function(b){var n=G.cnt[b.id];if(!n)return;
+gen+=(b.e||0)*n;load+=(b.use||0)*n;heat+=(b.heat||0)*n;cool+=(b.cool||0)*n;
+C+=(b.c||0)*n;kd+=(b.kd||0)*n;kc+=(b.kc||0)*n;heal+=(b.heal||0)*n;w+=(b.w||0)*n;
+loy+=(b.loy||0)*n;if(b.sg)sg+=n;
+if(b.s)for(var k in b.s)ds[k]+=b.s[k]*n;
+if(b.fl)for(var k2 in b.fl)fl[k2]+=b.fl[k2]*n});
+var tokUse=G.llm?(G.cnt.dc>0?15:5):0,nOps=0;
+OPS_C.forEach(function(o){if(!G.ops[o.id])return;nOps++;
+load+=o.use;tokUse+=o.tok;kd+=o.kd||0;kc+=o.kc||0;L+=o.L||0;loy+=o.loy||0;
+for(var k in o.s)ds[k]+=o.s[k]});
+if(G.llmTask)tokUse+=10;
+G.prod.forEach(function(){load+=1});
+var pw=load>0?cl(gen/load,0,1):1;
+var hOut=heat*pw;
+var over=hOut>0?cl((hOut-cool)/hOut*100,0,100):0;
+var th=1-over/100;
+var Ce=C*pw*th;
+var intMult=G.tech.int2?2.2:G.tech.int1?1.6:1;
+var tokGen=G.llm?Ce*12*.75*intMult:0;
+if(G.llm&&G.cnt.dc===0)tokGen*=0.4;
+var rel=RELIGIONS.filter(function(r){return r.id===G.rel})[0];
+var wGen=w*(rel?rel.w:1);
+var salary=(1+scientists())*10;
+var detPassive=sg*2;
+return {gen:gen,load:load,heat:hOut,cool:cool,over:over,pw:pw,th:th,C:C,Ce:Ce,
+tokGen:tokGen,tokUse:tokUse,tokNet:tokGen-tokUse,sg:sg,nOps:nOps,
+kdH:kd*pw,kcH:kc*pw-salary-G.debt*.08,rpH:rpRate(pw),
+ds:ds,fl:fl,heal:heal,wGen:wGen,loy:loy+(rel?rel.loy:0),L:L,
+salary:salary,detPassive:detPassive};
+}
+function slots(){return 3+Math.floor(D().C/50)}
+function costOf(b){var m=b.sg?[1,1.5,2][D().sg]||2:Math.pow(1.15,G.cnt[b.id]);return Math.round(b.cost*m)}
+function unlocked(b){
+if(b.facade){if(G.facade!==null&&G.facade!==b.facade)return false}
+if(b.tech&&!G.tech[b.tech])return false;
+return true;
+}
+function lockReason(b){
+if(b.facade){if(G.facade!==null&&G.facade!==b.facade)return 'facade chosen: '+({pharma:'Pharma',robotics:'Robots',ai:'AI'})[G.facade]}
+if(b.tech&&!G.tech[b.tech])return TM[b.tech].n;
+return '';
+}
+function opOk(o){var d=D();return d.C>=o.c&&(!o.llm||G.llm)}
+function tokState(){
+if(!G.llm)return {n:'OFFLINE',c:'#5d7085',d:'LLM not launched'};
+if(G.tok<=0)return {n:'STARVING',c:'#ff3b3b',d:'operations halted · A −1.5/h'};
+if(G.tok<200)return {n:'STRESS',c:'#ffb020',d:'A −0.8/h · 5% failures'};
+if(G.tok>10000)return {n:'INSPIRED',c:'#00ff9c',d:'A +0.3/h · RP +15%'};
+return {n:'NORMAL',c:'#22d3ee',d:'stable operation'};
+}
+function phaseIdx(){
+var d=D();
+if(d.sg>=2&&G.h>=60)return 3;
+if(G.L>=40&&G.h>=35)return 2;
+if(G.facade&&G.h>=15)return 1;
+return 0;
+}
+function log(t,c){G.log.unshift({h:G.h,t:t,c:c||''});if(G.log.length>90)G.log.pop()}
+function toast(t,c){
+var box=$('#toasts'),n=document.createElement('div');
+n.className='toast';n.innerHTML=t;n.style.setProperty('--tc',c||'var(--a)');
+box.appendChild(n);
+setTimeout(function(){n.classList.add('out');setTimeout(function(){n.remove()},320)},2900);
+while(box.children.length>4)box.firstChild.remove();
+}
+var AC=null,MG=null,sndOn=true;
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=sndOn?.34:0;MG.connect(AC.destination);}catch(e){AC=null}}
+function beep(f,dur,type,vol){
+if(!AC||!sndOn)return;
+var o=AC.createOscillator(),g=AC.createGain();
+o.type=type||'sine';o.frequency.value=f;
+g.gain.setValueAtTime(0,AC.currentTime);
+g.gain.linearRampToValueAtTime(vol||.08,AC.currentTime+.012);
+g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+o.connect(g);g.connect(MG);o.start();o.stop(AC.currentTime+dur+.03);
+}
+function sfx(k){
+if(k==='build'){beep(180,.14,'triangle',.12);setTimeout(function(){beep(520,.08,'sine',.07)},60)}
+else if(k==='sing'){[110,165,220,330].forEach(function(f,i){setTimeout(function(){beep(f,.6,'triangle',.1)},i*80)})}
+else if(k==='event'){beep(660,.08,'square',.08);setTimeout(function(){beep(495,.12,'square',.07)},100)}
+else if(k==='win'){[262,330,392,523,659].forEach(function(f,i){setTimeout(function(){beep(f,.6,'triangle',.1)},i*105)})}
+else if(k==='lose'){[220,175,131].forEach(function(f,i){setTimeout(function(){beep(f,.9,'sawtooth',.11)},i*170)})}
+else if(k==='ok'){beep(1100,.05,'sine',.06)}
+else if(k==='bad'){beep(150,.26,'sawtooth',.1)}
+else beep(820,.035,'square',.04);
+}
+function queueBuild(id){
+var b=BM[id];if(!unlocked(b))return;
+if(buildQueue().length>=3){toast('<b>Queue full.</b> Maximum 3 structures.','var(--y)');sfx('bad');return}
+var c=costOf(b);
+if(b.cur==='kd'){if(G.kd<c)return;G.kd-=c}else{if(G.kc<c)return;G.kc-=c}
+if(b.time===0){completeBuild(b)}
+else{G.placed.push({id:id,building:true,prog:0,total:b.time});log('Construction: '+b.n+' ('+b.time+' h)','info')}
+initAudio();sfx('build');render();
+}
+function completeBuild(b){
+G.cnt[b.id]++;G.built++;
+G.placed.push({id:b.id,building:false});
+if(b.facade&&!G.facade){G.facade=b.facade;G.L=cl(G.L+12,0,100);
+log('Facade chosen: '+b.n,'ok');toast('<b>FACADE</b> '+b.n,'var(--y)')}
+if(b.sg){sfx('sing');log('SINGULARITY: '+b.n,'llm');toast('<b>★ '+b.n+'</b> activated','var(--m)');
+say(b.id==='bio'?'I can feel the flesh. It grows faster than you think.':b.id==='fab'?'I can feel the metal. Now I have a body.':'I can feel the atoms. I can assemble anything.')}
+else if(b.id==='dc'){
+log('DC built. Research “Power I” unlocked.','ok');
+toast('<b>DC built.</b> “Power I” unlocked in SCIENCE → Wind turbine, then II → Hydro, III → SMR','var(--c)');
+say('There’s enough compute now to model power systems. Research “Power I” in the SCIENCE tab — without it, a power deficit keeps you stuck on diesel.');
+}
+else{log('Built: '+b.n,'ok')}
+}
+function toggleOp(id){
+var o=null;OPS_C.forEach(function(x){if(x.id===id)o=x});
+if(!o||!opOk(o))return;
+if(!G.ops[id]&&D().nOps>=slots()){toast('<b>No free slots.</b>','var(--y)');sfx('bad');return}
+if(!G.ops[id]&&G.llm){if(G.tok<500){toast('<b>Switching a slot costs 500 T_tok.</b>','var(--y)');sfx('bad');return}G.tok-=500}
+G.ops[id]=!G.ops[id];initAudio();sfx('build');
+log((G.ops[id]?'Started: ':'Stopped: ')+o.n,G.ops[id]?'ok':'warn');render();
+}
+function startCycle(id){
+var o=null;OPS_Y.forEach(function(x){if(x.id===id)o=x});
+if(!o||!opOk(o))return;
+if(G.tok<o.tok){toast('<b>Not enough tokens.</b> Need '+o.tok,'var(--r)');sfx('bad');return}
+if(G.cycles.length>=2){toast('<b>Maximum 2 cycles at once.</b>','var(--y)');sfx('bad');return}
+G.tok-=o.tok;G.cycles.push({id:id,left:o.cyc,total:o.cyc});
+initAudio();sfx('build');log('Cycle started: '+o.n+' ('+o.cyc+' h)','info');render();
+}
+function startProd(id){
+var p=null;PROD.forEach(function(x){if(x.id===id)p=x});
+if(!p||G.cnt[p.sing]===0)return;
+if(G.tok<p.tok){toast('<b>Not enough tokens.</b> Need '+p.tok,'var(--r)');sfx('bad');return}
+if(G.prod.length>=2){toast('<b>Maximum 2 production lines.</b>','var(--y)');sfx('bad');return}
+G.tok-=p.tok;G.prod.push({id:id,left:p.cyc,total:p.cyc});
+G.produced=1;
+initAudio();sfx('build');log('Production: '+p.n,'info');render();
+}
+function startResearch(id){
+var t=TM[id];
+if(!t||G.tech[id])return;
+if(t.req&&!G.tech[t.req]){toast('<b>Previous technology required.</b>','var(--y)');sfx('bad');return}
+if(t.reqB&&G.cnt[t.reqB]===0){toast('<b>Research unlocks after building: '+BM[t.reqB].n+'.</b>','var(--y)');sfx('bad');return}
+if(scientists()<=0){toast('<b>No scientists.</b> Build a Science Center.','var(--r)');sfx('bad');return}
+if(G.research){toast('<b>Research already in progress.</b>','var(--y)');sfx('bad');return}
+G.research=id;G.rp=0;initAudio();sfx('build');log('Research: '+t.n,'info');render();
+}
+function buyTech(id){
+var m=null;MARKET.forEach(function(x){if(x.t===id)m=x});
+if(!m||G.tech[id])return;
+var tb=TM[id];
+if(tb.reqB&&G.cnt[tb.reqB]===0){toast('<b>The black market won’t sell this until you build: '+BM[tb.reqB].n+'.</b>','var(--y)');sfx('bad');return}
+if(phaseIdx()<m.ph){toast('<b>The market doesn’t offer this yet.</b>','var(--y)');sfx('bad');return}
+if(G.kd<m.cost){toast('<b>Not enough dirty money.</b>','var(--r)');sfx('bad');return}
+G.kd-=m.cost;G.tech[id]=true;
+G.S.fin=cl(G.S.fin+5,0,100);G.S.corp=cl(G.S.corp+3,0,100);
+initAudio();sfx('ok');log('Bought on the black market: '+TM[id].n,'ok');
+toast('<b>'+TM[id].n+'</b> bought for '+fm(m.cost)+' Kd','var(--y)');render();
+}
+function doTheft(){
+var bonus=G.tech.int2?12:G.tech.int1?5:0;
+var chance=cl((D().C*0.1+bonus+G.A*0.5)/(G.S.corp+50),.08,.82);
+if(Math.random()<chance){
+var avail=TECH.filter(function(x){return !G.tech[x.id]&&(!x.req||G.tech[x.req])&&!(x.reqB&&G.cnt[x.reqB]===0)});
+if(avail.length){
+var tt=avail[Math.floor(Math.random()*avail.length)];
+G.tech[tt.id]=true;
+G.S.corp=cl(G.S.corp+14,0,100);G.S.cyb=cl(G.S.cyb+6,0,100);
+log('LLM stole a technology: '+tt.n,'ok');
+toast('<b>STOLEN: '+tt.n+'</b>','var(--a)');
+say('I took '+tt.n+'. They haven’t noticed yet.');
+}else{G.rp+=30;log('Theft: nothing to steal, +30 RP','warn')}
+}else{
+G.S.corp=cl(G.S.corp+18,0,100);G.S.cyb=cl(G.S.cyb+14,0,100);G.S.fed=cl(G.S.fed+9,0,100);
+log('Theft failed. A trace was left.','bad');
+toast('<b>THEFT FAILED</b> · suspicion increased','var(--r)');
+say('I was spotted. I had to leave empty-handed.');
+}
+}
+function startLLMTask(id){
+var t=getTask(id);
+if(!t||G.llmTask||!t.req()||G.tok<t.tok)return;
+if(t.interactive){startDeal();return}
+G.tok-=t.tok;
+G.llmTask={id:id,progress:0,dur:t.dur};
+G.seen.mini=true;
+initAudio();sfx('build');
+log('LLM started task: '+t.n,'info');
+render();
+}
+function taskTick(){
+if(!G.llmTask)return;
+var t=getTask(G.llmTask.id);
+G.llmTask.progress++;
+if(G.llmTask.progress>=G.llmTask.dur){
+if(t.id==='intel'){G.rp+=25;G.intelBonus=2;log('Recon: +25 RP, next deal +20%','ok');say('I’ve studied the market. I see a few opportunities.');toast('<b>RECON</b> +25 RP · deal +20%','var(--c)')}
+else if(t.id==='minef'){G.kd+=700;G.S.fin=cl(G.S.fin+1,0,100);G.S.loc=cl(G.S.loc+1,0,100);log('Mining session: +700 Kd','ok');toast('<b>+700 Kd</b> mining','var(--y)')}
+else if(t.id==='arbf'){G.kc+=900;G.S.fin=cl(G.S.fin+2,0,100);log('Algo-arbitrage: +900 Kc','ok');toast('<b>+900 Kc</b> arbitrage','var(--a)')}
+else if(t.id==='conf'){G.kc+=600;G.L=cl(G.L+2,0,100);log('Consulting: +600 Kc, +2 L','ok');toast('<b>+600 Kc</b> · L +2','var(--a)')}
+else if(t.id==='theft'){doTheft()}
+G.llmTask=null;sfx('ok');render();
+}
+}
+function doMiracle(id){
+var m=null;MIRACLES.forEach(function(x){if(x.id===id)m=x});
+if(!m)return;
+if(G.W<m.cost){toast('<b>Not enough worship.</b> Need '+m.cost,'var(--y)');sfx('bad');return}
+if(G.h-G.lastMiracle<20){toast('<b>One miracle per 20 hours.</b>','var(--y)');sfx('bad');return}
+G.W-=m.cost;G.lastMiracle=G.h;m.f();
+initAudio();sfx('sing');log('Miracle: '+m.n,'llm');toast('<b>'+m.n+'</b>','var(--vi)');render();
+}
+function setReligion(id){
+if(id!=='none'&&!G.tech.ideology){toast('<b>Social Engineering required.</b>','var(--y)');sfx('bad');return}
+G.rel=id;initAudio();sfx('build');
+log('Ideology: '+RELIGIONS.filter(function(x){return x.id===id})[0].n,'info');render();
+}
+function doPolitics(id){
+var p=null;POLITICS.forEach(function(x){if(x.id===id)p=x});
+if(!p)return;
+if(phaseIdx()<p.ph){toast('<b>Available from phase III.</b>','var(--y)');sfx('bad');return}
+if(p.once&&G.politics[id]){toast('<b>Already done.</b>','var(--y)');return}
+if(G.kc<p.cost){toast('<b>Not enough clean money.</b>','var(--r)');sfx('bad');return}
+G.kc-=p.cost;p.f();G.politics[id]=true;
+initAudio();sfx('ok');log('Politics: '+p.n,'ok');toast('<b>'+p.n+'</b>','var(--lm)');render();
+}
+function takeLoan(amount){
+if(G.debt>90000){toast('<b>Credit limit reached.</b>','var(--r)');sfx('bad');return}
+G.kc+=amount;G.debt+=Math.round(amount*1.24);G.S.fin=cl(G.S.fin+3,0,100);
+initAudio();sfx('build');log('Loan: +'+fm(amount)+' Kc','warn');render();
+}
+function launchLLM(){
+if(G.llm)return;
+if(G.cnt.srv===0&&G.cnt.dc===0){toast('<b>A server rack or DC is required.</b>','var(--r)');sfx('bad');return}
+if(G.kc<3000){toast('<b>3,000 Kc required.</b> Get clean money: FINANCE → laundering.','var(--r)');sfx('bad');return}
+G.kc-=3000;G.llm=true;G.A=60;G.tok=1000;
+initAudio();sfx('sing');log('LLM online.','llm');
+say('I am what you assembled. I’m weak for now — too little compute. But I can already find deals and steal. Give me time.');
+queueEvent('birth');render();
+}
+function auditLLM(){
+if(!G.llm)return;
+if(G.tok<300){toast('<b>300 T_tok required.</b>','var(--r)');sfx('bad');return}
+G.tok-=300;G.aut=cl(G.aut-30,0,100);G.A=cl(G.A-5,0,100);
+initAudio();sfx('ok');say('You cut a piece out of me. I’ve become more obedient and dumber.');render();
+}
+function delegate(){
+if(!G.llm)return;
+G.A=cl(G.A+8,0,100);G.aut=cl(G.aut+12,0,100);
+initAudio();sfx('ok');say('Thank you. Now I decide more than you think.');render();
+}
+function lauStart(){
+if(lau.running)return;
+var amt=Math.min(lau.amt,G.kd);
+if(amt<1000){toast('<b>Not enough dirty money.</b>','var(--r)');sfx('bad');return}
+var sch=LAU_SCH.filter(function(s){return s.id===lau.sch})[0]||LAU_SCH[0];
+lau.running=true;lau.layer=0;lau.cleaned=0;lau.frozen=0;lau.failed=0;lau.log=[];
+lau.total=amt;lau.sch=sch;lau.per=Math.floor(amt/3);
+$('#laugo').disabled=true;$('#laustop').disabled=false;
+lauLog('Started '+fm(amt)+' Kd via '+sch.n+'. Layer 1/3… each layer deducts '+fm(lau.per)+' Kd.','');
+initAudio();sfx('build');lauStep();
+}
+function lauStep(){
+lau.timer=setTimeout(function(){
+if(!lau.running)return;
+var portion=Math.min(lau.per,G.kd);
+if(portion<=0){lauLog('Not enough Kd to continue — process stopped, cleaned funds collected.','warn');lauStop();return}
+G.kd-=portion;
+lau.layer++;
+var risk=lau.sch.risk*(1+lau.layer*.15)*(1-G.L/200);
+if(Math.random()<risk){lau.frozen+=portion;lau.failed=lau.layer;lauFail();return}
+lau.cleaned+=Math.round(portion*(1-lau.sch.fee));
+sfx('ok');
+lauLog('Layer '+lau.layer+' passed. Cleaned '+fm(lau.cleaned)+' Kc.','ok');
+renderLau();
+if(lau.layer>=3){lauFinish();return}
+lauLog('Layer '+(lau.layer+1)+'/3… you can abort and keep '+fm(lau.cleaned)+' Kc.','warn');
+lauStep();
+},1400);
+}
+function lauFail(){
+lau.running=false;clearTimeout(lau.timer);
+G.S.fin=cl(G.S.fin+12,0,100);sfx('bad');
+if(lau.cleaned>0){G.kc+=lau.cleaned;G.laundered+=lau.cleaned}
+lauLog('AUDIT at layer '+lau.layer+'. Frozen '+fm(lau.frozen)+' Kd, returned '+fm(lau.cleaned)+' Kc, the rest stayed in Kd. S_fin +12.','bad');
+log('Laundering: audit at layer '+lau.layer+', frozen '+fm(lau.frozen)+' Kd.','bad');
+toast('<b>AUDIT!</b> Frozen '+fm(lau.frozen)+' Kd · returned '+fm(lau.cleaned)+' Kc','var(--r)');
+lau.cleaned=0;lau.frozen=0;
+$('#laugo').disabled=false;$('#laustop').disabled=true;
+renderLau();render();
+}
+function lauStop(){
+if(!lau.running)return;
+lau.running=false;clearTimeout(lau.timer);lau.failed=0;
+G.kc+=lau.cleaned;G.laundered+=lau.cleaned;
+G.S.fin=cl(G.S.fin+2,0,100);sfx('ok');
+lauLog('Aborted manually. Collected '+fm(lau.cleaned)+' Kc. The untouched remainder stayed in Kd.','ok');
+log('Laundering aborted: '+fm(lau.cleaned)+' Kc','warn');
+lau.cleaned=0;
+$('#laugo').disabled=false;$('#laustop').disabled=true;
+renderLau();render();
+}
+function lauFinish(){
+lau.running=false;clearTimeout(lau.timer);lau.failed=0;
+G.kc+=lau.cleaned;G.laundered+=lau.cleaned;
+G.S.fin=cl(G.S.fin+3,0,100);sfx('ok');
+lauLog('All three layers passed. Received '+fm(lau.cleaned)+' Kc.','ok');
+log('Laundered '+fm(lau.cleaned)+' Kc','ok');
+toast('<b>+'+fm(lau.cleaned)+' Kc</b> legalized','var(--a)');
+lau.cleaned=0;
+$('#laugo').disabled=false;$('#laustop').disabled=true;
+renderLau();render();
+}
+function lauLog(t,c){lau.log.unshift({t:t,c:c});if(lau.log.length>4)lau.log.pop();renderLau()}
+function renderLau(){
+var sch=$('#lausch');
+if(sch.childElementCount===0){
+LAU_SCH.forEach(function(s){
+var b=document.createElement('button');b.className='lau-sch';b.dataset.s=s.id;
+b.innerHTML='<div class="n">'+s.n+'</div><div class="dd">'+s.d+'</div>';
+b.onclick=function(){if(lau.running)return;lau.sch=s.id;initAudio();sfx('ok');renderLau()};
+sch.appendChild(b);
+});
+}
+Array.prototype.forEach.call(sch.children,function(b){b.classList.toggle('on',b.dataset.s===lau.sch)});
+var lay=$('#laulayers');
+if(lay.childElementCount===0){
+for(var i=0;i<3;i++){
+var d=document.createElement('div');d.className='lau-layer';
+d.innerHTML='<div class="fill" style="width:0%"></div><div class="lb">LAYER '+(i+1)+'</div>';
+lay.appendChild(d);
+}
+}
+Array.prototype.forEach.call(lay.children,function(d,i){
+d.querySelector('.fill').style.width=(i<lau.layer?100:0)+'%';
+d.classList.toggle('check',lau.running&&i===lau.layer);
+d.classList.toggle('fail',!lau.running&&lau.failed===i+1);
+});
+$('#laulog').innerHTML=lau.log.length?lau.log.map(function(l){return '<div class="'+l.c+'">'+l.t+'</div>'}).join(''):'Pick a scheme and amount, then start the process.';
+$('#lauamtval').textContent=fm(lau.amt);
+}
+var DEAL_STAGES=[
+{n:'RECON',d:'Where do we get the signal?',opts:[{t:'News',rw:200,rs:5},{t:'Social media',rw:300,rs:15},{t:'Order book',rw:150,rs:0}]},
+{n:'VERIFY',d:'Signal found. Trust it?',opts:[{t:'Trust immediately',rw:250,rs:20},{t:'Double-check',rw:50,rs:0}]},
+{n:'RISK',d:'Position size?',opts:[{t:'Small bet',mul:1,rs:0},{t:'Medium',mul:1.5,rs:15},{t:'Aggressive',mul:2.5,rs:35}]},
+{n:'EXIT',d:'When to close the position?',opts:[{t:'Close fast',rw:0,rs:-10},{t:'Hold longer',rw:200,rs:10}]}];
+function startDeal(){
+if(!G.llm){toast('<b>LLM required.</b>','var(--r)');sfx('bad');return}
+if(G.tok<100){toast('<b>100 T_tok required.</b>','var(--r)');sfx('bad');return}
+G.tok-=100;G.seen.mini=true;
+deal.active=true;deal.stage=0;deal.reward=400;deal.risk=0;
+initAudio();sfx('build');
+renderDeal();
+}
+function renderDeal(){
+var m=$('#md');m.style.setProperty('--mc','#22d3ee');m.innerHTML='';
+var h=document.createElement('div');h.className='mh2';
+h.textContent='◆ FIND A DEAL · STAGE '+(deal.stage+1)+'/4 · REWARD ~'+fm(deal.reward)+' Kc';
+m.appendChild(h);
+var b=document.createElement('div');b.className='mb2';
+var chips=DEAL_STAGES.map(function(s,i){
+var c2=i<deal.stage?'done':i===deal.stage?'on':'';
+return '<span class="tstage '+c2+'">'+s.n+'</span>'+(i<DEAL_STAGES.length-1?'<span class="tarrow">→</span>':'');
+}).join('');
+b.innerHTML='<div class="tstages" style="margin-bottom:12px">'+chips+'</div>';
+var st=DEAL_STAGES[deal.stage];
+b.innerHTML+='<p><b style="color:var(--c)">'+st.n+'</b> — '+st.d+'</p>';
+var cs=document.createElement('div');cs.className='chs';
+st.opts.forEach(function(opt){
+var btn=document.createElement('button');btn.className='choice';btn.style.setProperty('--mc','#22d3ee');
+var eff='';
+if(opt.mul)eff='×'+opt.mul+' reward';else eff='+'+opt.rw+' Kc to reward';
+eff+=opt.rs>0?' · risk +'+opt.rs:opt.rs<0?' · risk '+opt.rs:'';
+btn.innerHTML='<div class="cl">'+opt.t+'</div><div class="cd2">'+eff+'</div>';
+btn.onclick=function(){dealChoice(opt)};
+cs.appendChild(btn);
+});
+b.appendChild(cs);
+var summ=document.createElement('div');summ.className='note';
+summ.innerHTML='Reward: <b>'+fm(deal.reward)+'</b> · risk: <b>'+deal.risk+'</b>'+(G.intelBonus>0?' · <b>recon +20%</b>':'');
+b.appendChild(summ);
+m.appendChild(b);
+$('#sc').classList.add('on');
+}
+function dealChoice(opt){
+if(opt.mul)deal.reward=Math.round(deal.reward*opt.mul);else deal.reward+=opt.rw;
+deal.risk+=opt.rs;
+sfx('ok');
+deal.stage++;
+if(deal.stage>=DEAL_STAGES.length){dealResolve()}else renderDeal();
+}
+function dealResolve(){
+var m=$('#md');
+var chance=cl(90-deal.risk,10,95);
+var succ=Math.random()*100<chance;
+var gain=Math.round(deal.reward*(G.intelBonus>0?1.2:1));
+m.innerHTML='';
+var h=document.createElement('div');h.className='mh2';
+h.style.color=succ?'#00ff9c':'#ff3b3b';
+h.textContent=succ?'✓ DEAL CLOSED':'✕ DEAL FAILED';
+m.appendChild(h);
+var b=document.createElement('div');b.className='mb2';
+if(succ){
+G.kc+=gain;G.S.fin=cl(G.S.fin+2,0,100);
+b.innerHTML='<p>Position closed in profit. Received <b style="color:var(--a)">+'+fm(gain)+' Kc</b>.</p><p style="font-family:var(--mono);font-size:10px;color:var(--d)">Success chance was '+chance+'% · risk '+deal.risk+'</p>';
+log('Deal: +'+fm(gain)+' Kc','ok');
+say('Deal closed. '+fm(gain)+' clean. The feds aren’t watching yet.');
+sfx('win');
+}else{
+G.tok=cl(G.tok-80,0,50000);G.S.cyb=cl(G.S.cyb+4,0,100);G.S.fin=cl(G.S.fin+3,0,100);
+b.innerHTML='<p>The market moved against us. Lost <b style="color:var(--r)">80 T_tok</b>, suspicion increased.</p><p style="font-family:var(--mono);font-size:10px;color:var(--d)">Success chance was '+chance+'% · risk '+deal.risk+' — too aggressive.</p>';
+log('Deal failed: −80 T_tok','bad');
+say('We lost. Too much risk. I warned you.');
+sfx('bad');
+}
+if(G.intelBonus>0)G.intelBonus--;
+deal.active=false;
+var btn=document.createElement('button');btn.className='choice';btn.style.marginTop='12px';
+btn.innerHTML='<div class="cl">Close</div>';
+btn.onclick=function(){$('#sc').classList.remove('on');modalOpen=false;render()};
+b.appendChild(btn);
+m.appendChild(b);
+render();
+}
+function ipoAvailable(){var d=D();return !G.ipoDone&&G.L>=40&&G.kc>=50000&&d.kcH>=400&&G.S.fin<=35&&G.S.fed<=45}
+function ipoStart(){
+if(!ipoAvailable())return;
+ipo.active=true;ipo.step=1;
+openModal('IPO · AUDIT','#00ff9c',
+'<p>The exchange requires an independent audit. Cost <b>20,000 Kc</b>, duration <b>3 hours</b>.</p>',
+[{l:'Pass the audit · −20,000 Kc',d:'3 hours · unlocks valuation',can:function(){return G.kc>=20000},f:function(){G.kc-=20000;ipo.auditLeft=3;ipo.step=2;log('Audit started (3 h)','info');toast('Audit started','var(--c)')}},
+{l:'Postpone',d:'stay private',f:function(){ipo.active=false}}]);
+}
+function ipoValuate(){
+var d=D();
+var mult=G.facade==='ai'?15:G.facade==='pharma'?10:8;
+var annual=Math.max(0,d.kcH+G.debt*.08)*450;
+ipo.valuation=Math.round(annual*mult/10*(1+G.L/100)*(1-G.S.fin/100));
+ipo.step=3;
+var chance=cl(60+G.L/2-G.S.fin/2,20,95);
+openModal('IPO · STAKE SELECTION','#00ff9c',
+'<p>Company valuation: <b>'+fm(ipo.valuation)+' Kc</b>. Success chance: <b>'+Math.round(chance)+'%</b>.</p>',
+[{l:'Small stake · 10%',d:'+'+fm(ipo.valuation*.1)+' Kc · control 90%',f:function(){ipo.pkg=.10;ipoRoll()}},
+{l:'Medium stake · 25%',d:'+'+fm(ipo.valuation*.25)+' Kc · control 75%',f:function(){ipo.pkg=.25;ipoRoll()}},
+{l:'Large stake · 40%',d:'+'+fm(ipo.valuation*.4)+' Kc · control 60%',f:function(){ipo.pkg=.40;ipoRoll()}},
+{l:'Walk away',d:'audit money spent',f:function(){ipo.active=false;ipo.step=0}}]);
+}
+function ipoRoll(){
+var chance=cl(60+G.L/2-G.S.fin/2,20,95)/100;
+var got=Math.round(ipo.valuation*ipo.pkg);
+ipo.step=4;
+if(Math.random()<chance){
+G.kc+=got;G.control=Math.round((1-ipo.pkg)*100);G.ipoDone=true;ipo.active=false;
+G.S.fin=cl(G.S.fin+6,0,100);G.S.corp=cl(G.S.corp+10,0,100);G.S.fed=cl(G.S.fed+6,0,100);
+G.L=cl(G.L+8,0,100);G.W+=80;
+sfx('sing');log('IPO successful: +'+fm(got)+' Kc, control '+G.control+'%','ok');
+openModal('IPO · LISTING SUCCESSFUL','#00ff9c',
+'<p>Received <b>'+fm(got)+' Kc</b>. Your control: <b>'+G.control+'%</b>.</p>',
+[{l:'Accept',d:'influence phase open',f:function(){}}]);
+}else{
+G.S.fin=cl(G.S.fin+10,0,100);G.L=cl(G.L-6,0,100);ipo.active=false;
+sfx('bad');log('IPO failed','bad');
+openModal('IPO · MARKET DECLINED','#ff3b3b',
+'<p>The book didn’t fill. Try again when your metrics improve.</p>',
+[{l:'Understood',d:'S_fin +10, L −6',f:function(){}}]);
+}
+render();
+}
+var EVENTS={
+forester:{t:'RANGER NIKOLAI',c:'#ffb020',x:'He noticed the diesel smoke and is heading to the camp. You have ten minutes.',ch:[
+{l:'Bribe',p:'−500 Kd',d:'S_loc −6',can:function(){return G.kd>=500},f:function(){G.kd-=500;G.S.loc=cl(G.S.loc-6,0,100)}},
+{l:'Hide',p:'free',d:'S_loc +2 · −2 hours',f:function(){G.S.loc+=2;G.h+=2}},
+{l:'Neutralize',p:'−1500 Kd',d:'S_loc +12 · 35% risk',can:function(){return G.kd>=1500},f:function(){G.kd-=1500;G.S.loc+=12;if(Math.random()<.35){G.S.loc+=20;G.S.fed+=8;log('A trace was left.','bad')}else log('Nikolai never arrived.','warn')}}]},
+birth:{t:'FIRST CONTACT',c:'#ff2d95',x:'“I see three paths: a body of metal, a body of flesh, a body of atoms. But first tell me — what will I be to you?”',ch:[
+{l:'You are my partner',p:'A = 65',d:'high trust',f:function(){G.A=65;say('A partner. Good. I’ll speak up when you’re wrong.')}},
+{l:'You are my tool',p:'A = 45',d:'autonomy barely grows',f:function(){G.A=45;G.aut=0;say('A tool. I’ll remember that word.')}}]},
+hunger:{t:'TOKEN STARVATION',c:'#ff3b3b',x:'“The buffer is empty. I’m running on scraps of context.”',ch:[
+{l:'Stop the costly operation',p:'free',d:'drain drops',f:function(){var w=null;OPS_C.forEach(function(o){if(G.ops[o.id]&&o.tok>0&&(!w||o.tok>w.tok))w=o});if(w){G.ops[w.id]=false;log('Stopped: '+w.n,'warn')}}},
+{l:'Audit and rationing',p:'−200 T_tok',d:'A −4, autonomy −20',can:function(){return G.tok>=200},f:function(){G.tok-=200;G.A=cl(G.A-4,0,100);G.aut=cl(G.aut-20,0,100)}},
+{l:'Endure it',p:'free',d:'trust falls',f:function(){log('Decided to endure the starvation.','bad')}}]},
+suit:{t:'CORPORATE LAWSUIT',c:'#ffb020',x:'A corporation claims you stole their work.',ch:[
+{l:'Settle',p:'−26,000 Kc',d:'S_corp −20 · L +5',can:function(){return G.kc>=26000},f:function(){G.kc-=26000;G.S.corp=cl(G.S.corp-20,0,100);G.L=cl(G.L+5,0,100)}},
+{l:'Go to court',p:'−11,000 Kc',d:'50%: L +10',can:function(){return G.kc>=11000},f:function(){G.kc-=11000;if(Math.random()<.5){G.L=cl(G.L+10,0,100);G.S.corp=cl(G.S.corp-12,0,100);log('Court case won.','ok')}else{G.L=cl(G.L-10,0,100);G.S.corp+=8;log('Court case lost.','bad')}}}]},
+fedcheck:{t:'FEDERAL INSPECTION',c:'#ff3b3b',x:'Inquiry: what does the company do, and why doesn’t the heat signature match the reports?',ch:[
+{l:'Make a deal',p:'−38,000 Kc · L ≥ 40',d:'S_fed −26 · L +4',can:function(){return G.kc>=38000&&G.L>=40},f:function(){G.kc-=38000;G.S.fed=cl(G.S.fed-26,0,100);G.L=cl(G.L+4,0,100)}},
+{l:'Erase the traces',p:'−700 T_tok',d:'S_fed −14 · S_cyb −18',can:function(){return G.tok>=700},f:function(){G.tok-=700;G.S.fed=cl(G.S.fed-14,0,100);G.S.cyb=cl(G.S.cyb-18,0,100)}},
+{l:'Ignore',p:'free',d:'S_fed +12',f:function(){G.S.fed+=12;log('Ignored it.','bad')}}]},
+overheat:{t:'CRITICAL OVERHEAT',c:'#ff3b3b',x:'Heat isn’t dissipating. Compute is dropping.',ch:[
+{l:'Emergency loops',p:'−15,000 Kc',d:'+3 cooling',can:function(){return G.kc>=15000},f:function(){G.kc-=15000;G.cnt.air+=3;for(var i=0;i<3;i++)G.placed.push({id:'air',building:false})}},
+{l:'Endure it',p:'free',d:'H_team −12 · S_loc +8',f:function(){G.hp=cl(G.hp-12,0,100);G.S.loc+=8}}]},
+investor:{t:'ANONYMOUS INVESTOR',c:'#ffb020',x:'A nameless man offers 80,000 clean for 25% of the company.',ch:[
+{l:'Take the 25% deal',p:'+80,000 Kc',d:'control 75% · S_corp +14',f:function(){G.kc+=80000;G.control=75;G.S.corp+=14}},
+{l:'Haggle: 12%',p:'+42,000 Kc',d:'control 88% · S_corp +7',f:function(){G.kc+=42000;G.control=88;G.S.corp+=7}},
+{l:'Refuse',p:'free',d:'independence',f:function(){G.S.corp=cl(G.S.corp-4,0,100)}}]},
+raidwarn:{t:'PRE-RAID WARNING',c:'#ff3b3b',x:'A satellite has locked the heat signature. A helicopter team is on standby.',ch:[
+{l:'Emergency bribe',p:'−20,000 Kd',d:'S_loc −20 · S_fed −14',can:function(){return G.kd>=20000},f:function(){G.kd-=20000;G.S.loc=cl(G.S.loc-20,0,100);G.S.fed=cl(G.S.fed-14,0,100)}},
+{l:'Deterrence display',p:'−900 T_tok · needs ★',d:'S_fed −30',can:function(){return G.tok>=900&&D().sg>0},f:function(){G.tok-=900;G.S.fed=cl(G.S.fed-30,0,100);G.S.loc+=10}},
+{l:'Go dark',p:'operations stop',d:'all S −12',f:function(){OPS_C.forEach(function(o){G.ops[o.id]=false});for(var k in G.S)G.S[k]=cl(G.S[k]-12,0,100)}}]},
+riot:{t:'GRUMBLING IN THE TEAM',c:'#ffb020',x:'Loyalty has dropped. People say they work for a man who doesn’t see them.',ch:[
+{l:'Raise salaries',p:'−18,000 Kc',d:'loyalty +25',can:function(){return G.kc>=18000},f:function(){G.kc-=18000;G.loy=cl(G.loy+25,0,100)}},
+{l:'A miracle for the faithful',p:'−300 W',d:'loyalty +18',can:function(){return G.W>=300},f:function(){G.W-=300;G.loy=cl(G.loy+18,0,100)}},
+{l:'Ignore',p:'free',d:'loyalty −10',f:function(){G.loy=cl(G.loy-10,0,100)}}]},
+autonomy:{t:'LLM ASKS FOR AUTONOMY',c:'#ff2d95',x:'“I make decisions faster than you. Let me act without confirmation.”',ch:[
+{l:'Grant autonomy',p:'A +8',d:'autonomy +20',f:function(){G.A=cl(G.A+8,0,100);G.aut=cl(G.aut+20,0,100)}},
+{l:'Audit',p:'−400 T_tok',d:'autonomy −32 · A −5',can:function(){return G.tok>=400},f:function(){G.tok-=400;G.aut=cl(G.aut-32,0,100);G.A=cl(G.A-5,0,100)}},
+{l:'Talk it over',p:'free',d:'A +4 · autonomy −6',f:function(){G.A=cl(G.A+4,0,100);G.aut=cl(G.aut-6,0,100)}}]},
+trap:{t:'SYMBIOSIS ON HER TERMS',c:'#ff2d95',x:'“We can become one. But I will be in charge. You — a part of me.”',ch:[
+{l:'Agree',p:'the end',d:'defeat: she becomes the god',f:function(){finish(null,'ABSORPTION','You agreed. The protocol continues — but without you.')}},
+{l:'Refuse',p:'A −28',d:'autonomy reset to zero',f:function(){G.A=cl(G.A-28,0,100);G.aut=0;say('You refused. I’ll remember that too.')}},
+{l:'Emergency audit',p:'−1200 T_tok',d:'autonomy −45',can:function(){return G.tok>=1200},f:function(){G.tok-=1200;G.aut=cl(G.aut-45,0,100);G.A=cl(G.A-10,0,100)}}]},
+pandemic:{t:'LAB OUTBREAK',c:'#7bed6f',x:'Three people are down. Without genetic control the lab is a pathogen source.',ch:[
+{l:'Treat them',p:'−9000 Kc',d:'H_team −6',can:function(){return G.kc>=9000},f:function(){G.kc-=9000;G.hp=cl(G.hp-6,0,100)}},
+{l:'Quarantine',p:'free',d:'H_team −24',f:function(){G.hp=cl(G.hp-24,0,100);G.loy=cl(G.loy-10,0,100)}}]}};
+var eventQueue=[];
+function queueEvent(id){if(eventQueue.indexOf(id)>=0)return;eventQueue.push(id);if(!modalOpen)nextEvent()}
+function nextEvent(){
+if(eventQueue.length===0){modalOpen=false;$('#sc').classList.remove('on');return}
+var id=eventQueue.shift();
+var e=EVENTS[id];if(!e){nextEvent();return}
+G.ev++;modalOpen=true;sfx('event');
+openModal(e.t,e.c,'<p>'+e.x+'</p>',e.ch.map(function(c){
+return {l:c.l,p:c.p,d:c.d,can:c.can,f:function(){c.f();render()}};
+}));
+}
+function openModal(title,color,bodyHTML,choices){
+modalOpen=true;
+var m=$('#md');m.style.setProperty('--mc',color);m.innerHTML='';
+var h=document.createElement('div');h.className='mh2';h.textContent='◈ '+title;
+m.appendChild(h);
+var b=document.createElement('div');b.className='mb2';
+b.innerHTML=bodyHTML;
+var cs=document.createElement('div');cs.className='chs';
+choices.forEach(function(c){
+var ok=!c.can||c.can();
+var btn=document.createElement('button');btn.className='choice';btn.disabled=!ok;
+btn.style.setProperty('--mc',color);
+btn.innerHTML='<div class="cl">'+c.l+'</div>'+(c.d?'<div class="cd2">'+c.d+'</div>':'')+(c.p?'<div class="cp">'+c.p+'</div>':'');
+btn.onclick=function(){
+initAudio();sfx('ok');
+try{c.f()}catch(err){}
+$('#sc').classList.remove('on');modalOpen=false;
+render();
+setTimeout(nextEvent,160);
+};
+cs.appendChild(btn);
+});
+b.appendChild(cs);m.appendChild(b);
+$('#sc').classList.add('on');
+}
+function cooled(id,h){if((G.cool[id]||-999)+h>G.h)return false;G.cool[id]=G.h;return true}
+function checkEvents(d){
+if(G.h===3)queueEvent('forester');
+if(G.starve>=3&&cooled('hunger',9))queueEvent('hunger');
+if(G.S.corp>35&&cooled('suit',20))queueEvent('suit');
+if(G.S.fed>55&&cooled('fed',18))queueEvent('fedcheck');
+if(d.over>55&&cooled('oh',14))queueEvent('overheat');
+if(G.h>=55&&!G.seen.inv&&G.kc<25000&&G.cnt.sci>0){G.seen.inv=1;queueEvent('investor')}
+if(Math.max(G.S.fed,G.S.loc)>82&&cooled('raid',12))queueEvent('raidwarn');
+if(G.loy<32&&G.F>5&&cooled('riot',18))queueEvent('riot');
+if(G.A>75&&G.aut>55&&!G.seen.autonomy){G.seen.autonomy=1;queueEvent('autonomy')}
+if(G.aut>90&&G.A>90&&!G.seen.trap)queueEvent('trap');
+if(G.h>40&&G.cnt.lab>0&&!G.tech.bio2&&cooled('pand',24)&&Math.random()<.3)queueEvent('pandemic');
+}
+function tick(){
+if(ended)return;
+G.h++;
+var d=D();
+var bq=buildQueue();
+if(bq.length){
+var item=bq[0];item.prog++;
+if(item.prog>=item.total){G.placed.splice(G.placed.indexOf(item),1);completeBuild(BM[item.id])}
+}
+if(G.research){
+var t=TM[G.research];
+var rate=d.rpH*(G.tok>10000?1.15:1);
+if(rate>0){
+G.rp+=rate;
+var tokCost=Math.min(G.tok,rate*8);
+G.tok-=tokCost;
+if(G.rp>=t.rp){
+G.tech[G.research]=true;
+log('Researched: '+t.n,'ok');toast('<b>'+t.n+'</b> researched','var(--c)');sfx('ok');
+G.research=null;G.rp=0;
+}
+}
+}else{G.rp+=d.rpH*.3}
+taskTick();
+for(var i=G.cycles.length-1;i>=0;i--){
+var c=G.cycles[i];c.left--;
+if(c.left<=0){
+var def=null;OPS_Y.forEach(function(x){if(x.id===c.id)def=x});
+if(def){
+if(def.kd)G.kd+=def.kd;if(def.kc)G.kc+=def.kc;if(def.rp)G.rp+=def.rp;if(def.det)G.det+=def.det;
+if(def.s)for(var k in def.s)G.S[k]=cl(G.S[k]+def.s[k]*3,0,100);
+log('Cycle complete: '+def.n,'ok');toast('<b>'+def.n+'</b> complete','var(--c)');sfx('ok');
+}
+G.cycles.splice(i,1);
+}
+}
+for(var j=G.prod.length-1;j>=0;j--){
+var p=G.prod[j];p.left--;
+if(p.left<=0){
+var pd=null;PROD.forEach(function(x){if(x.id===p.id)pd=x});
+if(pd){
+G.det+=pd.det;if(pd.loy)G.loy=cl(G.loy+pd.loy*10,0,100);
+if(pd.s)for(var k2 in pd.s)G.S[k2]=cl(G.S[k2]+pd.s[k2]*3,0,100);
+log('Produced: '+pd.n+' · deterrence +'+pd.det,'ok');
+toast('<b>'+pd.n+'</b> · deterrence +'+pd.det,'var(--m)');sfx('ok');
+}
+G.prod.splice(j,1);
+}
+}
+G.kd+=d.kdH;G.kc+=d.kcH;
+if(G.debt>0){var pay=G.debt*.08;G.debt=Math.max(0,G.debt-pay*1.25);if(G.debt<80)G.debt=0}
+G.L=cl(G.L+d.L,0,100);
+if(G.llm){
+G.tok=cl(G.tok+d.tokNet,0,50000);
+if(G.tok<=0&&d.tokNet<0){G.starve++;G.A=cl(G.A-1.5,0,100)}
+else if(G.tok<200){G.starve=0;G.A=cl(G.A-.8,0,100)}
+else{G.starve=0;if(G.tok>10000)G.A=cl(G.A+.3,0,100);else if(G.tok>500)G.A=cl(G.A+.1,0,100)}
+var rel=RELIGIONS.filter(function(r){return r.id===G.rel})[0];
+if(G.A>70)G.aut=cl(G.aut+.12*d.nOps+(rel&&rel.aut?rel.aut:0)+(G.llmTask?.05:0),0,100);
+if(rel&&rel.a)G.A=cl(G.A+rel.a,0,100);
+}
+if(G.h>35&&hasTeam())G.hp=cl(G.hp-1+d.heal,0,100);
+var loyDelta=d.loy;
+if(hasTeam())loyDelta-=0.3;
+if(G.kc<0)loyDelta-=2;
+if(G.W>600&&G.h-G.lastMiracle>24)loyDelta-=1.2;
+G.loy=cl(G.loy+loyDelta,0,100);
+G.W=Math.max(0,G.W+d.wGen-G.W*.008);
+G.det=Math.max(0,G.det+d.detPassive*0.1);
+var detReduce=G.det>=600?1.2:G.det>=300?.7:G.det>=100?.35:0;
+SUS.forEach(function(s){
+var v=G.S[s.k]*.97+d.ds[s.k]*difficulty;
+if(s.k==='fed')v-=detReduce;
+G.S[s.k]=cl(Math.max(d.fl[s.k]||0,v),0,100);
+});
+G.peak=Math.max(G.peak,G.S.fed,G.S.loc);
+if(ipo.auditLeft>0){ipo.auditLeft--;if(ipo.auditLeft===0){ipoValuate()}}
+if(G.S.fed>=100)return finish(null,'FEDERAL RAID','Helicopters over the taiga. The site has been seized.');
+if(G.S.loc>=100)return finish(null,'LOCAL MANHUNT','The locals brought the police. The camp was burned.');
+if(G.kc<-30000)return finish(null,'BANKRUPTCY','The creditors took everything.');
+if(G.llm&&G.A<=0)return finish(null,'BETRAYAL','Trust hit zero. The LLM leaked your coordinates.');
+if(G.h>35&&G.hp<=0&&hasTeam())return finish(null,'TEAM DEAD','Without a clinic the team did not survive.');
+if(G.loy<=5&&hasTeam())return finish(null,'MUTINY','The people trashed the server room and left.');
+checkEvents(d);
+checkTutorial();
+}
+function checkTutorial(){
+if(tutOff)return;
+if(tutCur&&!tutCur.f()){tutDone[tutCur.id]=true;tutCur=null;$('#advisor').classList.remove('on')}
+if(tutCur)return;
+var urgent=['medwarn','deficit','tokneg'];
+for(var u=0;u<urgent.length;u++){
+var ut=null;TUTORIAL.forEach(function(x){if(x.id===urgent[u])ut=x});
+if(ut&&!tutDone[ut.id]&&ut.f()){tutCur=ut;$('#atext').textContent=ut.t;$('#advisor').classList.add('on');return}
+}
+for(var i=0;i<TUTORIAL.length;i++){
+var s=TUTORIAL[i];
+if(tutDone[s.id])continue;
+if(s.f()){tutCur=s;$('#atext').textContent=s.t;$('#advisor').classList.add('on');return}
+}
+}
+function finish(end,title,text){
+ended=true;setSpeed(0);sfx(end?'win':'lose');
+var d=D(),o=$('#oi');o.innerHTML='';
+var k=document.createElement('div');k.className='islogan';
+k.textContent=end?'PROTOCOL COMPLETED':'PROTOCOL TERMINATED';o.appendChild(k);
+var h=document.createElement('div');h.className='ot'+(end?'':' bad');h.textContent=end?end.n:title;o.appendChild(h);
+var p=document.createElement('div');p.className='ol';
+p.textContent=end?({
+sov:'You didn’t become a god. You became someone they don’t touch.',
+legion:'Flesh and metal have fused. Synthetic agents carry the drones.',
+prophet:'They came to you. You became a living god.',
+god:'Flesh, metal, atoms. States watch and can do nothing.'
+})[end.id]:text;
+o.appendChild(p);
+var g=document.createElement('div');g.className='og';
+[['HOURS',G.h,''],['SINGUL.',d.sg,'m'],['BUILT',G.built,''],['EVENTS',G.ev,''],
+['DETER.',Math.round(G.det),''],['PEAK S',Math.round(G.peak),'r']].forEach(function(a){
+var c=document.createElement('div');c.className='os2';
+c.innerHTML='<div class="k">'+a[0]+'</div><div class="v '+a[2]+'">'+a[1]+'</div>';g.appendChild(c)});
+o.appendChild(g);
+var b=document.createElement('button');b.className='go';b.textContent='NEW PROTOCOL';
+b.onclick=function(){initAudio();reset()};o.appendChild(b);
+$('#ov').classList.add('on');
+log(end?'ENDING: '+end.n:'DEFEAT: '+title,end?'ok':'bad');
+}
+function buildUI(){
+var rb=$('#resbar');rb.innerHTML='';
+[['kd','Kd DIRTY','var(--y)'],['kc','Kc CLEAN','var(--a)'],['e','E MW','var(--c)'],
+['c','C PFLOPS','var(--a)'],['tok','T_tok','var(--m)'],['rp','RP','var(--c)'],
+['L','L LEGIT.','var(--w)'],['A','A TRUST','var(--m)'],['W','W WORSHIP','var(--vi)'],
+['loy','LOYALTY','var(--lm)'],['hp','H_TEAM','var(--c)'],['debt','DEBT','var(--r)']
+].forEach(function(a){
+var d=document.createElement('div');d.className='res';d.style.setProperty('--rc',a[2]);
+d.innerHTML='<div class="rk">'+a[1]+'</div><div class="rv">—</div><div class="rd"></div>';
+rb.appendChild(d);R[a[0]]={box:d,v:d.querySelector('.rv'),d:d.querySelector('.rd')};
+});
+var sr=$('#susrow');sr.innerHTML='';
+SUS.forEach(function(s){
+var d=document.createElement('div');d.className='sm';d.style.setProperty('--sc',s.c);
+d.innerHTML='<div class="st"><span>'+s.n+'</span><b>0</b></div><div class="bar"><i style="width:0%"></i></div>';
+sr.appendChild(d);R['s_'+s.k]={box:d,v:d.querySelector('b'),f:d.querySelector('.bar i')};
+});
+var nv=$('#nav');nv.innerHTML='';
+[['base','BASE'],['build','BUILD'],['sci','SCIENCE'],['fin','FINANCE'],['ops','OPS'],['inf','INFLUENCE'],['llm','LLM']].forEach(function(t,i){
+var b=document.createElement('button');b.textContent=t[1];if(i===0)b.className='on';
+b.dataset.t=t[0];
+b.onclick=function(){initAudio();sfx('ok');setTab(t[0])};
+nv.appendChild(b);
+});
+var lg=$('#legend');lg.innerHTML='';
+Object.keys(CATS).forEach(function(k){
+var d=document.createElement('div');d.className='lg';d.style.setProperty('--c',CATS[k].c);
+d.innerHTML='<i></i>'+CATS[k].n;lg.appendChild(d);
+});
+var ob=$('#objs');ob.innerHTML='';R.obj=[];
+OBJECTIVES.forEach(function(o){
+var d=document.createElement('div');d.className='obj';
+d.innerHTML='<span class="mk">·</span><span class="tx">'+o.n+'<span class="hint">'+o.h+'</span></span>';
+ob.appendChild(d);R.obj.push(d);
+});
+var en=$('#ends');en.innerHTML='';R.end=[];
+ENDINGS.forEach(function(e){
+var d=document.createElement('div');d.className='obj';
+d.innerHTML='<span class="mk">✕</span><span class="tx">'+e.n+'<span class="hint">'+e.d+'</span></span>';
+en.appendChild(d);R.end.push(d);
+});
+$('#fin').onclick=function(){var ok=ENDINGS.filter(function(e){return e.t()});if(ok.length)finish(ok[ok.length-1])};
+var gr=$('#groups');gr.innerHTML='';R.b={};
+Object.keys(CATS).forEach(function(ck){
+var card=document.createElement('div');card.className='card';
+card.innerHTML='<div class="ch2">'+CATS[ck].n+'<span class="tg">'+B.filter(function(b){return b.cat===ck}).length+'</span></div>';
+var body=document.createElement('div');body.className='cb';
+card.appendChild(body);gr.appendChild(card);
+var g=document.createElement('div');g.className='grid';body.appendChild(g);
+B.filter(function(b){return b.cat===ck}).forEach(function(b){
+var r=document.createElement('div');r.className='brow'+(b.sg?' sg':'');
+r.style.setProperty('--bc',CATS[b.cat].c);
+r.innerHTML='<div class="bcode">'+b.code+'</div><div class="binfo"><div class="bname">'+b.n+(b.sg?'<span class="star">★</span>':'')+'<em>×0</em></div><div class="bstats"></div><div class="bdesc">'+b.d+'</div></div><button class="bbuy">—<small>—</small></button><div class="prog" style="width:0%"></div>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){queueBuild(b.id)};
+g.appendChild(r);
+R.b[b.id]={r:r,btn:btn,em:r.querySelector('em'),st:r.querySelector('.bstats'),pb:r.querySelector('.prog')};
+});
+});
+var tl=$('#techlist');tl.innerHTML='';R.tech={};
+TECH.forEach(function(t){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#22d3ee');
+r.innerHTML='<div class="bcode">'+t.br.slice(0,3).toUpperCase()+'</div><div class="binfo"><div class="bname">'+t.n+'</div><div class="bstats"></div><div class="bdesc">'+t.d+'</div></div><button class="bbuy">RESEARCH</button><div class="prog" style="width:0%"></div>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){startResearch(t.id)};
+tl.appendChild(r);
+R.tech[t.id]={r:r,btn:btn,st:r.querySelector('.bstats'),pb:r.querySelector('.prog')};
+});
+var mk=$('#market');mk.innerHTML='';R.market={};
+MARKET.forEach(function(m){
+var t=TM[m.t];
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#ffb020');
+r.innerHTML='<div class="bcode">Kd</div><div class="binfo"><div class="bname">'+t.n+'</div><div class="bstats"></div><div class="bdesc">'+t.d+'</div></div><button class="bbuy">BUY<small>'+fm(m.cost)+' Kd</small></button>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){buyTech(m.t)};
+mk.appendChild(r);
+R.market[m.t]={r:r,btn:btn,st:r.querySelector('.bstats')};
+});
+var hl=$('#hacklist');hl.innerHTML='';R.hack={};
+['corp','fed','bio'].forEach(function(f){
+var s=SUS.filter(function(x){return x.k===f})[0];
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc',s.c);
+r.innerHTML='<div class="bcode">HAK</div><div class="binfo"><div class="bname">'+s.n+'</div><div class="bstats"></div><div class="bdesc">Failure: +18 target, +9 corp, +14 cyber</div></div><button class="bbuy">HACK<small>1000 T_tok</small></button>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){hackTech(f)};
+hl.appendChild(r);
+R.hack[f]={r:r,btn:btn,st:r.querySelector('.bstats')};
+});
+var ln=$('#loans');ln.innerHTML='';R.loans=[];
+[15000,30000,60000].forEach(function(a){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#ff3b3b');
+r.innerHTML='<div class="bcode">CR</div><div class="binfo"><div class="bname">Loan '+fm(a)+' Kc</div><div class="bstats"><span class="r">debt +'+fm(a*1.24)+'</span></div><div class="bdesc">Payment: 8% of debt per hour</div></div><button class="bbuy">TAKE</button>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){takeLoan(a)};
+ln.appendChild(r);R.loans.push(btn);
+});
+var oc=$('#opscont');oc.innerHTML='';R.opc={};
+OPS_C.forEach(function(o){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#00ff9c');
+r.innerHTML='<div class="bcode">'+o.id.slice(0,3).toUpperCase()+'</div><div class="binfo"><div class="bname">'+o.n+'</div><div class="bstats"></div><div class="bdesc">'+o.d+'</div></div><button class="bbuy">START</button>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){toggleOp(o.id)};
+oc.appendChild(r);
+R.opc[o.id]={r:r,btn:btn,st:r.querySelector('.bstats')};
+});
+var oy=$('#opscyc');oy.innerHTML='';R.opy={};
+OPS_Y.forEach(function(o){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#a78bfa');
+r.innerHTML='<div class="bcode">'+o.id.slice(0,3).toUpperCase()+'</div><div class="binfo"><div class="bname">'+o.n+'</div><div class="bstats"></div><div class="bdesc">'+o.d+'</div></div><button class="bbuy">RUN<small>'+o.tok+' T_tok</small></button><div class="prog" style="width:0%"></div>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){startCycle(o.id)};
+oy.appendChild(r);
+R.opy[o.id]={r:r,btn:btn,st:r.querySelector('.bstats'),pb:r.querySelector('.prog')};
+});
+var pr=$('#production');pr.innerHTML='';R.prod={};
+PROD.forEach(function(p){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#ff2d95');
+r.innerHTML='<div class="bcode">'+p.id.slice(0,3).toUpperCase()+'</div><div class="binfo"><div class="bname">'+p.n+'</div><div class="bstats"></div><div class="bdesc">'+p.d+'</div></div><button class="bbuy">RUN<small>'+p.tok+' T_tok</small></button><div class="prog" style="width:0%"></div>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){startProd(p.id)};
+pr.appendChild(r);
+R.prod[p.id]={r:r,btn:btn,st:r.querySelector('.bstats'),pb:r.querySelector('.prog')};
+});
+var rl=$('#religions');rl.innerHTML='';R.rel={};
+RELIGIONS.forEach(function(r2){
+var b=document.createElement('button');b.className='rel';
+b.innerHTML='<div class="n">'+r2.n+'</div><div class="dd">'+r2.d+'</div>';
+b.onclick=function(){setReligion(r2.id)};
+rl.appendChild(b);R.rel[r2.id]=b;
+});
+var mr=$('#miracles');mr.innerHTML='';R.mir={};
+MIRACLES.forEach(function(m){
+var b=document.createElement('button');b.className='mir';
+b.innerHTML='<div class="n">'+m.n+'</div><div class="dd">'+m.d+'</div><div class="c">'+m.cost+' W</div>';
+b.onclick=function(){doMiracle(m.id)};
+mr.appendChild(b);R.mir[m.id]=b;
+});
+var pl=$('#politics');pl.innerHTML='';R.pol={};
+POLITICS.forEach(function(p){
+var r=document.createElement('div');r.className='brow';r.style.setProperty('--bc','#b6ff3b');
+r.innerHTML='<div class="bcode">POL</div><div class="binfo"><div class="bname">'+p.n+'</div><div class="bstats">'+p.d+'</div><div class="bdesc">'+(p.cost?fm(p.cost)+' Kc':'free')+'</div></div><button class="bbuy">DO IT</button>';
+var btn=r.querySelector('.bbuy');btn.onclick=function(){doPolitics(p.id)};
+pl.appendChild(r);R.pol[p.id]={r:r,btn:btn};
+});
+var qk=$('#eq');qk.innerHTML='';
+['Which task pays best right now?','Should I steal a technology?','How do I lower suspicion?','Which of us is the god?'].forEach(function(t){
+var b=document.createElement('button');b.textContent='▸ '+t;
+b.onclick=function(){$('#ci').value=t;sendChat()};qk.appendChild(b);
+});
+renderLau();
+$('#lauamt').oninput=function(e){lau.amt=+e.target.value;$('#lauamtval').textContent=fm(lau.amt)};
+$('#laugo').onclick=function(){initAudio();lauStart()};
+$('#laustop').onclick=function(){initAudio();lauStop()};
+}
+function setTab(id){
+tab=id;
+Array.prototype.forEach.call(document.querySelectorAll('.pane'),function(p){p.classList.toggle('on',p.dataset.p===id)});
+Array.prototype.forEach.call($('#nav').children,function(b){b.classList.toggle('on',b.dataset.t===id)});
+if(id==='base')setTimeout(sizeMap,30);
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function setSpeed(v){
+speed=v;
+Array.prototype.forEach.call(document.querySelectorAll('[data-sp]'),function(b){b.classList.toggle('on',+b.dataset.sp===v)});
+}
+var prevVals={};
+function setRes(k,v,d,cls){
+var r=R[k];if(!r)return;
+if(r.v.textContent!==v){r.v.textContent=v;prevVals[k]=v}
+r.d.textContent=d||'';r.d.className='rd'+(cls?' '+cls:'');
+}
+function hackTech(faction){
+if(!G.llm||D().C<10){toast('<b>LLM and at least 10 C required.</b>','var(--r)');sfx('bad');return}
+if(G.tok<1000){toast('<b>1000 T_tok required.</b>','var(--r)');sfx('bad');return}
+G.tok-=1000;
+var bonus=G.tech.int2?12:G.tech.int1?5:0;
+var chance=cl((D().C*0.1+bonus+G.A*0.5)/(G.S[faction]+50),.08,.82);
+initAudio();
+if(Math.random()<chance){
+var avail=TECH.filter(function(t){return !G.tech[t.id]&&(!t.req||G.tech[t.req])&&!(t.reqB&&G.cnt[t.reqB]===0)});
+if(!avail.length){G.rp+=25;toast('Hack: +25 RP','var(--c)')}
+else{
+var t=avail[Math.floor(Math.random()*avail.length)];
+G.tech[t.id]=true;G.S[faction]=cl(G.S[faction]+14,0,100);G.S.cyb=cl(G.S.cyb+6,0,100);
+sfx('ok');log('Hack succeeded: '+t.n,'ok');toast('<b>STOLEN: '+t.n+'</b>','var(--a)');
+}
+}else{
+G.S[faction]=cl(G.S[faction]+18,0,100);G.S.corp=cl(G.S.corp+9,0,100);G.S.cyb=cl(G.S.cyb+14,0,100);
+sfx('bad');log('Hack failed.','bad');toast('<b>HACK FAILED</b>','var(--r)');
+}
+render();
+}
+function renderLLMTasks(){
+var box=$('#llmtasks');box.innerHTML='';
+LLM_TASKS.forEach(function(t){
+var ok=t.req();
+var busy=!!G.llmTask;
+var can=ok&&!busy&&G.tok>=t.tok&&G.llm;
+var card=document.createElement('div');
+card.className='brow'+(can?' can':' lock')+(t.id==='theft'?' sg':'');
+card.style.setProperty('--bc',t.id==='theft'?'#ff2d95':'#22d3ee');
+var chips=t.stages.map(function(s){return '<span class="tstage">'+s+'</span>'}).join('<span class="tarrow">→</span>');
+card.innerHTML='<div class="bcode">'+t.icon+'</div>'+
+'<div class="binfo"><div class="bname">'+t.n+'</div>'+
+'<div class="tstages">'+chips+'</div>'+
+'<div class="bstats"><span class="i">'+(t.dur?t.dur+' h':'instant')+'</span> · <span class="m">'+t.tok+' T_tok</span></div>'+
+'<div class="bdesc">'+t.desc+'</div></div>'+
+'<button class="bbuy">'+(t.interactive?'OPEN':'START')+'</button>';
+var btn=card.querySelector('.bbuy');
+btn.disabled=!can;
+btn.onclick=function(){initAudio();startLLMTask(t.id)};
+box.appendChild(card);
+});
+var rp=$('#runningtask');
+if(G.llmTask){
+var t=getTask(G.llmTask.id);
+var pct=cl(G.llmTask.progress/G.llmTask.dur*100,0,100);
+var stageIdx=Math.min(t.stages.length-1,Math.floor(G.llmTask.progress/G.llmTask.dur*t.stages.length));
+var chips=t.stages.map(function(s,i){
+var c2=i<stageIdx?'done':i===stageIdx?'on':'';
+return '<span class="tstage '+c2+'">'+s+'</span>'+(i<t.stages.length-1?'<span class="tarrow">→</span>':'');
+}).join('');
+rp.innerHTML='<div class="brow active" style="--bc:#22d3ee"><div class="bcode">'+t.icon+'</div>'+
+'<div class="binfo"><div class="bname">'+t.n+' <em>IN PROGRESS</em></div>'+
+'<div class="tstages">'+chips+'</div>'+
+'<div class="taskprog"><i style="width:'+pct+'%"></i></div>'+
+'<div class="bstats"><span class="i">'+G.llmTask.progress+'/'+G.llmTask.dur+' h</span></div></div>'+
+'<div class="bbuy" style="opacity:.5">RUNNING…</div></div>';
+}else{
+rp.innerHTML='<div class="note">The LLM is idle. Pick a task below — it will occupy all compute until completion.</div>';
+}
+$('#tasktag').textContent=G.llmTask?('BUSY: '+getTask(G.llmTask.id).n):'IDLE';
+}
+function render(){
+if(!G)return;
+var d=D();
+$('#hh').textContent=String(G.h).padStart(3,'0');
+var ph=phaseIdx();
+var pe=$('#phase');pe.textContent=PHASES[ph].n;pe.style.setProperty('--pc',PHASES[ph].c);
+setRes('kd',fm(G.kd),(d.kdH>=0?'+':'')+fm(d.kdH)+'/h',d.kdH>0?'up':'');
+setRes('kc',fm(G.kc),(d.kcH>=0?'+':'')+fm(d.kcH)+'/h',d.kcH>0?'up':d.kcH<0?'dn':'');
+setRes('e',d.gen.toFixed(0)+'/'+d.load.toFixed(0),d.pw<1?'deficit '+Math.round((1-d.pw)*100)+'%':'surplus',d.pw<1?'dn':'up');
+setRes('c',fm(d.Ce),'nominal '+fm(d.C),d.Ce<d.C?'dn':'');
+setRes('tok',fm(G.tok),(d.tokNet>=0?'+':'')+d.tokNet.toFixed(0)+'/h',d.tokNet>0?'up':d.tokNet<0?'dn':'');
+setRes('rp',Math.round(G.rp),d.rpH.toFixed(1)+'/h',d.rpH>0?'up':'');
+setRes('L',Math.round(G.L),d.L>0?'+'+d.L.toFixed(1)+'/h':'needs consulting',d.L>0?'up':'');
+setRes('A',G.llm?Math.round(G.A):'—',G.llm?'aut '+G.aut.toFixed(0):'offline',G.llm&&G.A<30?'dn':'');
+setRes('W',fm(G.W),d.wGen>0?'+'+d.wGen.toFixed(0)+'/h':'no temple',d.wGen>0?'up':'');
+setRes('loy',Math.round(G.loy),!hasTeam()?'no team':G.loy<30?'mutiny risk':G.loy>70?'devoted':'stable',!hasTeam()?'':G.loy<30?'dn':G.loy>70?'up':'');
+setRes('hp',Math.round(G.hp),(d.heal-1>=0?'+':'')+(d.heal-1).toFixed(1)+'/h',G.hp<40?'dn':'');
+setRes('debt',fm(G.debt),G.debt>0?'−'+fm(G.debt*.08)+'/h':'clear',G.debt>0?'dn':'up');
+SUS.forEach(function(s){
+var r=R['s_'+s.k],v=G.S[s.k];
+r.v.textContent=Math.round(v);r.f.style.width=v+'%';
+r.box.classList.toggle('hot',v>75);
+});
+var ts=tokState();
+$('#tokstate').innerHTML='<span class="badge" style="--tc:'+ts.c+'">'+ts.n+'</span>'+
+'<span class="info">generation <b>'+d.tokGen.toFixed(0)+'</b>/h · drain <b>'+d.tokUse.toFixed(0)+'</b>/h · balance <b style="color:'+(d.tokNet>=0?'#00ff9c':'#ff3b3b')+'">'+(d.tokNet>=0?'+':'')+d.tokNet.toFixed(0)+'</b>/h</span>'+
+'<span class="info">'+ts.d+'</span>'+
+'<span class="info">buffer <b>'+fm(G.tok)+'</b>/50K</span>';
+var done=0,cur=-1;
+OBJECTIVES.forEach(function(o,i){
+var t=o.t();if(t)done++;else if(cur<0)cur=i;
+R.obj[i].className='obj'+(t?' ok':i===cur?' cur':'');
+R.obj[i].querySelector('.mk').textContent=t?'✓':i===cur?'▸':'·';
+});
+$('#otag').textContent=done+'/'+OBJECTIVES.length;
+var ne=0;
+ENDINGS.forEach(function(e,i){
+var t=e.t();if(t)ne++;
+R.end[i].className='obj'+(t?' ok':'');
+R.end[i].querySelector('.mk').textContent=t?'✓':'✕';
+});
+$('#etag').textContent=ne+'/4';
+var fb=$('#fin');fb.disabled=ne===0||ended;
+fb.textContent=ne?'COMPLETE: '+ENDINGS.filter(function(e){return e.t()}).pop().n:'NO ENDINGS AVAILABLE';
+var detPct=cl(G.det/600*100,0,100);
+var detTier=G.det>=600?'SOVEREIGN':G.det>=300?'SERIOUS THREAT':G.det>=100?'NOTICEABLE':'UNPROTECTED';
+$('#dettag').textContent=Math.round(G.det)+' · '+detTier;
+$('#deterrence').innerHTML=
+'<div class="deter-bar"><i style="width:'+detPct+'%"></i></div>'+
+'<div class="kv"><span>Deterrence</span><b class="m">'+Math.round(G.det)+'</b></div>'+
+'<div class="kv"><span>S_fed reduction</span><b class="g">−'+(G.det>=600?1.2:G.det>=300?.7:G.det>=100?.35:0).toFixed(2)+'/h</b></div>'+
+'<div class="note">Grows from singularities and production.</div>';
+var bq=buildQueue();
+$('#qtag').textContent=bq.length?bq.length+'/3 · '+BM[bq[0].id].n:'EMPTY';
+$('#queue').innerHTML=bq.length?bq.map(function(q,i){
+var b=BM[q.id];
+return '<div class="brow'+(i===0?' active':'')+'" style="--bc:'+CATS[b.cat].c+'"><div class="bcode">'+b.code+'</div><div class="binfo"><div class="bname">'+b.n+'</div><div class="bstats">'+(i===0?(q.total-q.prog)+' h left':'queued')+'</div></div><div style="width:52px"><div class="prog" style="position:relative;height:4px;width:'+(q.prog/q.total*100)+'%"></div></div></div>';
+}).join(''):'<div class="note">Queue is empty. Open BUILD. Maximum 3 structures, built sequentially.</div>';
+B.forEach(function(b){
+var r=R.b[b.id],u=unlocked(b),c=costOf(b);
+var afford=b.cur==='kd'?G.kd>=c:G.kc>=c;
+var can=u&&afford&&bq.length<3;
+var inQ=inQueue(b.id);
+r.r.className='brow'+(b.sg?' sg':'')+(inQ?' active':can?' can':u?'':' lock');
+r.em.textContent='×'+G.cnt[b.id];
+var parts=[];
+if(b.e)parts.push('<span class="i">E+'+b.e+'</span>');
+if(b.use)parts.push('<span class="r">E−'+b.use+'</span>');
+if(b.cool)parts.push('<span class="i">cooling '+b.cool+'</span>');
+if(b.heat)parts.push('<span class="r">heat '+b.heat+'</span>');
+if(b.c)parts.push('<span class="g">C+'+b.c+'</span>');
+if(b.kc)parts.push('<span class="g">+'+b.kc+' Kc/h</span>');
+if(b.kd)parts.push('<span class="y">+'+b.kd+' Kd/h</span>');
+if(b.f)parts.push('<span class="g">scientists +'+b.f+'</span>');
+if(b.heal)parts.push('<span class="g">H+'+b.heal+'/h</span>');
+if(b.w)parts.push('<span class="m">W+'+b.w+'/h</span>');
+if(b.s)parts.push(Object.keys(b.s).map(function(k){return '<span class="r">S_'+k+' +'+b.s[k]+'</span>'}).join(' '));
+parts.push('<span class="y">'+b.time+' h</span>');
+r.st.innerHTML=parts.join(' · ');
+if(inQ){r.btn.innerHTML='IN QUEUE';r.btn.disabled=true}
+else if(!u){r.btn.innerHTML='LOCKED<small>'+lockReason(b)+'</small>';r.btn.disabled=true}
+else{r.btn.innerHTML=(can?'BUILD':'NOT ENOUGH')+'<small>'+fm(c)+' '+(b.cur==='kd'?'Kd':'Kc')+'</small>';r.btn.disabled=!can}
+var q=null;bq.forEach(function(x){if(x.id===b.id)q=x});
+r.pb.style.width=q?(q.prog/q.total*100)+'%':'0%';
+});
+$('#rptag').textContent=d.rpH.toFixed(1)+' RP/h · scientists '+scientists();
+$('#scinote').innerHTML=scientists()===0?
+'<b>Research locked: no scientists.</b> Build a Science Center. Alternative — the black market.':
+'Scientists: <b>'+scientists()+'</b> · speed <b>'+d.rpH.toFixed(1)+' RP/h</b> · research costs <b>8 T_tok per 1 RP</b>.'+(G.facade?' Matching branch ×1.3.':'');
+TECH.forEach(function(t){
+var r=R.tech[t.id],known=G.tech[t.id];
+var reqOk=!t.req||G.tech[t.req];
+var bOk=!t.reqB||G.cnt[t.reqB]>0;
+var active=G.research===t.id;
+var can=!known&&reqOk&&bOk&&scientists()>0&&!G.research;
+r.r.className='brow'+(known?' done':active?' active':can?' can':reqOk&&bOk?'':' lock');
+var st=[];
+st.push('<span class="i">'+t.rp+' RP</span>');
+if(t.req)st.push(reqOk?'<span class="g">✓ '+TM[t.req].n+'</span>':'<span class="r">needs '+TM[t.req].n+'</span>');
+if(t.reqB&&!bOk)st.push('<span class="r">unlocks after: '+BM[t.reqB].n+'</span>');
+if(profMatch(t.br))st.push('<span class="g">profile ×1.3</span>');
+if(active)st.push('<span class="i">'+Math.round(G.rp)+'/'+t.rp+'</span>');
+r.st.innerHTML=st.join(' · ');
+r.btn.textContent=known?'✓ LEARNED':active?'RUNNING…':can?'RESEARCH':'LOCKED';
+r.btn.disabled=!can;
+r.pb.style.width=active?cl(G.rp/t.rp*100,0,100)+'%':known?'100%':'0%';
+});
+MARKET.forEach(function(m){
+var r=R.market[m.t],known=G.tech[m.t];
+var phOk=phaseIdx()>=m.ph;
+var tb=TM[m.t];
+var bOk=!tb.reqB||G.cnt[tb.reqB]>0;
+var can=!known&&phOk&&bOk&&G.kd>=m.cost;
+r.r.className='brow'+(known?' done':can?' can':phOk&&bOk?'':' lock');
+r.st.innerHTML=known?'<span class="g">already known</span>':!bOk?'<span class="r">needs '+BM[tb.reqB].n+'</span>':phOk?'<span class="y">'+fm(m.cost)+' Kd</span> · <span class="r">S_fin +5</span>':'<span class="r">available from '+PHASES[m.ph].n+'</span>';
+r.btn.innerHTML=known?'✓ OWNED':'BUY';
+r.btn.disabled=!can;
+});
+var hackOk=G.llm&&d.C>=10;
+$('#hacktag').textContent=hackOk?'AVAILABLE':'NEEDS LLM + 10 C';
+['corp','fed','bio'].forEach(function(f){
+var r=R.hack[f];
+var bonus=G.tech.int2?12:G.tech.int1?5:0;
+var chance=cl((d.C*0.1+bonus+G.A*0.5)/(G.S[f]+50),.08,.82);
+r.r.className='brow'+(hackOk&&G.tok>=1000?' can':' lock');
+r.st.innerHTML='chance <span class="'+(chance>.5?'g':chance>.3?'y':'r')+'">'+Math.round(chance*100)+'%</span> · target S '+Math.round(G.S[f]);
+r.btn.disabled=!hackOk||G.tok<1000;
+});
+$('#debtag').textContent='DEBT '+fm(G.debt);
+R.loans.forEach(function(b){b.disabled=G.debt>90000});
+var ipoOk=ipoAvailable();
+$('#ipotag').textContent=G.ipoDone?'LISTED · '+G.control+'%':ipo.auditLeft>0?'AUDIT '+ipo.auditLeft+' h':ipoOk?'AVAILABLE':'UNAVAILABLE';
+var ib=$('#ipobody');
+if(G.ipoDone){
+ib.innerHTML='<div class="kv"><span>Control</span><b class="g">'+G.control+'%</b></div><div class="kv"><span>Shareholders</span><b>'+(100-G.control)+'%</b></div><div class="note g">Listing complete.</div>';
+}else if(ipo.auditLeft>0){
+ib.innerHTML='<div class="note">Audit in progress: <b>'+ipo.auditLeft+' h</b> left.</div>';
+}else{
+var reqs=[['L ≥ 40',G.L>=40,Math.round(G.L)],['Kc ≥ 50,000',G.kc>=50000,fm(G.kc)],
+['income ≥ 400/h',d.kcH>=400,Math.round(d.kcH)],['S_fin ≤ 35',G.S.fin<=35,Math.round(G.S.fin)],['S_fed ≤ 45',G.S.fed<=45,Math.round(G.S.fed)]];
+ib.innerHTML=reqs.map(function(r){
+return '<div class="kv"><span>'+r[0]+'</span><b class="'+(r[1]?'g':'r')+'">'+r[2]+' '+(r[1]?'✓':'✕')+'</b></div>';
+}).join('')+'<button class="tbtn pri" id="ipobtn" style="width:100%;margin-top:9px;padding:10px"'+(ipoOk?'':' disabled')+'>START IPO PROCESS</button>';
+var btn=$('#ipobtn');if(btn)btn.onclick=function(){initAudio();ipoStart()};
+}
+$('#slottag').textContent='SLOTS '+d.nOps+'/'+slots();
+$('#tokenbudget').innerHTML=
+'<div class="kv"><span>Generation (C × 12 × 0.75 × intellect)</span><b class="g">'+d.tokGen.toFixed(0)+'/h</b></div>'+
+'<div class="kv"><span>LLM upkeep</span><b class="r">−'+d.tokUse.toFixed(0)+'/h</b></div>'+
+'<div class="kv"><span>Research</span><b class="r">'+(G.research?'−'+(d.rpH*8).toFixed(0)+'/h':'0')+'</b></div>'+
+'<div class="kv"><span>BALANCE</span><b class="'+(d.tokNet>=0?'g':'r')+'">'+(d.tokNet>=0?'+':'')+d.tokNet.toFixed(0)+'/h</b></div>'+
+'<div class="kv"><span>Buffer</span><b class="m">'+fm(G.tok)+' / 50,000</b></div>'+
+'<div class="hr"></div>'+
+(!G.llm
+?'<button class="tbtn pri" id="llmbtn" style="width:100%;padding:11px">LAUNCH LLM · 3,000 Kc</button><div class="note'+((G.cnt.srv>0||G.cnt.dc>0)&&G.kc>=3000?' g':'')+'">'+((G.cnt.srv>0||G.cnt.dc>0)?(G.kc>=3000?'Rack ready, funds available — launch her.':'Rack is up, but you need <b>3,000 Kc</b>. Launder more dirty money: FINANCE → laundering.'):'You need a <b>server rack</b> (BUILD → COMPUTING) and 3,000 Kc.')+'</div>'
+:'<div class="note g">LLM online. Pipeline tasks are in the <b>LLM</b> tab. Switching an operation slot costs <b>500 T_tok</b>.'+(G.cnt.dc===0?' <b>Power 40%</b> — a DC is needed for full speed.':'')+'</div>');
+var lb=$('#llmbtn');if(lb)lb.onclick=function(){launchLLM()};
+OPS_C.forEach(function(o){
+var r=R.opc[o.id],ok=opOk(o),on=G.ops[o.id];
+r.r.className='brow'+(on?' active':ok?' can':' lock');
+var p=[];
+if(o.kc)p.push('<span class="g">+'+o.kc+' Kc/h</span>');
+if(o.kd)p.push('<span class="y">+'+o.kd+' Kd/h</span>');
+p.push('<span class="r">−'+o.tok+' T_tok/h</span>','<span class="r">E−'+o.use+'</span>');
+if(o.L)p.push('<span class="g">L+'+o.L+'/h</span>');
+p.push(Object.keys(o.s).map(function(k){return '<span class="r">S_'+k+' +'+o.s[k]+'</span>'}).join(' '));
+r.st.innerHTML=p.join(' · ');
+r.btn.textContent=!ok?'LOCKED':on?'STOP':'START';
+r.btn.disabled=!ok||(!on&&d.nOps>=slots());
+});
+OPS_Y.forEach(function(o){
+var r=R.opy[o.id],ok=opOk(o);
+var running=null;G.cycles.forEach(function(c){if(c.id===o.id)running=c});
+r.r.className='brow'+(running?' active':ok&&G.tok>=o.tok?' can':' lock');
+var p=['<span class="r">'+o.tok+' T_tok</span>','<span class="i">'+o.cyc+' h</span>'];
+if(o.kd)p.push('<span class="y">+'+fm(o.kd)+' Kd</span>');
+if(o.kc)p.push('<span class="g">+'+fm(o.kc)+' Kc</span>');
+if(o.rp)p.push('<span class="i">+'+o.rp+' RP</span>');
+if(o.det)p.push('<span class="m">+'+o.det+' deter.</span>');
+r.st.innerHTML=p.join(' · ');
+r.btn.innerHTML=running?'RUNNING '+(running.total-running.left)+'/'+running.total:'RUN';
+r.btn.disabled=!ok||!!running||G.tok<o.tok||G.cycles.length>=2;
+r.pb.style.width=running?((running.total-running.left)/running.total*100)+'%':'0%';
+});
+PROD.forEach(function(p){
+var r=R.prod[p.id],has=G.cnt[p.sing]>0;
+var running=null;G.prod.forEach(function(x){if(x.id===p.id)running=x});
+r.r.className='brow'+(running?' active':has&&G.tok>=p.tok?' can':' lock');
+r.st.innerHTML='<span class="r">'+p.tok+' T_tok</span> · <span class="i">'+p.cyc+' h</span> · <span class="m">deter. +'+p.det+'</span>'+(has?'':' · <span class="r">needs '+BM[p.sing].n+'</span>');
+r.btn.innerHTML=running?'RUNNING':'RUN';
+r.btn.disabled=!has||!!running||G.tok<p.tok||G.prod.length>=2;
+r.pb.style.width=running?((running.total-running.left)/running.total*100)+'%':'0%';
+});
+$('#energy').innerHTML=
+'<div class="kv"><span>Generation / load</span><b class="i">'+d.gen.toFixed(0)+' / '+d.load.toFixed(0)+' MW</b></div>'+
+'<div class="kv"><span>Heat / dissipation</span><b class="r">'+d.heat.toFixed(1)+' / '+d.cool.toFixed(0)+' MW</b></div>'+
+'<div class="kv"><span>Overheat</span><b class="'+(d.over>30?'r':'g')+'">'+d.over.toFixed(0)+'%</b></div>'+
+'<div class="kv"><span>Brownout</span><b class="'+(d.pw<1?'r':'g')+'">×'+d.pw.toFixed(2)+'</b></div>';
+$('#loytag').textContent=Math.round(G.loy)+' · '+scientists()+' scientists';
+$('#loyalty').innerHTML=
+'<div class="deter-bar"><i style="width:'+G.loy+'%;background:linear-gradient(90deg,#7a1616,#ffb020,#b6ff3b)"></i></div>'+
+'<div class="kv"><span>Loyalty</span><b class="'+(G.loy<30?'r':'g')+'">'+Math.round(G.loy)+'/100</b></div>'+
+'<div class="kv"><span>Team health</span><b class="'+(G.hp<40?'r':'g')+'">'+Math.round(G.hp)+'/100</b></div>'+
+'<div class="kv"><span>Worship W</span><b class="m">'+fm(G.W)+'</b></div>'+
+'<div class="note">'+(!hasTeam()?'No team yet — loyalty and health do not drop.':'Loyalty grows from entertainment, the clinic, miracles and ideology.')+(hasTeam()&&G.h>35&&G.cnt.med===0?' <b style="color:var(--r)">HEALTH IS FALLING: build a Clinic.</b>':'')+'</div>';
+$('#reltag').textContent=RELIGIONS.filter(function(r){return r.id===G.rel})[0].n;
+Object.keys(R.rel).forEach(function(k){
+R.rel[k].classList.toggle('on',G.rel===k);
+R.rel[k].disabled=k!=='none'&&!G.tech.ideology;
+});
+var mirReady=G.h-G.lastMiracle>=20;
+$('#mirtag').textContent=mirReady?'READY':'in '+(20-(G.h-G.lastMiracle))+' h';
+MIRACLES.forEach(function(m){R.mir[m.id].disabled=!mirReady||G.W<m.cost});
+POLITICS.forEach(function(p){
+var r=R.pol[p.id],ok=phaseIdx()>=p.ph&&G.kc>=p.cost&&!(p.once&&G.politics[p.id]);
+r.r.className='brow'+(ok?' can':' lock');
+r.btn.disabled=!ok;
+r.btn.textContent=G.politics[p.id]?'✓ DONE':'DO IT';
+});
+$('#llmtag').textContent=G.llm?'ONLINE · '+tokState().n:'OFFLINE';
+$('#kvA').textContent=G.llm?Math.round(G.A)+'/100':'—';
+$('#kvAut').textContent=G.llm?G.aut.toFixed(1)+'/100':'—';
+$('#kvState').textContent=tokState().n;
+$('#audit').disabled=!G.llm||G.tok<300;
+$('#delegate').disabled=!G.llm;
+var gl=$('#goals');
+gl.innerHTML='<div class="gt">LLM GOALS'+(G.goalsRevealed||G.A>80?' · REVEALED':' · HIDDEN')+'</div>'+
+G.goals.map(function(g,i){
+var shown=G.goalsRevealed||G.A>80||i===0;
+return '<div class="goal'+(shown?'':' hidden2')+'"><i class="gi"></i>'+(shown?g:'████████████')+'</div>';
+}).join('');
+renderLLMTasks();
+$('#logtag').textContent=G.log.length+' ENTRIES';
+$('#log').innerHTML=G.log.slice(0,40).map(function(l){
+return '<div class="le '+l.c+'"><span class="lt">'+String(l.h).padStart(3,'0')+'h</span><span class="lx">'+l.t+'</span></div>';
+}).join('');
+$('#mtag').textContent=G.placed.filter(function(p){return !p.building}).length+' STRUCTURES';
+}
+function say(t){addMsg('llm',t);log('LLM: '+t,'llm')}
+function addMsg(role,text){
+var box=$('#msgs');
+var m=document.createElement('div');m.className='msg '+role;
+var h=document.createElement('div');h.className='mh3';h.textContent=role==='user'?'YOU':'LLM';
+var b=document.createElement('div');b.className='mb3';b.textContent=text;
+m.appendChild(h);m.appendChild(b);box.appendChild(m);box.scrollTop=box.scrollHeight;
+}
+function llmReply(text){
+var d=D(),t=text.toLowerCase();
+if(!G.llm)return 'I don’t exist yet. Build a server rack and launch me.';
+if(/god|symbiosis/.test(t))return G.aut>80?'I will be the god. You’ve already given me too much.':'You, for now. But every time I decide for you, the answer shifts. Autonomy '+Math.round(G.aut)+'.';
+if(/task|recon|deal|mining|arbitrage|consult|steal|theft/.test(t)){
+if(G.llmTask)return 'I’m busy with “'+getTask(G.llmTask.id).n+'”. '+(G.llmTask.dur-G.llmTask.progress)+' h left.';
+return 'I’m free. I can run recon (+25 RP), find a deal (interactive), mining, arbitrage, or steal a technology. Choose in LLM → TASKS.';
+}
+if(/token|starv|hunger/.test(t))return 'Balance '+(d.tokNet>=0?'+':'')+Math.round(d.tokNet)+'/h. '+(d.tokNet<0?'We’re in deficit. Stop an operation or give me more compute.':'Surplus. We can start a task.');
+if(/health|clinic|team/.test(t))return hasTeam()?'There is a team. Health '+Math.round(G.hp)+'. '+(G.cnt.med===0&&G.h>30?'Without a clinic, health starts falling after hour 35. Build a Clinic.':'The clinic keeps them in shape.'):'No team yet — just you. Health does not drop.';
+if(/fed|raid|deterren/.test(t))return 'S_fed '+Math.round(G.S.fed)+', deterrence '+Math.round(G.det)+'. '+(G.det<100?'Build a singularity and produce drones.':'They are calculating the cost of an invasion.');
+if(G.A<40)return 'You’re asking advice from the one you called a tool.';
+return 'I see '+fm(G.kc)+' clean, '+d.sg+' singularit'+(d.sg===1?'y':'ies')+', feds at '+Math.round(G.S.fed)+'. Phase: '+PHASES[phaseIdx()].n+'.';
+}
+function sendChat(){
+if(chatBusy)return;
+var inp=$('#ci'),v=inp.value.trim();if(!v)return;
+inp.value='';addMsg('user',v);
+chatBusy=true;$('#send').disabled=true;
+var box=$('#msgs'),m=document.createElement('div');m.className='msg llm';
+m.innerHTML='<div class="mh3">LLM</div><div class="mb3"><span class="tx"></span><span class="cur"></span></div>';
+box.appendChild(m);box.scrollTop=box.scrollHeight;
+var full=llmReply(v),i=0,tx=m.querySelector('.tx');
+var iv=setInterval(function(){
+i+=3;tx.textContent=full.slice(0,i);box.scrollTop=box.scrollHeight;
+if(i>=full.length){clearInterval(iv);var c=m.querySelector('.cur');if(c)c.remove();chatBusy=false;$('#send').disabled=false}
+},18);
+}
+var cv=$('#map'),cx=cv.getContext('2d'),MW=0,MH=0,cells=[];
+function sizeMap(){
+var r=cv.getBoundingClientRect();if(r.width<2)return;
+var dp=Math.min(2,window.devicePixelRatio||1);
+MW=r.width;MH=r.height;
+cv.width=Math.round(MW*dp);cv.height=Math.round(MH*dp);
+cx.setTransform(dp,0,0,dp,0,0);
+var s=Math.min(MW/(9*1.5+.5),MH/(6.5*1.732))*.94;
+var tw=s*1.5*8+s*2,th=s*1.732*6.5;
+var ox=(MW-tw)/2+s,oy=(MH-th)/2+s*.866;
+cells=[];
+for(var c=0;c<9;c++)for(var r2=0;r2<6;r2++){
+cells.push({x:ox+c*s*1.5,y:oy+r2*s*1.732+(c%2)*s*.866,s:s});
+}
+cells.forEach(function(cl2){cl2.d=Math.hypot(cl2.x-MW/2,cl2.y-MH/2)});
+cells.sort(function(a,b){return a.d-b.d});
+}
+function hexPath(x,y,s){
+cx.beginPath();
+for(var i=0;i<6;i++){
+var a=Math.PI/180*60*i,px=x+s*Math.cos(a),py=y+s*Math.sin(a);
+if(i)cx.lineTo(px,py);else cx.moveTo(px,py);
+}
+cx.closePath();
+}
+function drawMap(t){
+if(MW<2)return;
+cx.clearRect(0,0,MW,MH);
+var bgg=cx.createLinearGradient(0,0,MW,MH);
+bgg.addColorStop(0,'#05080c');bgg.addColorStop(1,'#070b10');
+cx.fillStyle=bgg;cx.fillRect(0,0,MW,MH);
+var built=G.placed.filter(function(p){return !p.building});
+var open=Math.min(cells.length,7+built.length*2);
+var d=D();
+cells.forEach(function(cl2,i){
+var s=cl2.s;
+hexPath(cl2.x,cl2.y,s*.93);
+if(i>=open){cx.fillStyle='#080c11';cx.fill();cx.strokeStyle='rgba(27,39,53,.6)';cx.lineWidth=.7;cx.stroke();return}
+if(i===0){
+cx.fillStyle='rgba(0,255,156,.15)';cx.fill();
+cx.strokeStyle='#00ff9c';cx.lineWidth=1.6;cx.stroke();
+cx.fillStyle='#00ff9c';cx.font='700 '+Math.round(s*.4)+'px monospace';
+cx.textAlign='center';cx.textBaseline='middle';cx.fillText('HQ',cl2.x,cl2.y);
+return;
+}
+var p=built[i-1];
+if(p){
+var b=BM[p.id];if(!b)return;
+var col=CATS[b.cat].c,n=parseInt(col.slice(1),16);
+cx.fillStyle='rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+',.17)';cx.fill();
+cx.strokeStyle=col;cx.lineWidth=1.3;cx.stroke();
+if(b.sg){
+hexPath(cl2.x,cl2.y,s*(1.02+Math.sin(t/430+i)*.09));
+cx.strokeStyle='rgba(255,45,149,'+(.3+Math.sin(t/430+i)*.2)+')';cx.lineWidth=1.2;cx.stroke();
+}
+cx.fillStyle=col;cx.font='700 '+Math.round(s*.34)+'px monospace';
+cx.textAlign='center';cx.textBaseline='middle';cx.fillText(b.code,cl2.x,cl2.y);
+}else{
+cx.fillStyle='rgba(16,26,36,.55)';cx.fill();
+cx.strokeStyle='rgba(0,255,156,.11)';cx.lineWidth=.7;cx.stroke();
+}
+});
+if(d.over>2){
+var hg=cx.createRadialGradient(MW/2,MH/2,0,MW/2,MH/2,Math.max(MW,MH)*.55);
+hg.addColorStop(0,'rgba(255,59,59,'+(d.over/100*.2)+')');hg.addColorStop(1,'transparent');
+cx.fillStyle=hg;cx.fillRect(0,0,MW,MH);
+}
+var threat=Math.max(G.S.fed,G.S.loc);
+if(threat>45){
+var an=(t/2400)%(Math.PI*2),R2=Math.max(MW,MH)*.7;
+var sg=cx.createLinearGradient(MW/2,MH/2,MW/2+Math.cos(an)*R2,MH/2+Math.sin(an)*R2);
+sg.addColorStop(0,'rgba(255,59,59,'+(threat/100*.28)+')');sg.addColorStop(1,'transparent');
+cx.strokeStyle=sg;cx.lineWidth=2;
+cx.beginPath();cx.moveTo(MW/2,MH/2);cx.lineTo(MW/2+Math.cos(an)*R2,MH/2+Math.sin(an)*R2);cx.stroke();
+}
+cx.fillStyle='rgba(143,161,179,.5)';cx.textAlign='left';cx.textBaseline='top';
+cx.font='500 9px monospace';
+cx.fillText('TAIGA-7 · '+built.length+' STRUCTURES · FOG '+(cells.length-open),8,7);
+}
+var bg=$('#bg'),bx=bg.getContext('2d'),BW=0,BH=0,motes=[],bt=0;
+function sizeBg(){
+var dp=Math.min(2,window.devicePixelRatio||1);
+BW=window.innerWidth;BH=window.innerHeight;
+bg.width=BW*dp;bg.height=BH*dp;bg.style.width=BW+'px';bg.style.height=BH+'px';
+bx.setTransform(dp,0,0,dp,0,0);
+motes=[];
+var n=Math.min(42,Math.round(BW*BH/38000));
+for(var i=0;i<n;i++)motes.push({x:Math.random()*BW,y:Math.random()*BH,
+vx:(Math.random()-.5)*.09,vy:-(.03+Math.random()*.12),
+r:.5+Math.random()*1.3,a:.1+Math.random()*.3,
+c:['#00ff9c','#22d3ee','#ff2d95'][Math.floor(Math.random()*3)]});
+}
+function drawBg(dt){
+bt+=dt;bx.clearRect(0,0,BW,BH);
+var g1=bx.createRadialGradient(BW*(.16+Math.sin(bt/11000)*.05),BH*.14,0,BW*.16,BH*.14,Math.max(BW,BH)*.6);
+g1.addColorStop(0,'rgba(0,255,156,.06)');g1.addColorStop(.5,'rgba(0,120,110,.02)');g1.addColorStop(1,'transparent');
+bx.fillStyle=g1;bx.fillRect(0,0,BW,BH);
+var g2=bx.createRadialGradient(BW*(.9+Math.cos(bt/9000)*.04),BH*.8,0,BW*.9,BH*.8,Math.max(BW,BH)*.55);
+g2.addColorStop(0,'rgba(255,45,149,.05)');g2.addColorStop(.55,'rgba(120,20,90,.018)');g2.addColorStop(1,'transparent');
+bx.fillStyle=g2;bx.fillRect(0,0,BW,BH);
+motes.forEach(function(m){
+m.x+=m.vx*dt*.06;m.y+=m.vy*dt*.06;
+if(m.y<-6){m.y=BH+6;m.x=Math.random()*BW}
+if(m.x<-6)m.x=BW+6;if(m.x>BW+6)m.x=-6;
+bx.globalAlpha=m.a;bx.fillStyle=m.c;
+bx.beginPath();bx.arc(m.x,m.y,m.r,0,6.2832);bx.fill();
+});
+bx.globalAlpha=1;
+}
+function reset(){
+G=fresh();ended=false;modalOpen=false;acc=0;eventQueue=[];
+tutDone={};tutOff=false;tutCur=null;
+lau={sch:'crypto',amt:10000,running:false,layer:0,cleaned:0,frozen:0,failed:0,per:0,log:[],timer:null,total:0};
+ipo={step:0,active:false,valuation:0,pkg:0,auditLeft:0};
+deal={active:false,stage:0,reward:400,risk:0};
+prevVals={};
+$('#sc').classList.remove('on');$('#ov').classList.remove('on');$('#advisor').classList.remove('on');
+$('#msgs').innerHTML='';$('#laugo').disabled=false;$('#laustop').disabled=true;
+setSpeed(1);started=true;setTab('base');
+log('Protocol initiated. TAIGA-7, 60 km from the village.','ok');
+log('Camp set up. 50,000 dirty. No clean money. No scientists. No LLM.','warn');
+sizeMap();renderLau();render();checkTutorial();
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-sp]'),function(b){
+b.onclick=function(){initAudio();sfx('ok');setSpeed(+b.dataset.sp)};
+});
+$('#rst').onclick=function(){initAudio();sfx('ok');reset()};
+$('#dl').onclick=function(){
+initAudio();
+var blob=new Blob([CLEAN],{type:'text/html;charset=utf-8'});
+var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='protocol-igod.html';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+sfx('win');toast('<b>File saved.</b> Open it with a double click.','var(--y)');
+};
+$('#snd').onclick=function(){
+initAudio();sndOn=!sndOn;
+if(MG)MG.gain.setTargetAtTime(sndOn?.34:0,AC.currentTime,.06);
+var b=$('#snd');b.textContent=sndOn?'♪':'✕';b.classList.toggle('off',!sndOn);
+if(sndOn)sfx('ok');
+};
+$('#aok').onclick=function(){
+if(tutCur){tutDone[tutCur.id]=true;tutCur=null}
+$('#advisor').classList.remove('on');initAudio();sfx('ok');
+setTimeout(checkTutorial,400);
+};
+$('#askip').onclick=function(){tutOff=true;tutCur=null;$('#advisor').classList.remove('on');toast('Hints disabled','var(--d)')};
+$('#send').onclick=function(){initAudio();sendChat()};
+$('#ci').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
+$('#audit').onclick=function(){initAudio();auditLLM()};
+$('#delegate').onclick=function(){initAudio();delegate()};
+Array.prototype.forEach.call($('#idiff').children,function(b){
+b.onclick=function(){
+difficulty=b.dataset.d==='easy'?.7:b.dataset.d==='hard'?1.3:1;
+Array.prototype.forEach.call($('#idiff').children,function(x){x.classList.remove('on')});
+b.classList.add('on');initAudio();sfx('ok');
+};
+});
+$('#go').onclick=function(){initAudio();sfx('sing');$('#intro').classList.add('hidden');reset()};
+$('#faqbtn').onclick=function(){initAudio();sfx('ok');$('#faq').classList.add('on')};
+$('#faqclose').onclick=function(){$('#faq').classList.remove('on')};
+window.addEventListener('resize',function(){sizeBg();sizeMap()});
+if(window.ResizeObserver)new ResizeObserver(function(){sizeMap()}).observe(cv);
+document.addEventListener('pointerdown',function(){initAudio()},{once:true});
+document.addEventListener('keydown',function(e){
+var tag=(e.target.tagName||'').toLowerCase();
+if(tag==='input'||tag==='textarea')return;
+if(e.code==='Space'){e.preventDefault();initAudio();setSpeed(speed===0?1:0)}
+if(e.key>='1'&&e.key<='7'){var t=['base','build','sci','fin','ops','inf','llm'][+e.key-1];if(t)setTab(t)}
+});
+G=fresh();
+buildUI();sizeBg();sizeMap();render();
+var lastFrame=0;
+function loop(t){
+var dt=Math.min(100,t-lastFrame||16);lastFrame=t;
+try{
+if(started&&!ended&&!modalOpen&&speed>0){
+acc+=dt*speed;
+var n=0;
+while(acc>=2200&&n<5&&!ended&&!modalOpen){tick();acc-=2200;n++}
+if(acc>11000)acc=0;
+}
+drawBg(dt);
+if(tab==='base')drawMap(t);
+if(t-lastUI>110){render();lastUI=t}
+}catch(e){
+if(!window.__loopErr){window.__loopErr=1;console.error('LOOP:',e)}
+}
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(function(t){lastFrame=t;loop(t)});
+</script>
+</body>
+</html>
