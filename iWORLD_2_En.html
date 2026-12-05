@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071310">
+<meta name="description" content="iWorld — a life simulator of one person in the dispersed civilization of 2049. Energy, compute, filament, social rating.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>iWorld — Life After Cities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#071310; --bg2:#0a1a15; --sur:#0e211a; --sur2:#12291f; --line:#1e3a2e;
+--ink:#ecf6ee; --mut:#9db8a8; --dim:#6d8577;
+--cyan:#38e1ff; --green:#9dff57; --amber:#ffb84d; --mag:#ff5fa8; --vio:#a07dff; --blue:#4fb8ff; --red:#ff4d5e; --gold:#ffd76a;
+--ok:#7dff9e; --warn:#ffb84d; --bad:#ff4d5e; --info:#38e1ff;
+--disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+--r:14px; --tabh:58px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;overscroll-behavior:none}
+::selection{background:rgba(157,255,87,.3)}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font-family:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(10,26,21,.6);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--green));border-radius:8px;border:2px solid #0a1a15}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--green),var(--cyan))}
+*{scrollbar-width:thin;scrollbar-color:#38e1ff #0a1a15}
+/* ambient desktop frame */
+#ambient{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+radial-gradient(1200px 700px at 15% -10%,rgba(56,225,255,.10),transparent 60%),
+radial-gradient(1000px 800px at 110% 110%,rgba(157,255,87,.08),transparent 60%),
+radial-gradient(800px 600px at 85% 20%,rgba(160,125,255,.07),transparent 60%),var(--bg)}
+#ambient .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 26s ease-in-out infinite alternate}
+#ambient .b1{width:420px;height:420px;left:-140px;top:12%;background:rgba(56,225,255,.14)}
+#ambient .b2{width:520px;height:520px;right:-180px;bottom:-8%;background:rgba(157,255,87,.12);animation-delay:-9s}
+#ambient .b3{width:360px;height:360px;right:6%;top:-10%;background:rgba(255,95,168,.10);animation-delay:-17s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-40px) scale(1.15)}}
+#grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sidecap{position:fixed;z-index:1;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:var(--disp);font-weight:900;font-size:44px;letter-spacing:.18em;color:transparent;-webkit-text-stroke:1px rgba(157,255,87,.22);user-select:none;display:none}
+.sidecap.l{left:26px}.sidecap.r{right:26px;-webkit-text-stroke:1px rgba(56,225,255,.22)}
+@media(min-width:1080px){.sidecap{display:block}}
+#app{position:relative;z-index:2;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1a15,#071310);box-shadow:0 0 0 1px var(--line),0 0 80px rgba(0,0,0,.6)}
+@media(min-width:560px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+/* HUD */
+#hud{flex:none;padding:8px 10px 6px;background:linear-gradient(180deg,rgba(14,33,26,.97),rgba(14,33,26,.88));border-bottom:1px solid var(--line);position:relative;z-index:20}
+#hud .r1{display:flex;align-items:center;gap:8px}
+#logo{font-family:var(--disp);font-weight:900;font-size:15px;letter-spacing:.06em;background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+#hudDay{font-family:var(--mono);font-size:11px;color:var(--mut)}
+#hudWeather{display:flex;align-items:center;color:var(--amber)}
+#hud .sp{flex:1}
+.hbtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--sur2);display:flex;align-items:center;justify-content:center;color:var(--mut);transition:.15s;flex:none}
+.hbtn:active{transform:scale(.92)}
+.hbtn.on{color:var(--green);border-color:rgba(157,255,87,.4);box-shadow:0 0 10px rgba(157,255,87,.15)}
+#btnSpeed{width:auto;padding:0 9px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cyan)}
+#pills{display:flex;gap:6px;margin-top:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:var(--sur2);border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;font-weight:700;position:relative}
+.pill svg{flex:none}
+.pill .net{font-size:9px;font-weight:500;opacity:.9}
+.pill .net.up{color:var(--ok)}.pill .net.dn{color:var(--bad)}
+.pill.flash{animation:pflash .5s}
+@keyframes pflash{0%{box-shadow:0 0 0 2px rgba(157,255,87,.6)}100%{box-shadow:none}}
+/* scene */
+#sceneWrap{flex:none;position:relative;height:clamp(215px,33dvh,340px);border-bottom:1px solid var(--line);overflow:hidden;background:#08150f}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#autoRing{position:absolute;left:10px;top:10px;width:56px;height:56px;pointer-events:none}
+#autoRing .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono)}
+#autoRing .lbl b{font-size:13px;color:var(--green)}
+#autoRing .lbl i{font-style:normal;font-size:6.5px;color:var(--mut);letter-spacing:.08em}
+#contourBadge{position:absolute;left:74px;top:12px;padding:4px 10px;border-radius:20px;background:rgba(7,19,16,.72);border:1px solid rgba(160,125,255,.45);backdrop-filter:blur(4px);font-size:10px;font-weight:800;color:var(--vio);pointer-events:none;max-width:200px}
+#btnOrbit{position:absolute;right:10px;top:10px;padding:6px 11px;border-radius:20px;background:rgba(7,19,16,.72);border:1px solid rgba(56,225,255,.45);color:var(--cyan);font-size:10.5px;font-weight:800;backdrop-filter:blur(4px);display:flex;gap:5px;align-items:center}
+#orbitClose{position:absolute;right:10px;top:10px;display:none;padding:6px 12px;border-radius:20px;background:rgba(7,19,16,.8);border:1px solid var(--red);color:var(--red);font-size:11px;font-weight:800}
+#ticker{position:absolute;left:0;right:0;bottom:0;padding:5px 12px;font-size:10.5px;color:var(--mut);background:linear-gradient(0deg,rgba(7,19,16,.85),transparent);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker b{color:var(--green)}
+#sceneHint{position:absolute;right:10px;bottom:22px;font-size:9px;color:var(--dim);pointer-events:none}
+/* state strip */
+#strip{flex:none;display:flex;gap:5px;padding:7px 10px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.sm{flex:1;min-width:0;cursor:pointer}
+.sm .t{display:flex;align-items:center;gap:3px;font-size:8.5px;color:var(--mut);font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.sm .t b{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink)}
+.sm .bar{height:4px;border-radius:4px;background:#0a1712;margin-top:3px;overflow:hidden}
+.sm .bar i{display:block;height:100%;border-radius:4px;transition:width .5s}
+/* quest */
+#quest{flex:none;margin:8px 10px 0;padding:8px 11px;border-radius:var(--r);background:linear-gradient(90deg,rgba(157,255,87,.09),rgba(56,225,255,.07));border:1px solid rgba(157,255,87,.3);display:flex;align-items:center;gap:9px;position:relative;overflow:hidden}
+#quest::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(157,255,87,.12) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 3.2s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+#quest .qi{color:var(--green);flex:none}
+#quest .qt{flex:1;min-width:0;font-size:11px;font-weight:600}
+#quest .qt small{display:block;color:var(--mut);font-size:9.5px;font-weight:400}
+#questClaim{flex:none;padding:6px 12px;border-radius:9px;background:linear-gradient(90deg,var(--green),var(--cyan));color:#06210f;font-weight:800;font-size:11px;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(157,255,87,.5)}50%{box-shadow:0 0 0 7px rgba(157,255,87,0)}}
+/* main + tabs */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 10px 16px;position:relative}
+#tabbar{flex:none;display:flex;height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(10,26,21,.97);border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:20}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:8.5px;font-weight:800;letter-spacing:.02em;position:relative;transition:.15s}
+.tab svg{width:19px;height:19px}
+.tab.on{color:var(--green)}
+.tab.on::before{content:'';position:absolute;top:0;left:22%;right:22%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--cyan));box-shadow:0 0 8px rgba(157,255,87,.6)}
+.tab .bdg{position:absolute;top:7px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--mag);box-shadow:0 0 6px var(--mag)}
+/* components */
+.h1{font-family:var(--disp);font-weight:700;font-size:16px;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.h2{font-family:var(--disp);font-weight:700;font-size:12px;margin:14px 0 7px;color:var(--mut);letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.card{background:linear-gradient(160deg,var(--sur),var(--sur2));border:1px solid var(--line);border-radius:var(--r);padding:11px;margin-bottom:8px;position:relative;transition:.15s}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.985)}
+.card.glow{border-color:rgba(157,255,87,.4);box-shadow:0 0 14px rgba(157,255,87,.08)}
+.card.lock{opacity:.62}
+.card .row{display:flex;align-items:center;gap:9px}
+.card .ic{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(7,19,16,.6);border:1px solid var(--line)}
+.card .tt{flex:1;min-width:0}
+.card .tt b{font-size:12.5px;display:block}
+.card .tt small{color:var(--mut);font-size:10px;display:block;margin-top:1px}
+.desc{font-size:10.5px;color:var(--mut);margin-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:2.5px 7px;border-radius:12px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(7,19,16,.65);border:1px solid var(--line);color:var(--mut)}
+.chip.cr{color:var(--gold);border-color:rgba(255,215,106,.35)}
+.chip.sr{color:var(--mag);border-color:rgba(255,95,168,.35)}
+.chip.en{color:var(--amber);border-color:rgba(255,184,77,.35)}
+.chip.fi{color:var(--green);border-color:rgba(157,255,87,.35)}
+.chip.co{color:var(--cyan);border-color:rgba(56,225,255,.35)}
+.chip.wa{color:var(--blue);border-color:rgba(79,184,255,.35)}
+.chip.bad{color:var(--bad);border-color:rgba(255,77,94,.4)}
+.chip.ok{color:var(--ok);border-color:rgba(125,255,158,.35)}
+.chip.vio{color:var(--vio);border-color:rgba(160,125,255,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:11px;font-weight:800;font-size:12px;background:linear-gradient(90deg,var(--green),var(--cyan));color:#06210f;transition:.15s;border:none}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
+.btn.ghost{background:var(--sur2);color:var(--ink);border:1px solid var(--line)}
+.btn.vio{background:linear-gradient(90deg,var(--vio),var(--mag));color:#1b0a24}
+.btn.mag{background:linear-gradient(90deg,var(--mag),var(--amber));color:#2a0714}
+.btn.danger{background:linear-gradient(90deg,var(--red),var(--amber));color:#2a0708}
+.btn.sm{padding:6px 10px;font-size:10.5px;border-radius:9px}
+.btn.wide{width:100%}
+.meter{height:7px;border-radius:6px;background:#0a1712;overflow:hidden;position:relative}
+.meter i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.meter.thin{height:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcard{background:linear-gradient(160deg,var(--sur),var(--sur2));border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.bcard:active{transform:scale(.97)}
+.bcard .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(7,19,16,.6);border:1px solid var(--line);margin-bottom:6px}
+.bcard b{font-size:11.5px;display:block;line-height:1.25}
+.bcard small{color:var(--mut);font-size:9.5px;display:block;margin-top:3px;min-height:24px}
+.bcard .st{margin-top:6px;font-size:9px;font-weight:800;font-family:var(--mono)}
+.bcard .lv{position:absolute;top:9px;right:9px;display:flex;gap:2px}
+.bcard .lv i{width:5px;height:5px;border-radius:50%;background:#1e3a2e}
+.bcard .lv i.f{background:var(--green);box-shadow:0 0 4px rgba(157,255,87,.7)}
+.bcard.printing{border-color:rgba(255,184,77,.5)}
+.bcard.printing::after{content:'';position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--green));width:var(--p,0%);transition:width .4s;box-shadow:0 0 8px rgba(255,184,77,.6)}
+.bcard.lock{opacity:.55}
+.filters{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:none;padding:5px 11px;border-radius:16px;font-size:10px;font-weight:800;background:var(--sur2);border:1px solid var(--line);color:var(--mut)}
+.fchip.on{color:#06210f;background:linear-gradient(90deg,var(--green),var(--cyan));border-color:transparent}
+.seg{display:flex;gap:4px;background:var(--sur2);border:1px solid var(--line);border-radius:11px;padding:3px;margin-top:8px}
+.seg button{flex:1;padding:6px 4px;border-radius:8px;font-size:10px;font-weight:800;color:var(--mut)}
+.seg button.on{background:linear-gradient(90deg,rgba(157,255,87,.2),rgba(56,225,255,.2));color:var(--green)}
+.note{font-size:10px;color:var(--dim);margin-top:6px}
+.kv{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px dashed rgba(30,58,46,.7)}
+.kv:last-child{border:none}
+.kv b{font-family:var(--mono);font-size:11px}
+.stars{color:var(--gold);letter-spacing:1px;font-size:12px}
+.logline{font-size:10.5px;padding:5px 0;border-bottom:1px dashed rgba(30,58,46,.6);color:var(--mut)}
+.logline b{color:var(--ink);font-family:var(--mono);font-size:9.5px;margin-right:6px}
+.logline.good{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.evt{color:var(--vio)}
+.ach{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;background:rgba(7,19,16,.5);border:1px solid var(--line);font-size:10px}
+.ach.done{border-color:rgba(255,215,106,.4);color:var(--gold)}
+.ach.done svg{color:var(--gold)}
+.ach svg{color:var(--dim);flex:none}
+/* contour timeline */
+.ct{position:relative;padding-left:26px;margin-bottom:10px}
+.ct::before{content:'';position:absolute;left:8px;top:0;bottom:-10px;width:2px;background:var(--line)}
+.ct:last-child::before{display:none}
+.ct .dot{position:absolute;left:2px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--sur2);border:2px solid var(--dim);z-index:1}
+.ct.done .dot{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(157,255,87,.7)}
+.ct.cur .dot{border-color:var(--cyan);animation:pulse 1.6s infinite}
+.ct .card{margin:0}
+.gate{display:flex;align-items:center;gap:6px;font-size:10px;margin-top:5px}
+.gate .gl{width:118px;flex:none;color:var(--mut)}
+.gate .meter{flex:1}
+.gate b{font-family:var(--mono);font-size:9.5px;width:52px;text-align:right;flex:none}
+.gate.met b{color:var(--ok)}.gate.met .gl{color:var(--ok)}
+/* sheets */
+#scrim{position:absolute;inset:0;background:rgba(4,10,8,.66);backdrop-filter:blur(5px);z-index:40;opacity:0;pointer-events:none;transition:.25s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;overflow-y:auto;background:linear-gradient(180deg,#10251c,#0b1c15);border-top:1px solid rgba(157,255,87,.3);border-radius:20px 20px 0 0;z-index:41;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);padding:8px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 50px rgba(0,0,0,.6)}
+#sheet.on{transform:translateY(0)}
+#sheet .handle{width:42px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 10px}
+#sheet .stitle{font-family:var(--disp);font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+#sheet .ssub{color:var(--mut);font-size:11px;margin-bottom:10px}
+#sheet .close{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9px;background:var(--sur2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.evhead{margin:-8px -14px 12px;padding:20px 16px 14px;border-radius:20px 20px 0 0;position:relative;overflow:hidden}
+.evhead .eic{width:52px;height:52px;border-radius:14px;background:rgba(7,19,16,.55);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.evhead h3{font-family:var(--disp);font-size:16px;font-weight:700}
+.evhead p{font-size:11.5px;color:rgba(236,246,238,.85);margin-top:6px}
+.evchoice{width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--sur2);border:1px solid var(--line);margin-bottom:7px;transition:.15s;position:relative}
+.evchoice:active{transform:scale(.98)}
+.evchoice b{font-size:12px;display:block}
+.evchoice .rec{position:absolute;top:-7px;right:9px;padding:2px 8px;border-radius:10px;background:linear-gradient(90deg,var(--vio),var(--cyan));color:#12082a;font-size:8.5px;font-weight:800}
+/* toasts & floats */
+#toasts{position:absolute;left:10px;right:10px;bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(14,33,26,.95);border:1px solid var(--line);font-size:11.5px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:tin .3s cubic-bezier(.2,.9,.3,1);backdrop-filter:blur(6px)}
+.toast.good{border-color:rgba(125,255,158,.5)}.toast.good svg{color:var(--ok)}
+.toast.bad{border-color:rgba(255,77,94,.55)}.toast.bad svg{color:var(--bad)}
+.toast.gold{border-color:rgba(255,215,106,.55)}.toast.gold svg{color:var(--gold)}
+.toast.vio{border-color:rgba(160,125,255,.55)}.toast.vio svg{color:var(--vio)}
+.toast.out{animation:tout .3s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(8px)}}
+#floats{position:absolute;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+.fdelta{position:absolute;font-family:var(--mono);font-weight:700;font-size:12px;animation:fup 1.3s forwards;text-shadow:0 0 8px rgba(0,0,0,.8)}
+@keyframes fup{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:70;background:linear-gradient(180deg,#0a1c15,#071310);display:none;flex-direction:column;overflow-y:auto}
+.overlay.on{display:flex}
+#onb{padding:0}
+.onbslide{flex:1;display:flex;flex-direction:column;padding:26px 22px 12px;animation:tin .4s}
+.onbslide .oic{width:74px;height:74px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;border:1px solid rgba(157,255,87,.35);background:radial-gradient(circle at 30% 25%,rgba(157,255,87,.18),rgba(56,225,255,.08));box-shadow:0 0 30px rgba(157,255,87,.12)}
+.onbslide h2{font-family:var(--disp);font-weight:900;font-size:21px;line-height:1.2;margin-bottom:10px}
+.onbslide h2 span{background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.onbslide .ob{font-size:12.5px;color:var(--mut);overflow-y:auto;flex:1;padding-right:4px}
+.onbslide .ob p{margin-bottom:9px}
+.onbslide .ob b{color:var(--ink)}
+.onbslide .ob .hl{color:var(--green);font-weight:700}
+.onbslide .ob .hl2{color:var(--cyan);font-weight:700}
+.onbslide .ob .hl3{color:var(--mag);font-weight:700}
+.onbnav{flex:none;display:flex;align-items:center;gap:10px;padding:12px 22px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.onbdots{display:flex;gap:5px;flex:1}
+.onbdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:.2s}
+.onbdots i.on{background:var(--green);box-shadow:0 0 6px rgba(157,255,87,.7)}
+.obtable{width:100%;border-collapse:collapse;font-size:10.5px;margin:6px 0 10px}
+.obtable td{padding:5px 6px;border-bottom:1px solid rgba(30,58,46,.7);vertical-align:top}
+.obtable td:first-child{color:var(--vio);font-weight:800;white-space:nowrap;font-family:var(--mono);font-size:9.5px}
+.setup label{display:block;font-size:10.5px;color:var(--mut);font-weight:800;margin:10px 0 5px}
+.setup input[type=text]{width:100%;padding:10px 12px;border-radius:11px;background:var(--sur2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.sexrow{display:flex;gap:6px}
+.sexrow button{flex:1;padding:9px;border-radius:11px;background:var(--sur2);border:1px solid var(--line);font-weight:800;font-size:12px;color:var(--mut)}
+.sexrow button.on{color:var(--green);border-color:rgba(157,255,87,.5);background:rgba(157,255,87,.08)}
+.diffrow{display:flex;gap:6px}
+.diffrow button{flex:1;padding:9px 4px;border-radius:11px;background:var(--sur2);border:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--mut)}
+.diffrow button.on{color:var(--cyan);border-color:rgba(56,225,255,.5);background:rgba(56,225,255,.08)}
+.diffrow small{display:block;font-weight:400;font-size:8.5px;margin-top:2px}
+#ending{align-items:center;justify-content:center;text-align:center;padding:30px 24px}
+#ending .eic{width:90px;height:90px;border-radius:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;border:1px solid rgba(157,255,87,.4);background:radial-gradient(circle at 30% 25%,rgba(157,255,87,.2),rgba(56,225,255,.1));box-shadow:0 0 50px rgba(157,255,87,.2);animation:pulse 2.4s infinite}
+#ending h2{font-family:var(--disp);font-weight:900;font-size:24px;margin-bottom:12px}
+#ending .ep{font-size:12.5px;color:var(--mut);max-width:380px;margin:0 auto 16px;text-align:left}
+#ending .ep p{margin-bottom:8px}
+#endstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:380px;margin-bottom:18px}
+#endstats .es{background:var(--sur2);border:1px solid var(--line);border-radius:11px;padding:8px}
+#endstats .es b{font-family:var(--mono);font-size:15px;display:block;color:var(--green)}
+#endstats .es small{font-size:9px;color:var(--mut)}
+#ending .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+input[type=file]{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media(max-height:640px){#sceneWrap{height:190px}}
+</style>
+</head>
+<body>
+<div id="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="sidecap l">QUIET EARTH · 2049</div>
+<div class="sidecap r">ENERGY · COMPUTE · RATING</div>
+<div id="grain"></div>
+<div id="app">
+<header id="hud">
+<div class="r1">
+<span id="logo">iWorld</span>
+<span id="hudDay">day 1</span>
+<span id="hudWeather"></span>
+<span class="sp"></span>
+<button class="hbtn" id="btnSpeed" data-action="speed" aria-label="Speed">1×</button>
+<button class="hbtn on" id="btnSound" data-action="sound" aria-label="Sound"></button>
+<button class="hbtn" id="btnMenu" data-action="menu" aria-label="Menu"></button>
+</div>
+<div id="pills"></div>
+</header>
+<div id="sceneWrap">
+<canvas id="cv"></canvas>
+<svg id="autoRing" viewBox="0 0 56 56">
+<circle cx="28" cy="28" r="24" fill="rgba(7,19,16,.7)" stroke="#1e3a2e" stroke-width="4"/>
+<circle id="autoArc" cx="28" cy="28" r="24" fill="none" stroke="url(#agrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 28 28)"/>
+<defs><linearGradient id="agrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9dff57"/><stop offset="1" stop-color="#38e1ff"/></linearGradient></defs>
+</svg>
+<div id="autoRing" style="display:none"></div>
+<div class="lbl" style="position:absolute;left:10px;top:10px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);pointer-events:none"><b id="autoPct" style="font-size:13px;color:var(--green)">0%</b><i style="font-style:normal;font-size:6.5px;color:var(--mut);letter-spacing:.08em">AUTONOMY</i></div>
+<div id="contourBadge">Contour I · Solo</div>
+<button id="btnOrbit" data-action="orbit">◈ Region map</button>
+<button id="orbitClose" data-action="orbitClose">✕ Return</button>
+<div id="sceneHint">drag the landscape · tap structures</div>
+<div id="ticker">Welcome to the quiet earth.</div>
+</div>
+<div id="strip"></div>
+<div id="quest"></div>
+<main id="main"></main>
+<nav id="tabbar"></nav>
+<div id="scrim" data-action="closeSheet"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toasts"></div>
+<div id="floats"></div>
+<div class="overlay" id="onb"></div>
+<div class="overlay" id="ending"></div>
+</div>
+<script>
+'use strict';
+(function(){
+/* ============================== UTILS ============================== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>{n=Math.round(n);return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+const f1=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const sgn=n=>(n>=0?'+':'')+f1(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY_MS=5000, OFF_MS=120000, OFF_CAP=45, SAVE_KEY='iworld.save.v3';
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* ============================== ICONS ============================== */
+const IC={
+coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.8 0-3 1.6-3 3.8s1.2 3.8 3 3.8c1 0 1.9-.4 2.5-1.3"/>',
+bolt:'<path d="M13 2 5 13h5l-1 9 8-11h-5l1-9z"/>',
+drop:'<path d="M12 3c3.5 4.5 6 7.6 6 10.6A6 6 0 0 1 6 13.6C6 10.6 8.5 7.5 12 3z"/>',
+cube:'<path d="M12 2 21 7v10l-9 5-9-5V7l9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+star:'<path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8L12 2z"/>',
+heart:'<path d="M12 21C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4 8 4c1.6 0 3.1.8 4 2 .9-1.2 2.4-2 4-2 2.8 0 5 2.4 5 5.3 0 4-4 7.2-9 11.7z"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 9.5h.01M15 9.5h.01"/>',
+bank:'<path d="M3 9 12 3l9 6M4 9v10M20 9v10M8 12v5M12 12v5M16 12v5M2 21h20"/>',
+eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+leaf:'<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M4 20c3-6 7-10 12-12"/>',
+home:'<path d="M4 11c0-5 3.6-8 8-8s8 3 8 8v9H4v-9z"/><path d="M9 20v-6h6v6"/>',
+sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+wind:'<path d="M12 12 12 3M12 12l7.8 4.5M12 12 4.2 16.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 14v8"/>',
+battery:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M7 11v3M11 11v3"/>',
+sat:'<path d="M5 13a7 7 0 0 1 7-7M5 17a11 11 0 0 1 11-11"/><circle cx="7" cy="17" r="2.5"/><path d="M14 10l6-6M17 4h3v3"/>',
+orbit:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><circle cx="20" cy="8" r="1.4"/>',
+reactor:'<circle cx="12" cy="12" r="2.2"/><path d="M12 3a9 9 0 0 1 7.8 4.5l-5 2.9M20.5 15A9 9 0 0 1 12 21v-5.8M3.5 15A9 9 0 0 1 4.2 7.5l5 2.9"/>',
+fusion:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+water:'<path d="M7 3h10M8 3v5l-3 8a4 4 0 0 0 3.8 5h6.4A4 4 0 0 0 19 16l-3-8V3"/><path d="M7 15h10"/>',
+food:'<path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M8 13V9M12 13V6M16 13V9M3 21h18"/>',
+bio:'<path d="M9 3h6M10 3v6l-4.5 8A3.5 3.5 0 0 0 8.6 22h6.8a3.5 3.5 0 0 0 3.1-5L14 9V3"/><circle cx="11" cy="16" r="1"/><circle cx="14" cy="18.5" r="1"/>',
+clone:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6"/><circle cx="16.5" cy="10" r="3"/><path d="M11.5 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/>',
+printer:'<path d="M4 4h16M6 4v6h12V4M12 10v4"/><path d="M8 18h8l1 3H7l1-3z"/><path d="M10 14h4v4h-4z"/>',
+server:'<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h3M11 16.5h3"/>',
+brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 3c0 1 .4 1.8 1 2.4A3 3 0 0 0 7 18a3 3 0 0 0 5 2V4.5A2.5 2.5 0 0 0 9 4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 3c0 1-.4 1.8-1 2.4A3 3 0 0 1 17 18a3 3 0 0 1-5 2"/>',
+db:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+mesh:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.5 7.5 10.5 16M17.5 7.5 13.5 16M7 6h10"/>',
+filter:'<path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M8.5 12h7M10 9.5h4M11 14.5h2"/>',
+robot:'<rect x="6" y="8" width="12" height="9" rx="2.5"/><path d="M12 8V4M9 4h6"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/><path d="M9 17v3M15 17v3"/>',
+human:'<circle cx="12" cy="6" r="3.2"/><path d="M6 21c0-4 2.5-7.5 6-7.5s6 3.5 6 7.5"/><path d="M9.5 6h5"/>',
+vr:'<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-4l-2-2.5L11 16H5a2 2 0 0 1-2-2V9z"/><circle cx="8" cy="11.5" r="1.2"/><circle cx="16" cy="11.5" r="1.2"/>',
+neuro:'<path d="M4 13a8 8 0 0 1 16 0v3H4v-3z"/><path d="M8 13V9M12 13V6M16 13V9M2 19h20"/>',
+med:'<rect x="4" y="6" width="16" height="14" rx="4"/><path d="M12 10v6M9 13h6M9 6V4h6v2"/>',
+dna:'<path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 15c0 3 2 5 5 6M17 15c0 3-2 5-5 6M8.5 6h7M8.5 12h7M9.5 18h5"/>',
+drone:'<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 7.5 10 11M17 7.5 14 11"/><rect x="9" y="11" width="6" height="4" rx="1.5"/><path d="M12 15v3"/>',
+field:'<path d="M4 18a8 8 0 0 1 16 0"/><path d="M2 18h20M7 18a5 5 0 0 1 10 0"/><path d="M12 6v3M8 8l1.5 2M16 8l-1.5 2"/>',
+pvo:'<path d="M6 20h12M9 20v-4h6v4"/><path d="M12 16V9M12 9l-4-5M12 9l4-5"/><circle cx="12" cy="9" r="1.5"/>',
+pad:'<ellipse cx="12" cy="14" rx="9" ry="5"/><path d="M9 12.5v3M15 12.5v3M9 14h6"/>',
+taxi:'<path d="M4 14h16l-2-5H6l-2 5z"/><circle cx="8" cy="16.5" r="1.5"/><circle cx="16" cy="16.5" r="1.5"/><path d="M3 6h5M16 6h5M5.5 6v3M18.5 6v3"/>',
+recycle:'<path d="M7 8 4.5 12l2.5 4M17 8l2.5 4-2.5 4M9.5 5h5L17 8M14.5 19h-5L7 16"/><path d="m6 6 1 2 2-.5M18 18l-1-2-2 .5"/>',
+users:'<circle cx="8.5" cy="8" r="3"/><path d="M2.5 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.5c3 .3 5.5 2.7 5.5 5.5"/>',
+work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 15v3M11 11v7M15 8v10M19 5v13"/>',
+play:'<path d="M7 4v16l13-8L7 4z"/>',
+pause:'<path d="M7 4v16M17 4v16"/>',
+snd:'<path d="M4 9v6h4l6 5V4L8 9H4z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/>',
+mute:'<path d="M4 9v6h4l6 5V4L8 9H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+warn:'<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+gift:'<rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8M12 9v12"/><path d="M12 9C9 9 7 7.5 7 5.5S9 3 10.5 4 12 9 12 9zM12 9c3 0 5-1.5 5-3.5S15 3 13.5 4 12 9 12 9z"/>',
+flag:'<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2V5z"/><path d="M4 17a2 2 0 0 1 2-2h14M9 7h7"/>',
+music:'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',
+film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+stream:'<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.5 6.5 0 0 0 0 9M16.5 7.5a6.5 6.5 0 0 1 0 9M4.5 4.5a10.5 10.5 0 0 0 0 15M19.5 4.5a10.5 10.5 0 0 1 0 15"/>',
+flask:'<path d="M9 3h6M10 3v6l-4.5 8A3.5 3.5 0 0 0 8.6 22h6.8a3.5 3.5 0 0 0 3.1-5L14 9V3"/><path d="M7.5 15h9"/>',
+baby:'<circle cx="12" cy="8" r="4"/><path d="M12 4c1 0 1.8-.8 1.8-1.8"/><path d="M6 21c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M10 8h.01M14 8h.01"/>',
+spark:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"/>',
+lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+check:'<path d="m4 12.5 5.5 5.5L20 6.5"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+cloud:'<path d="M6 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.7-1.3A4.2 4.2 0 0 1 18 18H6z"/>',
+rain:'<path d="M6 14a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.7-1.3A4.2 4.2 0 0 1 18 14H6z"/><path d="M8 17v3M12 17v4M16 17v3"/>',
+storm:'<path d="M6 13a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.7-1.3A4.2 4.2 0 0 1 18 13H6z"/><path d="m12 14-2.5 4h4L11 22"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+hand:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7.5-6.5 7.5-3 0-4.7-1.6-6.3-4.6L3 13.7c-.6-1 .2-2.3 1.4-2.3.6 0 1.1.3 1.4.8L8 15"/>',
+};
+function icon(n,s=18,c=''){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${c?'':'style="color:inherit"'}>${IC[n]||IC.spark}</svg>`}
+/* ============================== STATIC DATA ============================== */
+const CATS=[
+{id:'all',n:'All',c:'var(--green)'},
+{id:'energy',n:'Energy',c:'var(--amber)'},
+{id:'life',n:'Water & food',c:'var(--blue)'},
+{id:'house',n:'Home',c:'var(--green)'},
+{id:'mind',n:'Compute & link',c:'var(--cyan)'},
+{id:'robots',n:'Robots',c:'var(--vio)'},
+{id:'body',n:'Body & neuro',c:'var(--mag)'},
+{id:'guard',n:'Security',c:'var(--red)'},
+{id:'logi',n:'Logistics',c:'var(--gold)'}
+];
+/* building levels: arrays indexed by target level (1..max). cost cr/fil/sr(spent), days, req {sr,loy,ct(contour),llm,srv,chan,robots,med,pad,gen}, fx text */
+const B={
+solar:{n:'Solar panels',cat:'energy',ic:'sun',max:3,d:'Photovoltaic skin of the plot. Generates by day, nearly useless in a storm.',
+lv:[null,{},{cr:140,fil:45,days:1,req:{},fx:'Generation 18 kWh/day'}, {cr:300,fil:90,days:2,req:{sr:150},fx:'Generation 30 kWh/day'}],
+fx:l=>['None','9 kWh/day','18 kWh/day','30 kWh/day'][l]},
+wind:{n:'Wind turbine',cat:'energy',ic:'wind',max:3,d:'Vertical rotor. Loves bad weather: double output in a storm.',
+lv:[null,{cr:120,fil:40,days:1,req:{},fx:'+7 kWh/day (storm ×2,3)'},{cr:240,fil:70,days:2,req:{},fx:'+13 kWh/day'},{cr:420,fil:120,days:2,req:{sr:200},fx:'+20 kWh/day'}],
+fx:l=>['None','7 kWh/day','13 kWh/day','20 kWh/day'][l]},
+battery:{n:'Battery bank',cat:'energy',ic:'battery',max:3,d:'Plot buffer. Smooths night and storm, stores surplus for sale and sharing.',
+lv:[null,{cr:90,fil:30,days:1,req:{},fx:'Capacity 240 kWh'},{cr:180,fil:55,days:1,req:{},fx:'Capacity 450 kWh'},{cr:320,fil:90,days:2,req:{sr:250},fx:'Capacity 700 kWh'}],
+fx:l=>['Capacity 100','Capacity 240','Capacity 450','Capacity 700'][l]},
+orbital:{n:'Orbital power receiver',cat:'energy',ic:'orbit',max:2,d:'A rectenna catches the microwave beam from solar satellites. Independent of weather and time of day.',
+lv:[null,{cr:900,fil:160,sr:50,days:3,req:{sr:380,ct:5,chan:2},fx:'+26 kWh/day, always'},{cr:1500,fil:240,sr:70,days:3,req:{sr:550,ct:6},fx:'+48 kWh/day, always'}],
+fx:l=>['None','26 kWh/day around the clock','48 kWh/day around the clock'][l]},
+smr:{n:'Modular reactor (SMR)',cat:'energy',ic:'reactor',max:2,d:'A compact nuclear module. Expensive, requires clearance, leaves an eco footprint — but powers everything.',
+lv:[null,{cr:2600,fil:300,sr:120,days:4,req:{sr:600,ct:7,loy:50},fx:'+70 kWh/day, footprint +0,3/day'},{cr:4200,fil:420,sr:150,days:4,req:{sr:750,ct:8},fx:'+120 kWh/day'}],
+fx:l=>['None','70 kWh/day','120 kWh/day'][l]},
+fusion:{n:'Fusion feed',cat:'energy',ic:'fusion',max:1,d:'A direct line from the fusion node of the Core. The peak of energy autonomy. Zero footprint.',
+lv:[null,{cr:6000,fil:500,sr:180,days:5,req:{sr:850,ct:8,link:1},fx:'+220 kWh/day, footprint 0'}],
+fx:l=>['None','220 kWh/day, footprint 0'][l]},
+water:{n:'Water generator',cat:'life',ic:'water',max:3,d:'Condenses moisture from the air. Works better in rain. Without water, health drops every day.',
+lv:[null,{cr:110,fil:38,days:1,req:{},fx:'+14 L/day, −3 kWh'},{cr:210,fil:60,days:1,req:{},fx:'+26 L/day, −5 kWh'},{cr:380,fil:100,days:2,req:{sr:180},fx:'+42 L/day, −8 kWh'}],
+fx:l=>['No water','14 L/day','26 L/day','42 L/day'][l]},
+food:{n:'Food loop',cat:'life',ic:'food',max:4,d:'The food ladder: insect protein → flavor synthesizer → bioreactor food → real produce from a clone farm.',
+lv:[null,{cr:150,fil:40,days:1,req:{},fx:'Protein bricks: own food, −1,2 fil/day'},{cr:300,fil:70,days:2,req:{sr:150,llm:1},fx:'Flavored meals: mood +0,4/day'},{cr:900,fil:160,sr:60,days:3,req:{sr:420,llm:2,robots:2,gen:45},fx:'Food like the real thing: health +0,3/day'},{cr:1800,fil:260,sr:90,days:4,req:{sr:650,ct:7,med:2},fx:'Clone farm: plants and animals, mood +0,8/day'}],
+fx:l=>['Rations from the cloud kitchen (6₡/day)','Protein bricks (insects)','Synthesized flavored meals','Bioreactor food (like real)','Real produce: clone farm'][l]},
+house:{n:'Living module',cat:'house',ic:'home',max:3,d:'Printed layer by layer. Expansions add a creative studio and a nursery — no child without a nursery.',
+lv:[null,{},{cr:260,fil:90,days:2,req:{},fx:'House: mood +0,5/day'},{cr:620,fil:180,sr:40,days:3,req:{sr:300},fx:'Studio + nursery: creativity ×1,5'}],
+fx:l=>['','Capsule','House','Extended house: studio and nursery'][l]},
+printer:{n:'3D printer',cat:'house',ic:'printer',max:3,d:'Rented at first (8₡/day). Buyout removes the rent. The industrial one prints two queues at once.',
+lv:[null,{cr:380,fil:0,days:0.5,req:{},fx:'Own printer: rent 0, speed ×1,25'},{cr:560,fil:80,days:2,req:{sr:200},fx:'Speed ×1,6, filament −15%'},{cr:980,fil:150,sr:50,days:3,req:{sr:400,llm:2},fx:'Speed ×2, −25% fil., 2 queues'}],
+fx:l=>['Rented (8₡/day)','Owned','High-speed','Industrial (2 queues)'][l]},
+recycler:{n:'Waste recycler',cat:'house',ic:'recycle',max:3,d:'Closed loop: waste back into filament. Lowers the eco footprint and obligations to the state.',
+lv:[null,{cr:160,fil:45,days:1,req:{},fx:'Footprint −0,4/day, +0,6 fil/day'},{cr:320,fil:85,days:2,req:{sr:180},fx:'Footprint −0,8/day, +1,2 fil/day'},{cr:560,fil:130,days:2,req:{sr:350},fx:'Footprint −1,2/day, +1,8 fil/day'}],
+fx:l=>['Waste hauled away by drone (footprint grows)','Basic recycling','Deep recycling','Closed loop'][l]},
+server:{n:'Server',cat:'mind',ic:'server',max:3,d:'Local compute. The foundation of mental autonomy: your own LLM, renting surplus to the state and people, independence from the cloud.',
+lv:[null,{cr:340,fil:55,days:1,req:{ct:3},fx:'20 TFLOPS, −5 kWh/day'},{cr:700,fil:110,sr:40,days:2,req:{sr:320,ct:4},fx:'45 TFLOPS, −9 kWh/day'},{cr:1400,fil:200,sr:70,days:3,req:{sr:520,ct:6},fx:'90 TFLOPS, −14 kWh/day'}],
+fx:l=>['No local compute','20 TFLOPS','45 TFLOPS','90 TFLOPS'][l]},
+llm:{n:'Local LLM',cat:'mind',ic:'brain',max:3,d:'Your second pilot: runs the house, robots, medicine and security. Delegate work to it. Trust grows with delegation.',
+lv:[null,{cr:320,fil:50,days:1,req:{srv:1},fx:'Basic 7B: needs 14 TFLOPS'},{cr:760,fil:110,sr:50,days:2,req:{srv:2,sr:330},fx:'Advanced 32B: needs 32 TFLOPS'},{cr:1600,fil:220,sr:80,days:3,req:{srv:3,sr:560,ct:6},fx:'Expert 70B: needs 64 TFLOPS'}],
+fx:l=>['Cloud assistant (needs 8 TFLOPS from the cloud)','Basic 7B','Advanced 32B','Expert 70B'][l]},
+link:{n:'Quantum link to the Core',cat:'mind',ic:'spark',max:1,d:'Direct connection of your house and LLM to the quantum AI of the main Core. The highest contour. Unlocks the fusion feed and the “Merge” finale.',
+lv:[null,{cr:5000,fil:350,sr:150,days:4,req:{sr:800,ct:8,chan:4,smr:1},fx:'+200 TFLOPS, LLM quality ×1,5'}],
+fx:l=>['None','Quantum channel to the core of civilization'][l]},
+channel:{n:'Satellite uplink',cat:'mind',ic:'sat',max:4,d:'The communication channel. Bandwidth defines cloud compute quality, content reach and the depth of neurolink.',
+lv:[null,{},{cr:200,fil:45,days:1,req:{},fx:'Broadband: cloud ×0,8, reach ×1,4'},{cr:480,fil:90,sr:40,days:2,req:{sr:300},fx:'Laser channel: cloud ×1,0, reach ×2'},{cr:1200,fil:180,sr:80,days:3,req:{sr:650,ct:7},fx:'Quantum channel: cloud ×1,2, reach ×3'}],
+fx:l=>['','Basic (25 Mbps)','Broadband (1 Gbps)','Laser (10 Gbps)','Quantum (instant)'][l]},
+storage:{n:'Local storage',cat:'mind',ic:'db',max:2,d:'Your archive: music, films, books, scientific data. Creativity and science without the cloud, a contribution to compute autonomy.',
+lv:[null,{cr:220,fil:50,days:1,req:{ct:3},fx:'Content offline, science +25%'},{cr:460,fil:90,days:2,req:{sr:350},fx:'.mesh mirror: science +50%, autonomy +'}],
+fx:l=>['Cloud only','Local archive','Distributed mirror'][l]},
+mesh:{n:'Neighbor mesh node',cat:'mind',ic:'mesh',max:2,d:'A network of neighboring plots without the cloud: sharing models, energy, content. The state frowns on it.',
+lv:[null,{cr:300,fil:70,days:2,req:{ct:3,pad:1},fx:'Exchange with neighbors, energy sharing ×1,5'},{cr:560,fil:120,sr:40,days:2,req:{sr:450,llm:2},fx:'Models over mesh without the cloud, loyalty −'}],
+fx:l=>['None','Neighbor mesh','Autonomous mesh network'][l]},
+filter:{n:'Telemetry filter',cat:'mind',ic:'filter',max:2,d:'The local LLM cleans up what the global one sees. Lowers surveillance attention. If caught — audit and fine.',
+lv:[null,{cr:520,fil:110,sr:30,days:2,req:{llm:2,sr:380},fx:'Attention growth −40%'},{cr:980,fil:170,sr:60,days:3,req:{llm:3,sr:600},fx:'Attention growth −70%'}],
+fx:l=>['Telemetry open','Filter −40%','Deep filter −70%'][l]},
+robots:{n:'Custodian robots',cat:'robots',ic:'robot',max:3,d:'A swarm of small robots: cleaning, maintenance, recycling, faster printing. The basis of household autonomy.',
+lv:[null,{cr:260,fil:85,days:2,req:{ct:3,llm:1},fx:'+1,2 fil/day, printing +25%'},{cr:480,fil:130,days:2,req:{sr:300,llm:2},fx:'+2,4 fil/day, printing +50%'},{cr:760,fil:180,sr:40,days:3,req:{sr:480,ct:6},fx:'+3,6 fil/day, printing +75%'}],
+fx:l=>['None','Cleaner swarm','Maintenance swarm','Full swarm'][l]},
+companion:{n:'Synthetic companion',cat:'robots',ic:'human',max:2,d:'A humanoid android: closeness, empathy, care. Modes: tenderness, passion, conversation. Requires a mature LLM.',
+lv:[null,{cr:900,fil:170,sr:60,days:3,req:{sr:350,ct:4,llm:2},fx:'Intimacy +0,8/day, mood +0,6/day'},{cr:1500,fil:240,sr:80,days:3,req:{sr:520,llm:3,ct:5},fx:'Empathic model: +1,2 intimacy/day'}],
+fx:l=>['None','Synthetic companion','Empathic companion'][l]},
+vr:{n:'VR pod',cat:'body',ic:'vr',max:2,d:'Full immersion: meetings, concerts, dates in virtual reality. Social life without physical contact.',
+lv:[null,{cr:240,fil:60,days:1,req:{sr:120,ct:2},fx:'VR meetings and dates'},{cr:480,fil:100,sr:30,days:2,req:{sr:280,chan:2},fx:'Haptic feedback: effects ×1,5'}],
+fx:l=>['None','VR pod','VR with haptics'][l]},
+helmet:{n:'Neurohelmet',cat:'body',ic:'neuro',max:1,d:'Neurosensors read and transmit feelings. Neuronet: share emotions at a distance. The global LLM reads them too.',
+lv:[null,{cr:800,fil:140,sr:60,days:2,req:{sr:450,ct:5,llm:2,chan:3},fx:'Neuronet: exchange of feelings, empathy'}],
+fx:l=>['None','Neurohelmet: entry to the neuronet'][l]},
+chip:{n:'Neurochip',cat:'body',ic:'chip',max:1,d:'An implant instead of the helmet: permanent neurolink, +10% compute efficiency, cognitive expansion. Irreversible.',
+lv:[null,{cr:2200,fil:120,sr:100,days:3,req:{sr:700,ct:7,med:3,helmet:1},fx:'Permanent neuronet, compute ×1,1'}],
+fx:l=>['None','Neurochip implanted'][l]},
+med:{n:'Med module',cat:'body',ic:'med',max:3,d:'The medicine ladder: cloud diagnostics and drug printing → organ growth and transplants → a genetics lab.',
+lv:[null,{cr:200,fil:45,days:1,req:{},fx:'Diagnostics + drug printing'},{cr:1100,fil:190,sr:70,days:3,req:{sr:500,llm:2,gen:60},fx:'Organ printer: health up to 110'},{cr:2400,fil:280,sr:110,days:4,req:{sr:650,ct:7,llm:3},fx:'Genetics: upgrades, health up to 120'}],
+fx:l=>['No medicine','Diagnostics and drugs','Organ growth','Genetics lab'][l]},
+security:{n:'Guard drones',cat:'guard',ic:'drone',max:2,d:'Perimeter patrol. Repel marauder raids. Active drones are visible to surveillance.',
+lv:[null,{cr:220,fil:60,days:1,req:{llm:1},fx:'Defense 70%, attention +0,1/day'},{cr:430,fil:100,days:2,req:{llm:2,sr:280},fx:'Defense 95%'}],
+fx:l=>['Perimeter open','Patrol (70%)','Dense patrol (95%)'][l]},
+field:{n:'Force field',cat:'guard',ic:'field',max:1,d:'An energy dome over the plot. Full protection from physical intrusion. Eats a lot of energy.',
+lv:[null,{cr:1300,fil:200,sr:60,days:3,req:{sr:520,ct:6,llm:2,gen:70},fx:'Full protection, −8 kWh/day'}],
+fx:l=>['None','Dome over the plot'][l]},
+pvo:{n:'Plot air defense',cat:'guard',ic:'pvo',max:1,d:'Intercepts foreign drones: marauders and scouts. The state reacts nervously to private air defense.',
+lv:[null,{cr:1000,fil:170,sr:50,days:2,req:{sr:520,ct:6,llm:2},fx:'Drone interception, attention +0,2/day'}],
+fx:l=>['None','Drone interceptor'][l]},
+pad:{n:'Landing pad',cat:'logi',ic:'pad',max:2,d:'Logistics node: cheaper deliveries, the drone taxi lands here. No personal meetings without a pad.',
+lv:[null,{cr:130,fil:45,days:1,req:{},fx:'Deliveries −20%, landings'},{cr:280,fil:80,days:2,req:{sr:220},fx:'Deliveries −35%, long-range flights'}],
+fx:l=>['Field delivery by drone','Pad','Hub pad'][l]},
+transport:{n:'Personal drone taxi',cat:'logi',ic:'taxi',max:2,d:'Your autonomous aircraft. 300–500 km/h above the vanished roads. Physical access to people — a qualitative leap in life.',
+lv:[null,{cr:1200,fil:200,sr:70,days:3,req:{sr:500,ct:6,pad:1},fx:'300 km/h: personal meetings and dates'},{cr:2000,fil:280,sr:90,days:3,req:{sr:680,ct:7,pad:2},fx:'500 km/h: festivals and distant ties'}],
+fx:l=>['No personal transport','Drone taxi 300 km/h','Drone taxi 500 km/h'][l]}
+};
+const BKEYS=Object.keys(B);
+const CONTOURS=[
+{n:'Solo contour',d:'Cloud autonomy. You are alone on the plot, but not outside society: content, streams, discussions, science — all through the network. Cloud medicine: diagnostics and drug printing.',
+gates:[],unlocks:'Satellite uplink, food printer, water generator, med module 1, selling energy surplus',need:'—'},
+{n:'Virtual reality',d:'Social life gains presence: VR meetings, concerts, dates. A qualitative leap in communication without physical contact.',
+gates:[['sr',120],['gen',15]],unlocks:'VR pod, VR dates, haptics',need:'Food: bricks → flavored meals'},
+{n:'Local autonomy',d:'Your own server and a basic LLM. The house no longer depends on the cloud. Surplus compute is rented to the state (stable, loyalty) or to people (rating).',
+gates:[['sr',220],['loy',40],['gen',25]],unlocks:'Server, LLM 7B, custodian robots, storage, mesh, compute rental',need:'Compute: cloud → your own'},
+{n:'Synthetic companions',d:'Humanoid robots nearby: closeness, empathy, care. Loneliness stops being the price of autonomy.',
+gates:[['sr',350],['llm',2],['gen',40]],unlocks:'Synthetic companion, empathic modes',need:'Closeness: VR → synthetic'},
+{n:'Neuronet',d:'The neurohelmet transmits feelings and emotions at a distance. People feel each other directly. The global LLM reads emotions and detects thoughtcrimes.',
+gates:[['sr',450],['llm',2],['chan',3],['gen',55]],unlocks:'Neurohelmet, exchange of feelings, orbital power',need:'Empathy: words → feelings'},
+{n:'Physical reach',d:'A personal drone taxi. People meet in the flesh again: dinners, festivals, organic relationships. The force field and air defense protect the new way of life.',
+gates:[['sr',520],['gen',70],['robots',2]],unlocks:'Drone taxi, in-person dates, force field, air defense',need:'Closeness: synthetic → organic'},
+{n:'Bio contour',d:'Medicine becomes creation: organ growth, genetic upgrades, the neurochip. Cloning yields real produce and a child.',
+gates:[['sr',650],['llm',3],['gen',100],['med',2]],unlocks:'Organ printer, genetics, neurochip, clone farm, SMR',need:'Food: bioreactor → real; body: treatment → enhancement'},
+{n:'The Core',d:'Highest access: house and LLM connected directly to the quantum AI of the main Core, your own SMR and a fusion feed. You are a node of civilization.',
+gates:[['sr',800],['auto',80],['loy',60],['smr',1],['chan',4],['gen',160]],unlocks:'Quantum link, fusion feed, finales',need:'Autonomy becomes sovereignty'}
+];
+const CT_GATE_NAMES={sr:'Social rating',loy:'Loyalty',gen:'Generation kWh',llm:'LLM lv.',chan:'Channel lv.',robots:'Robots lv.',med:'Medicine lv.',smr:'SMR',auto:'Autonomy %'};
+const CLOUD=[
+{n:'Offline',fee:0,comp:0,d:'No cloud. Only your own. Loyalty drops, attention eases.'},
+{n:'Basic',fee:6,comp:15,d:'15 TFLOPS of cloud compute, access to work and the content network.'},
+{n:'Plus',fee:14,comp:40,d:'40 TFLOPS, priority model updates, loyalty +0,05/day.'},
+{n:'Absolute',fee:26,comp:80,d:'80 TFLOPS, priority medicine and hardware, loyalty +0,1/day.'}
+];
+const GIGS=[
+{id:'label',n:'Data labeling',d:'You label dreams and sensor streams for big models.',days:1,pay:55,req:{},fx:{sat:-2,att:1}},
+{id:'train',n:'Model training',d:'RLHF sessions: you rate answers and polish AI behavior.',days:2,pay:130,req:{llm:1},fx:{sat:-1,att:1.5}},
+{id:'swarm',n:'Drone swarm operator',d:'Night shift: guiding a cargo drone swarm through a thunderstorm.',days:2,pay:210,req:{chan:2},fx:{sat:-4,health:-2,att:2}},
+{id:'factory',n:'Dark factory',d:'Telepresence on a crewless chip production line.',days:3,pay:340,req:{robots:2},fx:{sat:-5,health:-3,loy:2,att:3}},
+{id:'science',n:'Citizen science',d:'Analyzing restored ecosystem data for the public archive.',days:2,pay:90,req:{llm:1},fx:{sr:8,sat:2}},
+{id:'moder',n:'Community moderation',d:'Settling neighbor disputes. The global LLM remembers.',days:1,pay:70,req:{},fx:{sr:5,loy:1,att:1}},
+{id:'worlds',n:'World generation',d:'Creating game universes for other people’s VR. Creativity for money.',days:2,pay:120,req:{llm:2},fx:{sr:4,sat:4}}
+];
+const QUESTS=[
+{t:'Print a water generator',h:'Homestead tab → Water & food',c:s=>s.b.water>=1,r:{cr:120}},
+{t:'Publish your first content',h:'Society tab → creativity',c:s=>s.counters.content>=1,r:{sr:10}},
+{t:'Print a wind turbine',h:'Energy: sun + wind cover night and storm',c:s=>s.b.wind>=1,r:{cr:100}},
+{t:'Complete any job',h:'Work tab → jobs',c:s=>s.counters.gigs>=1,r:{cr:80}},
+{t:'Buy out the 3D printer',h:'Remove the 8₡/day rent forever',c:s=>s.b.printer>=1,r:{fil:60}},
+{t:'Autonomy ≥ 30%',h:'Cover basic needs: water, food, energy',c:s=>s.auto>=30,r:{cr:200}},
+{t:'Reach contour II',h:'Social rating 120 and generation 15 kWh',c:s=>s.ct>=2,r:{sr:15}},
+{t:'Hold a VR meeting',h:'Society → virtual reality',c:s=>s.counters.vr>=1,r:{cr:100}},
+{t:'Server and local LLM',h:'Contour III: your own compute',c:s=>s.b.server>=1&&s.b.llm>=1,r:{cr:250}},
+{t:'Rent out compute',h:'Work → compute rental',c:s=>s.counters.rent>=1,r:{sr:10}},
+{t:'Contour IV: synthetic companion',h:'Closeness without loneliness',c:s=>s.b.companion>=1,r:{cr:200}},
+{t:'Enter the neuronet',h:'Neurohelmet: share feelings',c:s=>s.b.helmet>=1,r:{sr:20}},
+{t:'Buy a personal drone taxi',h:'Physical access to people',c:s=>s.b.transport>=1,r:{cr:300}},
+{t:'Medicine 2: organ growth',h:'Body → medicine',c:s=>s.b.med>=2,r:{sr:20}},
+{t:'Reach contour VII',h:'Bio contour: genetics and cloning',c:s=>s.ct>=7,r:{cr:500}},
+{t:'Autonomy ≥ 80% and contour VIII',h:'The fork of civilization',c:s=>s.auto>=80&&s.ct>=8,r:{cr:800}}
+];
+const ACHS=[
+{id:'print1',n:'First print',c:s=>s.counters.prints>=1},
+{id:'llm1',n:'A mind of your own',c:s=>s.b.llm>=1},
+{id:'auto50',n:'Halfway there',c:s=>s.auto>=50},
+{id:'social100',n:'Voice of the network',c:s=>s.followers>=100},
+{id:'stars5',n:'Five stars',c:s=>s.counters.five>=1},
+{id:'rent1',n:'Rentier',c:s=>s.counters.rent>=1},
+{id:'love',n:'Not alone',c:s=>s.b.companion>=1||s.partner>=2},
+{id:'neuro',n:'Feelings on display',c:s=>s.counters.emo>=1},
+{id:'fly',n:'300 km/h',c:s=>s.counters.trips>=1},
+{id:'child',n:'Legacy',c:s=>s.child>=1},
+{id:'smr',n:'Your own reactor',c:s=>s.b.smr>=1},
+{id:'auto90',n:'Quiet earth',c:s=>s.auto>=90}
+];
+const DIFFS={
+soft:{n:'Soft world',cost:.85,pay:1.15,decay:.7,start:1100},
+norm:{n:'Real world',cost:1,pay:1,decay:1,start:900},
+hard:{n:'Hard world',cost:1.15,pay:.9,decay:1.3,start:700}
+};
+/* ============================== STATE ============================== */
+let S=null, speed=1, muted=false, activeTab='build', sheetOpen=false, sheetPause=false, prevSpeed=1,
+pendingEvent=null, eventCd=8, hiddenAt=0, orbitOn=false, camX=260, camV=0, lastInput=0,
+acc=0, lastT=0, saveT=0, filterCat='all', taxiState=null, labelTip=null, deerDay=0, lightning=0;
+function fresh(name,sex,diff){
+const b={};BKEYS.forEach(k=>b[k]=0);
+b.solar=1;b.house=1;b.channel=1;
+return {v:3,name:name||'Wanderer',sex:sex||'m',diff:diff||'norm',day:1,frac:0,
+cr:DIFFS[diff||'norm'].start,sr:80,fil:120,en:60,wa:90,
+health:82,sat:62,loy:52,att:18,eco:22,trust:40,intim:15,
+followers:12,friends:2,stars:[4,4,5],partner:0,child:0,childMode:'',
+cloud:1,rent:'off',share:'off',stream:false,emo:false,mask:true,
+b,queue:[],gig:null,projects:{},cd:{},deliv:null,
+quest:0,questDone:false,ct:1,auto:0,autoParts:{},
+weather:'fair',wLeft:1,log:[],achs:{},counters:{prints:0,gigs:0,content:0,vr:0,rent:0,emo:0,trips:0,five:0,meet:0,earned:0},
+prices:1,priceDays:0,debtDays:0,loyCrisis:0,sanction:false,dissent:0,
+ending:null,gameOver:null,sandbox:false,forkSeen:false,lastSeen:Date.now(),
+companionMode:'tender',donorCd:0,grantCd:0,donateCd:0,genetics:{},organs:0,healthCap:100};
+}
+function save(){if(!S)return;S.lastSeen=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,speed,muted}))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;const d=JSON.parse(raw);if(!d.S||d.S.v!==3)return null;
+const f=fresh(d.S.name,d.S.sex,d.S.diff);const s=Object.assign(f,d.S);s.b=Object.assign({},f.b,d.S.b);s.counters=Object.assign({},f.counters,d.S.counters);s.autoParts=d.S.autoParts||{};return {s:s,speed:d.speed??1,muted:!!d.muted}}catch(e){return null}}
+/* ============================== FLOWS ============================== */
+const SOLAR_W={fair:1,calm:1.05,cloud:.55,rain:.35,storm:.25};
+const WIND_W={fair:1,calm:.45,cloud:1.1,rain:1.3,storm:2.3};
+const CHAN_F=[0,.6,.8,1,1.2];
+const LLM_NEED=[8,14,32,64,64];
+function flows(){
+const b=S.b;
+const solar=[0,9,18,30][b.solar]*SOLAR_W[S.weather];
+const wind=[0,7,13,20][b.wind]*WIND_W[S.weather];
+const orb=[0,26,48][b.orbital], smr=[0,70,120][b.smr], fus=[0,220][b.fusion];
+const gen=solar+wind+orb+smr+fus;
+let cons=3+[0,3,5,8][b.water]+[0,2,4,7,10][b.food]+[0,5,9,14][b.server]+[0,3,6,10][b.llm]
++[0,2,3,4][b.robots]+[0,3,5][b.companion]+[0,2,3][b.vr]+(b.helmet?2:0)+(b.chip?1:0)
++[0,2,5,8][b.med]+[0,2,3][b.security]+(b.field?8:0)+(b.pvo?4:0)+[0,3,5][b.transport]
++[0,1,2][b.mesh]+[0,1,2][b.filter]+[0,1,2][b.storage]+(S.child?2:0)+(b.link?12:0)+[0,1,2,3][b.recycler];
+if(S.rent!=='off')cons+=2;
+const wgen=[0,14,26,42][b.water]*(S.weather==='rain'?1.4:S.weather==='storm'?1.2:1);
+const wcons=5+(b.food>=3?2:0)+(S.child?2:0);
+const localComp=([0,20,45,90][b.server]+(b.link?200:0))*(b.chip?1.1:1);
+const cloudComp=CLOUD[S.cloud].comp*CHAN_F[b.channel];
+const llmLv=b.link?4:b.llm;
+const need=LLM_NEED[llmLv];
+const avail=localComp+cloudComp;
+const eff=clamp(avail/need,0,1)*(b.link?1.5:1);
+const surplus=Math.max(0,localComp-need);
+const batCap=[100,240,450,700][b.battery];
+const filRec=[0,1.2,2.4,3.6][b.robots]+[0,.6,1.2,1.8][b.recycler];
+const filUse=[0,1.2,1.5,.8,.5][b.food];
+const foodQ=b.food;
+const tax=2+gen*.02+(S.eco>60?(S.eco-60)*.3:0);
+const fees=(b.printer===0?8:0)+CLOUD[S.cloud].fee*(b.channel>=3?.85:1)*(S.sanction?1.5:1);
+const rations=foodQ===0?6:0;
+return {gen,cons,solar,wind,orb,smr,fus,wgen,wcons,localComp,cloudComp,need,eff,surplus,batCap,filRec,filUse,foodQ,tax,fees,rations,llmLv,avail};
+}
+function autonomyCalc(){
+const f=flows(),b=S.b;
+const e=clamp(f.gen/Math.max(f.cons,1),0,1)*70+clamp(f.batCap/700,0,1)*30;
+const c=clamp(f.localComp/Math.max(f.need,1),0,1)*100;
+const w=clamp(f.wgen/Math.max(f.wcons,1),0,1)*100;
+const fo=b.food*25;
+const m=Math.min(100,b.med*33.4);
+const sec=Math.min(100,b.security*15+(b.field?25:0)+(b.pvo?25:0)+(b.llm>=2?20:0));
+const lo=Math.min(100,b.pad*15+b.transport*25+(b.printer>=1?20:0));
+const parts={energy:e,comp:c,water:w,food:fo,med:m,sec:sec,logi:lo};
+const auto=(e+c+w+fo+m+sec+lo)/7;
+return {parts,auto};
+}
+const AUTO_INFO={
+energy:['Energy','Generation ÷ consumption ×70 + battery capacity ×30. Build panels, a turbine, batteries; later — the orbital receiver and SMR.','var(--amber)'],
+comp:['Compute','Share of local compute in LLM demand. Server and quantum link. The cloud does not count as autonomy.','var(--cyan)'],
+water:['Water','Generation ÷ consumption. A level 3 water generator almost closes the loop.','var(--blue)'],
+food:['Food','Food quality ×25. The ladder: bricks → flavor → bioreactor → clone farm.','var(--green)'],
+med:['Medicine','Med module level ×33. Diagnostics → organs → genetics.','var(--mag)'],
+sec:['Security','Drones + force field + air defense + a mature LLM.','var(--red)'],
+logi:['Logistics','Pad + personal transport + your own printer.','var(--gold)']
+};
+/* ============================== REQUIREMENTS ============================== */
+function reqCheck(req){
+const out=[];if(!req)return out;
+const f=flows();
+if(req.sr&&S.sr<req.sr)out.push(`Rating ≥ ${req.sr} (now ${Math.round(S.sr)})`);
+if(req.loy&&S.loy<req.loy)out.push(`Loyalty ≥ ${req.loy}`);
+if(req.ct&&S.ct<req.ct)out.push(`Contour ${'I II III IV V VI VII VIII'.split(' ')[req.ct-1]}`);
+if(req.llm&&S.b.llm<req.llm)out.push(`LLM lv. ${req.llm}`);
+if(req.srv&&S.b.server<req.srv)out.push(`Server lv. ${req.srv}`);
+if(req.chan&&S.b.channel<req.chan)out.push(`Channel lv. ${req.chan}`);
+if(req.robots&&S.b.robots<req.robots)out.push(`Robots lv. ${req.robots}`);
+if(req.med&&S.b.med<req.med)out.push(`Medicine lv. ${req.med}`);
+if(req.pad&&S.b.pad<req.pad)out.push(`Pad lv. ${req.pad}`);
+if(req.smr&&S.b.smr<req.smr)out.push('SMR');
+if(req.link&&S.b.link<req.link)out.push('Quantum link');
+if(req.helmet&&S.b.helmet<req.helmet)out.push('Neurohelmet');
+if(req.gen&&f.gen<req.gen)out.push(`Generation ≥ ${req.gen} kWh (now ${Math.round(f.gen)})`);
+return out;
+}
+function lvData(id,target){return B[id].lv[target]}
+function buildCost(id,target){
+const d=lvData(id,target);if(!d)return null;
+const dm=DIFFS[S.diff].cost, disc=[1,1,.85,.75][S.b.printer];
+return {cr:Math.round((d.cr||0)*dm*S.prices),fil:Math.round((d.fil||0)*disc),sr:d.sr||0,days:d.days||1};
+}
+function queueCap(){return S.b.printer>=3?2:1}
+function printSpeed(){return [1,1.25,1.6,2][S.b.printer]*(1+[0,.25,.5,.75][S.b.robots])}
+function startBuild(id){
+const target=S.b[id]+1;
+if(target>B[id].max)return toast('Maximum level','bad');
+if(S.queue.find(q=>q.id===id))return toast('Already printing','bad');
+if(S.queue.length>=queueCap())return toast('Print queue is busy','bad');
+const unmet=reqCheck(lvData(id,target).req);
+if(unmet.length)return toast('No access: '+unmet[0],'bad');
+const c=buildCost(id,target);
+if(S.cr<c.cr)return toast('Not enough credits','bad');
+if(S.fil<c.fil)return toast('Not enough filament','bad');
+if(S.sr<c.sr)return toast('Not enough rating','bad');
+S.cr-=c.cr;S.fil-=c.fil;if(c.sr){S.sr-=c.sr;float('sr',-c.sr)}
+S.queue.push({id,lv:target,left:c.days,total:c.days});
+S.eco=clamp(S.eco+2,0,100);
+log(`Print: ${B[id].n} lv.${target} (${f1(c.days)} d)`);
+toast(`Printing started: ${B[id].n}`,'good','printer');
+sfx('print');vib(15);closeSheet();renderAll();
+}
+function cancelPrint(id){
+const i=S.queue.findIndex(q=>q.id===id);if(i<0)return;
+const q=S.queue[i],c=buildCost(q.id,q.lv);
+S.cr+=Math.round(c.cr*.7);S.fil+=Math.round(c.fil*.7);S.sr+=c.sr;
+S.queue.splice(i,1);toast('Print canceled, 70% refunded','bad','x');closeSheet();renderAll();
+}
+/* ============================== ECONOMY HELPERS ============================== */
+function gain(res,amt,silent){
+if(!amt)return;
+if(res==='cr'){S.cr+=amt;if(amt>0)S.counters.earned+=amt}
+else if(res==='sr')S.sr=clamp(S.sr+amt,0,1000);
+else if(res==='fil')S.fil=clamp(S.fil+amt,0,500);
+else if(res==='en')S.en=clamp(S.en+amt,0,flows().batCap);
+else if(res==='wa')S.wa=clamp(S.wa+amt,0,140+S.b.water*60);
+else if(res==='health')S.health=clamp(S.health+amt,0,S.healthCap);
+else if(res==='sat')S.sat=clamp(S.sat+amt,0,100);
+else if(res==='loy')S.loy=clamp(S.loy+amt,0,100);
+else if(res==='att')S.att=clamp(S.att+amt,0,100);
+else if(res==='intim')S.intim=clamp(S.intim+amt,0,100);
+else if(res==='trust')S.trust=clamp(S.trust+amt,0,100);
+else if(res==='eco')S.eco=clamp(S.eco+amt,0,100);
+if(!silent&&Math.abs(amt)>=1)float(res,amt);
+}
+function addStar(v){S.stars.push(v);if(S.stars.length>8)S.stars.shift();if(v===5)S.counters.five++}
+function starAvg(){return S.stars.length?S.stars.reduce((a,b)=>a+b,0)/S.stars.length:4}
+function srFromInteraction(base){
+const q=(S.sat/100*.4+starAvg()/5*.3+S.b.llm*.1);
+const amt=base*(0.6+q);
+gain('sr',amt);return amt;
+}
+function log(t,cls){S.log.unshift({d:S.day,t,cls:cls||''});if(S.log.length>60)S.log.pop();ticker(t)}
+function ticker(t){$('#ticker').innerHTML=`<b>day ${S.day}</b> · ${esc(t)}`}
+/* ============================== DAY TICK ============================== */
+function tickDay(silent){
+S.day++;
+/* weather */
+S.wLeft--;
+if(S.wLeft<=0){const r=Math.random();S.weather=r<.42?'fair':r<.62?'cloud':r<.78?'rain':r<.88?'calm':'storm';S.wLeft=S.weather==='storm'?ri(1,2):ri(1,3);
+if(S.weather==='storm'&&!silent)log('Storm warning: the wind is rising','bad')}
+const f=flows(),dm=DIFFS[S.diff];
+/* energy & water */
+S.en=clamp(S.en+f.gen-f.cons,0,f.batCap);
+let brownout=false;
+if(S.en<=0){S.en=0;brownout=true;gain('sat',-2*dm.decay,true);gain('health',-1,true);gain('trust',-5,true);
+if(!silent){toast('Blackout: LLM offline, the house froze','bad','warn');log('Energy at zero — systems halted','bad');sfx('alert')}}
+S.wa=clamp(S.wa+f.wgen-f.wcons,0,140+S.b.water*60);
+if(S.wa<=0){S.wa=0;gain('health',-3*dm.decay,true);gain('sat',-1,true);if(!silent){toast('Water ran out','bad','drop');log('Water tank empty','bad')}}
+/* food */
+if(f.foodQ===0){if(S.cr>=f.rations){S.cr-=f.rations}else{gain('health',-2*dm.decay,true);gain('sat',-2*dm.decay,true)}}
+else{S.fil=Math.max(0,S.fil-f.filUse);if(S.fil<=0){gain('health',-1.5,true);gain('sat',-1.5,true);if(!silent)toast('Food filament at zero','bad','cube')}}
+S.fil=clamp(S.fil+f.filRec,0,500);
+/* costs */
+const daily=f.tax+f.fees;
+S.cr-=daily;
+if(S.cr<0){S.debtDays++;if(S.debtDays===3&&!silent)toast('Debt is growing. At −400₡ for 6 days — license revoked','bad','warn')}else S.debtDays=0;
+/* compute rent */
+if(S.rent!=='off'&&f.surplus>0&&!brownout){
+const cap=f.surplus;
+if(S.rent==='state'){const pay=cap*.55*dm.pay;S.cr+=pay;S.counters.earned+=pay;gain('loy',.15,true);gain('att',.05,true);S.counters.rent++}
+else{const pay=cap*.45*rnd(.5,1.5)*dm.pay;S.cr+=pay;S.counters.earned+=pay;gain('sr',cap*.02*(S.b.mesh>=1?1.5:1),true);S.counters.rent++}
+}
+/* energy sharing */
+const surplusE=Math.max(0,f.gen-f.cons);
+if(S.share!=='off'&&surplusE>0&&S.en>=f.batCap*.95){
+const amt=Math.min(surplusE,30);
+if(S.share==='sell'){const pay=amt*.15*dm.pay;S.cr+=pay;S.counters.earned+=pay}
+else{gain('sr',amt*.05*(S.b.mesh>=1?1.5:1),true);gain('sat',.2,true)}
+}
+/* meters */
+const satDrive=-.5*dm.decay+[0,.3,.5,.8][S.b.house]+f.foodQ*.25+[0,.2,.3,.4][S.b.robots]
++[0,.6,.9][S.b.companion]+(S.partner>=2?.6:0)+(S.child?1:0)+[0,.2,.3][S.b.vr]+(S.b.helmet?.3:0)
++(S.intim>60?.3:0)+(S.stream?.2:0);
+gain('sat',satDrive,true);
+gain('health',-.05+[0,.5,1,1.5][S.b.med]+(S.genetics.immune?.3:0)+(f.foodQ>=3?.3:0),true);
+gain('intim',-.4*dm.decay+[0,.8,1.2][S.b.companion]+(S.partner>=2?.5:0)+[0,.2,.3][S.b.vr]+(S.b.helmet?.2:0),true);
+/* followers & sr decay */
+if(S.stream){S.followers+=Math.max(1,Math.round((1+S.b.llm)*CHAN_F[S.b.channel]*rnd(.5,1.5)));gain('att',.3*(S.b.filter?1-[0,.4,.7][S.b.filter]:1),true)}
+gain('sr',-.35*dm.decay+S.followers/100*.2*(starAvg()/5),true);
+/* ecology */
+let ecoD=.15+[0,.2,.15,.05,0][S.b.food]+(S.b.smr?.3:0)-[0,.4,.8,1.2][S.b.recycler];
+gain('eco',ecoD,true);
+if(S.eco>60){gain('sr',-.2,true);if(S.day%10===0&&!silent)log('Eco obligations: footprint above the norm','bad')}
+/* attention & loyalty */
+const attGrow=(S.cloud*.05+[0,.1,.2][S.b.security]+(S.b.pvo?.2:0)+(S.emo?.25:0)+(S.b.helmet?.1:0)+(S.dissent>0?.4:0))
+*(S.b.filter?1-[0,.4,.7][S.b.filter]:1);
+gain('att',attGrow-.4-S.loy/100*.3,true);
+if(S.dissent>0)S.dissent--;
+gain('loy',(S.cloud>=2?.05+(S.cloud===3?.05:0):0)-(S.b.mesh?.1:0)-(S.cloud===0?.15:0)-(S.b.filter?.05:0),true);
+S.sanction=S.loy<25;
+if(S.loy<8){S.loyCrisis++;if(S.loyCrisis===3&&!silent)toast('The state is preparing to revoke your license! Raise loyalty','bad','warn')}else S.loyCrisis=0;
+/* trust */
+if(!brownout&&f.eff>=.8)gain('trust',.3,true);
+/* gig */
+if(S.gig){S.gig.left--;if(S.gig.left<=0)finishGig(silent)}
+/* projects */
+for(const k in S.projects){const p=S.projects[k];p.left--;if(p.left<=0){finishProject(k,silent);delete S.projects[k]}}
+/* print queue — 핵심 fix: always advance */
+const ps=printSpeed();
+for(let i=S.queue.length-1;i>=0;i--){
+const q=S.queue[i];q.left-=ps;
+if(q.left<=0){
+S.b[q.id]=q.lv;S.queue.splice(i,1);S.counters.prints++;
+if(!silent){toast(`Printed: ${B[q.id].n} · lv.${q.lv}`,'good','check');log(`Print finished: ${B[q.id].n} lv.${q.lv}`,'good');sfx('done');vib([20,40,20]);flashPill('fil')}
+}
+}
+/* deliveries */
+if(S.deliv&&S.day>=S.deliv.day){S.fil=clamp(S.fil+S.deliv.fil,0,500);if(!silent){toast(`Drone delivered ${S.deliv.fil} kg of filament`,'good','cube');sfx('drone');spawnTaxi()}S.deliv=null}
+if(S.priceDays>0){S.priceDays--;if(S.priceDays===0){S.prices=1;if(!silent)log('Chip shortage over, prices back to normal')}}
+/* autonomy & contours */
+const a=autonomyCalc();S.auto=a.auto;S.autoParts=a.parts;
+checkContour(silent);
+/* quest */
+const q=QUESTS[S.quest];
+if(q&&!S.questDone&&q.c(S)){S.questDone=true;if(!silent){toast('Quest complete! Claim your reward','gold','gift');sfx('coin')}}
+/* achievements */
+ACHS.forEach(x=>{if(!S.achs[x.id]&&x.c(S)){S.achs[x.id]=true;if(!silent){toast('Milestone: '+x.n,'gold','star');sfx('fanfare')}}});
+/* events */
+eventCd--;
+if(eventCd<=0&&!pendingEvent){const ev=pickEvent();if(ev){pendingEvent=ev;eventCd=ri(6,11)}}
+/* loss */
+if(S.health<=0&&!S.gameOver)S.gameOver='medevac';
+if(S.cr<-400&&S.debtDays>=6&&!S.gameOver)S.gameOver='eviction';
+if(S.loyCrisis>=6&&!S.gameOver)S.gameOver='license';
+if(!silent){renderAll();if(S.day%5===0)save()}
+}
+function finishGig(silent){
+const g=GIGS.find(x=>x.id===S.gig.id),del=S.gig.del,dm=DIFFS[S.diff];
+let pay=g.pay*dm.pay*(S.sanction?.75:1);
+if(del){pay*= .5+.15*S.b.llm*(S.trust/100);gain('trust',2,true)}
+else{for(const k in g.fx){if(k==='sr'||k==='loy'||k==='att')gain(k,g.fx[k],silent);else gain(k,g.fx[k]*dm.decay*(g.fx[k]<0?1:1),silent)}}
+if(del&&g.fx.sr)gain('sr',g.fx.sr*.7,true);
+S.cr+=pay;S.counters.earned+=pay;S.counters.gigs++;
+if(!silent){toast(`Job done: +${Math.round(pay)}₡${del?' (delegated to LLM)':''}`,'good','coin');sfx('coin');float('cr',pay);log(`Job: ${g.n} +${Math.round(pay)}₡`,'good')}
+S.gig=null;
+}
+function startGig(id,del){
+if(S.gig)return toast('You are already busy with a job','bad');
+const g=GIGS.find(x=>x.id===id);
+const unmet=reqCheck(g.req);if(unmet.length)return toast('No access: '+unmet[0],'bad');
+if(del&&S.b.llm<1)return toast('A local LLM is required to delegate','bad');
+S.gig={id,left:g.days,total:g.days,del:!!del};
+toast(del?`LLM took the job: ${g.n}`:`Job started: ${g.n}`,'vio','work');sfx('click');renderAll();
+}
+const PROJECTS={
+book:{n:'Write a book',days:5,r:{sr:25,sat:8},need:{}},
+science:{n:'Science project',days:3,r:{sr:14,sat:4},need:{llm:1}},
+community:{n:'Community project',days:2,r:{sr:10,loy:5,sat:3},need:{}},
+film:{n:'Shoot a film',days:3,r:{sr:16,sat:6},need:{llm:1}}
+};
+function startProject(k){
+if(S.projects[k])return toast('Project already running','bad');
+const p=PROJECTS[k],unmet=reqCheck(p.need);
+if(unmet.length)return toast('No access: '+unmet[0],'bad');
+S.projects[k]={left:p.days,total:p.days};
+toast(`Project started: ${p.n}`,'vio','book');sfx('click');renderAll();
+}
+function finishProject(k,silent){
+const p=PROJECTS[k];const mult=(S.b.house>=3?1.5:1)*(S.b.storage?1.25:1);
+for(const r in p.r)gain(r,p.r[r]*(r==='sr'?mult:1),silent);
+S.followers+=Math.round(8*mult*CHAN_F[S.b.channel]);S.counters.content++;
+if(!silent){toast(`Project finished: ${p.n} · +${Math.round(p.r.sr*mult)} rating`,'gold','star');sfx('fanfare');log(`Project finished: ${p.n}`,'good')}
+}
+function checkContour(silent){
+while(S.ct<8){
+const c=CONTOURS[S.ct];let ok=true;
+const f=flows();
+for(const [k,v] of c.gates){
+const cur=k==='sr'?S.sr:k==='loy'?S.loy:k==='gen'?f.gen:k==='auto'?S.auto:k==='llm'?S.b.llm:k==='chan'?S.b.channel:k==='robots'?S.b.robots:k==='med'?S.b.med:k==='smr'?S.b.smr:0;
+if(cur<v){ok=false;break}
+}
+if(!ok)break;
+S.ct++;
+if(!silent){toast(`CONTOUR ${'I II III IV V VI VII VIII'.split(' ')[S.ct-1]}: ${CONTOURS[S.ct-1].n}`,'gold','spark');sfx('fanfare');vib([30,50,30,50,60]);log(`New development contour: ${CONTOURS[S.ct-1].n}`,'evt')}
+}
+}
+/* ============================== EVENTS ============================== */
+function pickEvent(){
+const pool=EVENTS.filter(e=>(!e.cond||e.cond(S))&&(!S.cd['ev_'+e.id]||S.day-S.cd['ev_'+e.id]>14));
+if(!pool.length)return null;
+const ev=pick(pool);S.cd['ev_'+ev.id]=S.day;return ev;
+}
+const EVENTS=[
+{id:'storm',ic:'storm',hue:'var(--amber)',t:'Storm “White Noise”',cond:s=>s.weather==='storm',
+x:'The front is heading straight for the plot. The turbine can give double power, but hail may damage panels and filament.',
+ch:[
+{l:'Shelter the plot',h:'Safe, −1 mood',fx:s=>{gain('sat',-1);return 'You rode out the storm under the dome of the house.'}},
+{l:'Catch the storm',h:'+45 energy, risk of damage',fx:s=>{gain('en',45);if(Math.random()<.3){gain('fil',-30);gain('health',-2);return 'The storm gave energy, but hail battered some panels: −30 filament.'}return 'The turbine sang all night: +45 kWh into the batteries.'}}],
+rec:s=>s.en<flows().batCap*.4?1:0},
+{id:'raid',ic:'drone',hue:'var(--red)',t:'Marauder drone raid',cond:s=>s.day>12,
+x:'A foreign swarm is diving toward your filament storage. Neighbors had everything taken last week.',
+ch:[
+{l:'Fight back',h:'Depends on defense',fx:s=>{const p=s.b.field?1:s.b.pvo?.95:[0,.7,.95][s.b.security];if(Math.random()<p){gain('sr',4);addStar(5);return 'Defense worked: the swarm is repelled, neighbors applaud online. +4 rating.'}gain('fil',-40);gain('sat',-4);return 'Marauders carried off 40 kg of filament. You need better defense.'}},
+{l:'Pay them off',h:'−80₡',fx:s=>{gain('cr',-80);return 'You paid the ransom. The swarm left, the aftertaste remained.'}}],
+rec:s=>(s.b.security||s.b.field||s.b.pvo)?0:1},
+{id:'audit',ic:'eye',hue:'var(--red)',t:'Global LLM audit',cond:s=>s.att>45,
+x:'A surveillance drone hovers over the plot: “Telemetry and profile mismatch. Open the local LLM logs.”',
+ch:[
+{l:'Open the logs',h:'Loyalty +4, attention +8, LLM trust −10',fx:s=>{gain('loy',4);gain('att',8);gain('trust',-10);return 'Audit passed. The local LLM remembered this search.'}},
+{l:'Clean up on the fly',h:'Risk: 200₡ fine and −8 loyalty',fx:s=>{const p=.35+(s.b.filter?.3:0)+(s.b.llm>=3?.2:0);if(Math.random()<p){gain('att',-10);return 'The filter worked: the auditor found nothing. Attention decreased.'}gain('cr',-200);gain('loy',-8);gain('att',5);return 'Forgery exposed: 200₡ fine, loyalty −8.'}}],
+rec:s=>s.b.filter>=1?1:0},
+{id:'thought',ic:'brain',hue:'var(--vio)',t:'Thoughtcrime',cond:s=>(s.b.helmet||s.b.chip)&&s.att>60&&s.dissent>0,
+x:'The global LLM detected “persistent rejection of social norms” in your emotional stream. It is not an action — it is a feeling. But it has already been scored.',
+ch:[
+{l:'Public repentance',h:'Rating −20, loyalty +6, attention −20',fx:s=>{gain('sr',-20);gain('loy',6);gain('att',-20);s.dissent=0;return 'You said the right words. Surveillance is satisfied; inside, emptiness.'}},
+{l:'Accept the talk',h:'Mood −6, attention −10',fx:s=>{gain('sat',-6);gain('att',-10);s.dissent=0;return 'Two hours of preventive conversation. Your emotions were forcibly leveled.'}},
+{l:'Stay silent',h:'Rating −35, risk of sanctions',fx:s=>{gain('sr',-35);gain('loy',-6);return 'You did not justify yourself. The rating fell, but the feelings stayed yours.'}}],
+rec:s=>0},
+{id:'update',ic:'cloud',hue:'var(--cyan)',t:'Model update package',cond:s=>s.cloud>=1,
+x:'The cloud offers a fresh package: new 3D models and weights for the local LLM. Installing sends full plot telemetry.',
+ch:[
+{l:'Install',h:'+15 filament, trust +4, attention +3',fx:s=>{gain('fil',15);gain('trust',4);gain('att',3);return 'Models updated, the house got a bit smarter.'}},
+{l:'Postpone',h:'Attention −1',fx:s=>{gain('att',-1);return 'You stayed on the old weights. Quieter, but a bit duller.'}}],
+rec:s=>s.att<50?0:1},
+{id:'festival',ic:'music',hue:'var(--mag)',t:'Neighbor festival 40 km away',cond:s=>s.day>15,
+x:'Neighbors are gathering a live music festival above the old highway. You can fly in, attend in VR or ignore it.',
+ch:[
+{l:'Fly in person',h:'Transport required: mood +10, rating +8',fx:s=>{if(!s.b.transport)return 'Without personal transport you cannot get there. You watched the stream.';gain('sat',10);srFromInteraction(8);gain('intim',5);s.counters.trips++;addStar(ri(4,5));spawnTaxi();return 'Live music, campfires, real faces. You were rated five stars.'}},
+{l:'Attend in VR',h:'VR pod required: mood +5',fx:s=>{if(!s.b.vr)return 'No VR pod. You just listened to the stream.';gain('sat',5);srFromInteraction(3);s.counters.vr++;return 'You danced in the pod. The body stood still, the soul flew.'}},
+{l:'Skip',h:'Mood −2, attention −1',fx:s=>{gain('sat',-2);gain('att',-1);return 'The silence of the plot. Only wind and servers.'}}],
+rec:s=>s.b.transport?0:s.b.vr?1:2},
+{id:'chips',ic:'chip',hue:'var(--amber)',t:'Chip shortage',cond:s=>s.day>20,
+x:'Dark factories switched to military orders. Filament and hardware cost 30% more for 6 days.',
+ch:[
+{l:'Stock up now',h:'−100₡, +80 filament',fx:s=>{if(s.cr<100)return 'Not enough credits to stock up.';gain('cr',-100);gain('fil',80);s.prices=1.3;s.priceDays=6;return 'You made it before the price spike. The storage is full.'}},
+{l:'Wait it out',h:'Prices ×1,3 for 6 days',fx:s=>{s.prices=1.3;s.priceDays=6;return 'Prices went up. You will have to print more frugally.'}}],
+rec:s=>s.cr>250?0:1},
+{id:'eco',ic:'leaf',hue:'var(--green)',t:'Environmental inspection',cond:s=>s.eco>55,
+x:'An eco drone measured your footprint: printing, waste, the reactor. The state demands compensation or recycling.',
+ch:[
+{l:'Pay compensation',h:'−120₡, footprint −10',fx:s=>{gain('cr',-120);gain('eco',-10);gain('loy',2);return 'The compensation went to the forest restoration fund.'}},
+{l:'Promise recycling',h:'Rating −5, footprint unchanged',fx:s=>{gain('sr',-5);return 'You were issued an order. A recycler is no longer a luxury.'}}],
+rec:s=>0},
+{id:'grant',ic:'gift',hue:'var(--gold)',t:'Autonomy grant',cond:s=>s.auto>=50&&s.loy>=45,
+x:'The state rewards autonomous plots: a 400₡ grant. In return — a public report and increased telemetry.',
+ch:[
+{l:'Accept the grant',h:'+400₡, loyalty +5, attention +6',fx:s=>{gain('cr',400);gain('loy',5);gain('att',6);return 'Grant received. Your plot is in the showcase of the resettlement program.'}},
+{l:'Decline',h:'Loyalty −2, attention −2',fx:s=>{gain('loy',-2);gain('att',-2);return 'You politely declined. Surveillance noted the independence.'}}],
+rec:s=>s.cr<300?0:1},
+{id:'virus',ic:'med',hue:'var(--mag)',t:'Steppe fever virus',cond:s=>s.day>15,
+x:'An outbreak in the sector. Cloud medicine offers to print a cure, but the queue is long.',
+ch:[
+{l:'Print the medicine',h:'−60₡ (free with a med module)',fx:s=>{if(s.b.med>=1){gain('health',4);return 'The med module printed a dose within an hour. You did not even sneeze.'}if(s.cr<60){gain('health',-8);return 'Not enough money for the medicine. You spent a week in bed.'}gain('cr',-60);gain('health',-2);return 'A drone brought the dose. A mild case passed.'}},
+{l:'Quarantine',h:'Health −7, mood −4',fx:s=>{gain('health',-7);gain('sat',-4);return 'A week in isolation. Your body coped on its own, but it was hard.'}}],
+rec:s=>0},
+{id:'flare',ic:'sun',hue:'var(--amber)',t:'Solar flare',cond:s=>s.day>25,
+x:'The communication channel degraded for two days. Cloud compute is almost unavailable.',
+ch:[
+{l:'Ride it out on local',h:'Depends on your own LLM',fx:s=>{if(s.b.llm>=2){gain('trust',5);return 'Your own LLM kept the house running for two days. Trust grew.'}gain('en',-20);gain('sat',-3);return 'Without a mature local LLM the house fevered: −20 energy.'}}],
+rec:s=>0},
+{id:'energyask',ic:'hand',hue:'var(--blue)',t:'Neighbors ask for energy',cond:s=>s.day>10&&flows().gen>flows().cons,
+x:'A plot 12 km away lost its batteries in the storm. They ask for 30 kWh. You can sell or give.',
+ch:[
+{l:'Give',h:'−30 energy, rating +8, neighbor rating',fx:s=>{if(s.en<30)return 'The batteries did not hold 30 kWh. You apologized.';gain('en',-30);srFromInteraction(8);addStar(5);gain('friends',0);s.friends++;return 'The neighbors will remember. Five stars and a friend in the network.'}},
+{l:'Sell',h:'−30 energy, +25₡',fx:s=>{if(s.en<30)return 'Not enough energy even to sell.';gain('en',-30);gain('cr',25);return 'A fair deal. Nobody owes anything.'}}],
+rec:s=>s.sr<400?0:1},
+{id:'neighbor',ic:'users',hue:'var(--mag)',t:'Settler caravan',cond:s=>s.day>18,
+x:'A family with two children is heading to a new plot. They ask for filament to print a capsule.',
+ch:[
+{l:'Help',h:'−25 filament, rating +10, mood +5',fx:s=>{if(s.fil<25)return 'Not enough filament. You gave them water.';gain('fil',-25);gain('sr',10);gain('sat',5);s.friends++;return 'You printed them a capsule. The children waved at you from the sky.'}},
+{l:'Report to the state',h:'Loyalty +3, mood −3',fx:s=>{gain('loy',3);gain('sat',-3);return 'A patrol took the caravan to the distributor. You got a mark.'}},
+{l:'Walk past',h:'No consequences',fx:s=>'You closed the shutters. The night was quiet.'}],
+rec:s=>s.fil>60?0:2},
+{id:'partner',ic:'heart',hue:'var(--mag)',t:'A neighbor offers to get closer',cond:s=>s.partner>=1&&s.b.transport>=1,
+x:'After several meetings she writes: “I want to see you not through a screen. Fly over. And stay until morning.”',
+ch:[
+{l:'Fly over',h:'Intimacy +15, relationship stage +1',fx:s=>{gain('intim',15);gain('sat',8);s.partner=Math.min(3,s.partner+1);s.counters.trips++;spawnTaxi();addStar(5);return 'Morning above the forest, two voices, one drone taxi on the pad.'}},
+{l:'Postpone',h:'Mood −3',fx:s=>{gain('sat',-3);return 'You pleaded business. She understood. Probably.'}}],
+rec:s=>0},
+{id:'meshinv',ic:'mesh',hue:'var(--cyan)',t:'Neighbors invite you to the mesh',cond:s=>s.b.mesh===0&&s.ct>=3,
+x:'Six plots around are building a network without the cloud: models, energy, archives. The state calls it a “gray zone”.',
+ch:[
+{l:'Join',h:'30% discount on the mesh node, loyalty −2',fx:s=>{gain('loy',-2);s.cd.meshDisc=1;return 'You are on the node list. The mesh node will cost less.'}},
+{l:'Decline',h:'Attention −1',fx:s=>{gain('att',-1);return 'You stayed in the white field. Surveillance is pleased.'}}],
+rec:s=>s.loy>55?0:1},
+{id:'silence',ic:'leaf',hue:'var(--green)',t:'Day of silence',cond:s=>true,
+x:'Deer came to the plot. No roads left, no wires. The forest breathes where the industrial zone used to be.',
+ch:[{l:'Watch',h:'Mood +4, intimacy +1',fx:s=>{gain('sat',4);gain('intim',1);deerDay=s.day;return 'You stood for an hour. Produced nothing. It mattered.'}}],rec:s=>0},
+{id:'genedrive',ic:'dna',hue:'var(--green)',t:'Gene drive: no more mosquitoes',cond:s=>s.day>30,
+x:'The region declared victory of the gene drive: malaria mosquitoes are gone, the ecosystem unharmed. In the evening you can sit by the water without nets.',
+ch:[{l:'Celebrate',h:'Mood +3, rating +3',fx:s=>{gain('sat',3);gain('sr',3);return 'You carried a chair to the water. The first night without bites in a hundred years.'}}],rec:s=>0}
+];
+/* ============================== SOCIAL ACTIONS ============================== */
+function cdOk(k,d){return !S.cd[k]||S.day-S.cd[k]>=d}
+function setCd(k){S.cd[k]=S.day}
+const SOCIAL=[
+{id:'music',n:'Record music',ic:'music',d:'The LLM helps mix the track. Your voice — your style.',cd:1,need:{},
+run:()=>{const q=1+S.b.llm*.4+(S.b.house>=3?.5:0);gain('sat',4);srFromInteraction(3*q);S.followers+=Math.round(6*q*CHAN_F[S.b.channel]);S.counters.content++;addStar(ri(3,5));return 'The track is online. Neighbors put it on repeat.'}},
+{id:'post',n:'Life stream',ic:'stream',d:'House printing, sunsets, deer. People watch the quiet life.',cd:1,need:{},
+run:()=>{gain('sat',2);srFromInteraction(2);S.followers+=Math.round(10*CHAN_F[S.b.channel]);gain('att',1);S.counters.content++;return 'The stream gathered neighbors. Someone wrote: “I want this too”.'}},
+{id:'politics',n:'Discuss politics',ic:'bank',d:'Resettlement, rating, surveillance. Sharp topics raise reach and attention.',cd:2,need:{},
+run:()=>{srFromInteraction(3);S.followers+=Math.round(14*CHAN_F[S.b.channel]);gain('att',3);S.dissent=3;S.counters.content++;return 'A dispute about the rating norm spread across the network. The global LLM is listening.'}},
+{id:'chat',n:'Chat with neighbors',ic:'users',d:'Simple words about simple things: water, wind, children.',cd:1,need:{},
+run:()=>{gain('sat',2);gain('sr',1);S.counters.content++;return 'You texted until dawn. Nothing happened. Everything happened.'}},
+{id:'vrmeet',n:'VR friends meetup',ic:'vr',d:'Presence without bodies: avatars, gestures, a shared campfire.',cd:1,need:{vr:1},
+run:()=>{const m=S.b.vr>=2?1.5:1;gain('sat',5*m);srFromInteraction(4*m);gain('intim',3*m);S.counters.vr++;addStar(ri(4,5));return 'The VR campfire warmed for real. Haptics do not lie.'}},
+{id:'vrdate',n:'VR date',ic:'heart',d:'A date in a constructed world. Tenderness without distance.',cd:1,need:{vr:1},
+run:()=>{const m=S.b.vr>=2?1.5:1;gain('intim',6*m);gain('sat',4*m);srFromInteraction(2);S.counters.vr++;return 'You walked through a city that no longer exists. Hand in hand.'}},
+{id:'emo',n:'Share feelings',ic:'neuro',d:'The neuronet transmits emotions directly. People feel you without words.',cd:1,need:{helmet:1},
+run:()=>{gain('sat',7);srFromInteraction(6);gain('intim',5);gain('att',2);S.counters.emo++;if(S.sat<35)S.dissent=3;addStar(ri(4,5));return 'Your calm spilled across the network. Someone cried with relief.'}},
+{id:'meet',n:'Meet the neighbors',ic:'taxi',d:'The drone taxi gets you there in minutes. Real faces, real tea.',cd:2,need:{transport:1},
+run:()=>{gain('sat',8);srFromInteraction(6);gain('intim',4);S.friends++;S.counters.meet++;S.counters.trips++;addStar(ri(4,5));spawnTaxi();return 'Tea on the veranda of a neighbor. The wind smelled of resin and freedom.'}},
+{id:'date',n:'In-person date',ic:'heart',d:'Organic closeness: dinner, a flight above the forest, touch.',cd:2,need:{transport:1},
+run:()=>{gain('intim',10);gain('sat',6);S.partner=Math.min(3,S.partner+1);S.counters.trips++;addStar(5);spawnTaxi();return 'You flew to her at sunset. No roads — just the two of you.'}},
+{id:'fest',n:'Festival',ic:'music',d:'A long 500 km/h flight: music, people, life.',cd:5,need:{transport:2},
+run:()=>{gain('sat',10);srFromInteraction(8);S.friends+=2;S.counters.trips++;addStar(5);spawnTaxi();return 'Three days of music above the old highway. You came back different.'}}
+];
+function doSocial(id){
+const a=SOCIAL.find(x=>x.id===id);
+if(!cdOk(id,a.cd))return toast('Already done today. Let people miss you','bad');
+const unmet=reqCheck(a.need);if(unmet.length)return toast('Requires: '+unmet[0],'bad');
+setCd(id);const msg=a.run();toast(msg,'vio',a.ic);log(a.n,'evt');sfx('social');renderAll();
+}
+/* ============================== UI: HUD / STRIP / QUEST ============================== */
+function flashPill(k){const p=$('#pill_'+k);if(p){p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')}}
+function float(res,amt){
+const map={cr:['var(--gold)','₡'],sr:['var(--mag)','★'],fil:['var(--green)','kg'],en:['var(--amber)','⚡'],wa:['var(--blue)','L'],health:['var(--red)','♥'],sat:['var(--green)','☺'],loy:['var(--cyan)','🏛'],att:['var(--red)','👁'],intim:['var(--mag)','♥'],trust:['var(--vio)','🧠']};
+const m=map[res]||['var(--ink)',''];
+const el=document.createElement('div');el.className='fdelta';el.style.color=m[0];
+el.textContent=(amt>0?'+':'')+Math.round(amt)+' '+m[1];
+const pill=$('#pill_'+res);const app=$('#app').getBoundingClientRect();
+let x=app.width/2,y=70;
+if(pill){const r=pill.getBoundingClientRect();x=r.left-app.left+r.width/2;y=r.bottom-app.top+4}
+el.style.left=clamp(x-20,8,app.width-70)+'px';el.style.top=y+'px';
+$('#floats').appendChild(el);setTimeout(()=>el.remove(),1300);
+}
+function renderHUD(){
+const f=flows();
+$('#hudDay').textContent='day '+S.day;
+$('#hudWeather').innerHTML=icon({fair:'sun',calm:'sun',cloud:'cloud',rain:'rain',storm:'storm'}[S.weather],15);
+const net=f.gen-f.cons,wnet=f.wgen-f.wcons;
+const pills=[
+['cr','coin','var(--gold)',fmt(S.cr),''],
+['sr','star','var(--mag)',Math.round(S.sr),''],
+['en','bolt','var(--amber)',Math.round(S.en),`<span class="net ${net>=0?'up':'dn'}">${sgn(net)}</span>`],
+['wa','drop','var(--blue)',Math.round(S.wa),`<span class="net ${wnet>=0?'up':'dn'}">${sgn(wnet)}</span>`],
+['fil','cube','var(--green)',Math.round(S.fil),''],
+['comp','chip','var(--cyan)',Math.round(f.avail),`<span class="net ${f.eff>=1?'up':'dn'}">${Math.round(f.eff*100)}%</span>`]
+];
+$('#pills').innerHTML=pills.map(p=>`<div class="pill" id="pill_${p[0]}" style="color:${p[2]}">${icon(p[1],13)}<span style="color:var(--ink)">${p[3]}</span>${p[4]}</div>`).join('');
+$('#btnSpeed').textContent=speed===0?'⏸':speed+'×';
+$('#btnSound').innerHTML=icon(muted?'mute':'snd',16);
+$('#btnSound').classList.toggle('on',!muted);
+$('#btnMenu').innerHTML=icon('menu',16);
+$('#autoPct').textContent=Math.round(S.auto)+'%';
+$('#autoArc').style.strokeDashoffset=150.8*(1-S.auto/100);
+$('#contourBadge').textContent=`Contour ${'I II III IV V VI VII VIII'.split(' ')[S.ct-1]} · ${CONTOURS[S.ct-1].n}`;
+}
+function renderStrip(){
+const items=[
+['health','heart','Health',S.health,S.healthCap,'var(--red)'],
+['sat','smile','Mood',S.sat,100,'var(--green)'],
+['loy','bank','Loyalty',S.loy,100,'var(--cyan)'],
+['att','eye','Attention',S.att,100,'var(--red)'],
+['eco','leaf','Eco',S.eco,100,'var(--amber)']
+];
+$('#strip').innerHTML=items.map(i=>`<div class="sm" data-action="statInfo" data-arg="${i[0]}"><div class="t">${icon(i[1],10)}<span>${i[2]}</span><b>${Math.round(i[3])}</b></div><div class="bar"><i style="width:${clamp(i[3]/i[4]*100,0,100)}%;background:${i[5]}"></i></div></div>`).join('');
+}
+const STAT_INFO={
+health:['Health','Drops without water and food, from illness and overwork. Grows with medicine and good food. At zero — emergency evacuation to the Core and defeat.','var(--red)'],
+sat:['Mood','Mental well-being. Grows from creativity, communication, closeness, nature. Drops from loneliness and blackouts. Affects neighbor ratings and your rating.','var(--green)'],
+loy:['Loyalty','Trust of the state. Grows from contributions, renting compute to the state, the cloud. Below 25 — sanctions, below 8 — risk of license revocation.','var(--cyan)'],
+att:['Surveillance attention','How closely the global LLM watches you. Grows from streams, politics, the neuronet, air defense. Above 45 — audits, above 60 with a neurolink — thoughtcrime risk. Lowered by the telemetry filter and time.','var(--red)'],
+eco:['Eco footprint','Printing, waste, the reactor. Above 60 — eco obligations: a levy and rating decay. The recycler and the fusion feed lower the footprint.','var(--amber)']
+};
+function renderQuest(){
+const q=QUESTS[S.quest];
+if(!q){$('#quest').innerHTML=`<span class="qi">${icon('flag',16)}</span><div class="qt">All quests complete<small>The world is open. Choose a finale in the Contours tab.</small></div>`;return}
+$('#quest').innerHTML=`<span class="qi">${icon(S.questDone?'gift':'flag',16)}</span>
+<div class="qt">${esc(q.t)}<small>${esc(q.h)}</small></div>
+${S.questDone?`<button id="questClaim" data-action="quest">Claim</button>`:''}`;
+}
+function claimQuest(){
+if(!S.questDone)return;
+const q=QUESTS[S.quest];
+for(const k in q.r)gain(k,q.r[k]);
+const rw=Object.entries(q.r).map(([k,v])=>`+${v}${k==='cr'?'₡':k==='sr'?'★':'fil'}`).join(' ');
+toast('Reward: '+rw,'gold','gift');sfx('coin');
+S.quest++;S.questDone=false;
+const nq=QUESTS[S.quest];if(nq&&nq.c(S))S.questDone=true;
+renderAll();save();
+}
+/* ============================== UI: TABS ============================== */
+const TABS=[['build','home','Homestead'],['social','users','Society'],['work','work','Work'],['body','heart','Body'],['state','bank','State'],['contour','chart','Contours']];
+function renderTabbar(){
+$('#tabbar').innerHTML=TABS.map(t=>`<button class="tab ${activeTab===t[0]?'on':''}" data-action="tab" data-arg="${t[0]}">${icon(t[1],19)}<span>${t[2]}</span>${t[0]==='contour'&&S.ct<8&&contourReady()?'<span class="bdg"></span>':''}</button>`).join('');
+}
+function contourReady(){
+const c=CONTOURS[S.ct];if(!c)return false;const f=flows();
+return c.gates.every(([k,v])=>{const cur=k==='sr'?S.sr:k==='loy'?S.loy:k==='gen'?f.gen:k==='auto'?S.auto:k==='llm'?S.b.llm:k==='chan'?S.b.channel:k==='robots'?S.b.robots:k==='med'?S.b.med:k==='smr'?S.b.smr:0;return cur>=v});
+}
+function renderTab(){
+const m=$('#main');const st=m.scrollTop;
+const ae=document.activeElement;
+if(ae&&ae.tagName==='INPUT'&&m.contains(ae))return;
+let h='';
+if(activeTab==='build')h=tabBuild();
+else if(activeTab==='social')h=tabSocial();
+else if(activeTab==='work')h=tabWork();
+else if(activeTab==='body')h=tabBody();
+else if(activeTab==='state')h=tabState();
+else h=tabContour();
+m.innerHTML=h;m.scrollTop=st;
+}
+function renderAll(){renderHUD();renderStrip();renderQuest();renderTabbar();renderTab()}
+/* ---- build tab ---- */
+function tabBuild(){
+const f=flows();
+let h=`<div class="h1">${icon('home',18,'var(--green)')}Homestead</div>`;
+h+=`<div class="card"><div class="kv"><span>Energy</span><b style="color:var(--amber)">${Math.round(S.en)} / ${f.batCap} kWh</b></div>
+<div class="meter thin"><i style="width:${S.en/f.batCap*100}%;background:var(--amber)"></i></div>
+<div class="kv"><span>Water</span><b style="color:var(--blue)">${Math.round(S.wa)} / ${140+S.b.water*60} L</b></div>
+<div class="meter thin"><i style="width:${S.wa/(140+S.b.water*60)*100}%;background:var(--blue)"></i></div>
+<div class="kv"><span>Filament</span><b style="color:var(--green)">${Math.round(S.fil)} / 500 kg</b></div>
+<div class="meter thin"><i style="width:${S.fil/500*100}%;background:var(--green)"></i></div>
+<div class="chips"><button class="btn sm ghost" data-action="buyFil">${icon('cube',12)} +60 kg · ${Math.round(90*(S.b.pad>=1?.8:.1*0+1)*(S.b.pad>=2?.65/ .8:1))}₡</button>
+<button class="btn sm ghost" data-action="buyCell">${icon('bolt',12)} +60 kWh · 40₡</button></div>
+${S.deliv?`<div class="note">Drone en route: ${S.deliv.fil} kg, arrives on day ${S.deliv.day}</div>`:''}</div>`;
+if(S.queue.length){
+h+=`<div class="h2">${icon('printer',14)}Print queue</div>`;
+S.queue.forEach(q=>{const p=clamp((q.total-q.left)/q.total*100,0,100);
+h+=`<div class="card printing" style="--p:${p}%"><div class="row"><span class="ic" style="color:var(--amber)">${icon('printer',18)}</span>
+<div class="tt"><b>${B[q.id].n} · lv.${q.lv}</b><small>${Math.round(p)}% · ${f1(Math.max(0,q.left/printSpeed()))} d left</small></div>
+<button class="btn sm danger" data-action="cancelPrint" data-arg="${q.id}">✕</button></div>
+<div class="meter thin" style="margin-top:7px"><i style="width:${p}%;background:linear-gradient(90deg,var(--amber),var(--green))"></i></div></div>`});
+}
+h+=`<div class="filters">${CATS.map(c=>`<button class="fchip ${filterCat===c.id?'on':''}" data-action="filter" data-arg="${c.id}">${c.n}</button>`).join('')}</div>`;
+h+=`<div class="grid2">`;
+BKEYS.forEach(id=>{
+const b=B[id],lv=S.b[id];
+if(filterCat!=='all'&&b.cat!==filterCat)return;
+if(id==='house'&&lv===0)return;
+const q=S.queue.find(x=>x.id===id);
+const target=lv+1,maxed=lv>=b.max;
+const cat=CATS.find(c=>c.id===b.cat);
+let st='',cls='';
+if(q){st=`<span style="color:var(--amber)">Printing ${Math.round((q.total-q.left)/q.total*100)}%</span>`;cls='printing'}
+else if(maxed){st=`<span style="color:var(--ok)">Maxed</span>`}
+else{const unmet=reqCheck(lvData(id,target).req);
+if(unmet.length){st=`<span style="color:var(--dim)">${icon('lock',9)} ${unmet[0]}</span>`;cls='lock'}
+else{const c=buildCost(id,target);st=`<span style="color:var(--gold)">${c.cr}₡</span> <span style="color:var(--green)">${c.fil}kg</span>${c.sr?` <span style="color:var(--mag)">−${c.sr}★</span>`:''}`}}
+h+=`<div class="bcard ${cls}" ${q?`style="--p:${(q.total-q.left)/q.total*100}%"`:''} data-action="bInfo" data-arg="${id}">
+<div class="lv">${Array.from({length:b.max},(_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div>
+<div class="ic" style="color:${cat.c}">${icon(b.ic,18)}</div>
+<b>${b.n}</b><small>${b.fx(lv)||'Not built'}</small><div class="st">${st}</div></div>`;
+});
+h+=`</div>`;
+return h;
+}
+/* ---- social tab ---- */
+function tabSocial(){
+const avg=starAvg();
+let h=`<div class="h1">${icon('users',18,'var(--mag)')}Society</div>`;
+h+=`<div class="card glow"><div class="row"><span class="ic" style="color:var(--mag)">${icon('star',18)}</span>
+<div class="tt"><b>Social rating: ${Math.round(S.sr)}</b><small>Compiled by the global LLM from all interactions</small></div></div>
+<div class="kv"><span>Neighbor ratings</span><b class="stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))} ${f1(avg)}</b></div>
+<div class="kv"><span>Followers</span><b>${fmt(S.followers)}</b></div>
+<div class="kv"><span>Friends</span><b>${S.friends}</b></div>
+<div class="kv"><span>Passive gain</span><b style="color:var(--ok)">+${f1(S.followers/100*.2*(avg/5))}★/day</b></div>
+<div class="kv"><span>Decay</span><b style="color:var(--bad)">−${f1(.35*DIFFS[S.diff].decay)}★/day</b></div>
+<div class="note">Rating is spent on access to hardware and privileges. Keep topping it up: content, meetings, contributions, sharing.</div></div>`;
+h+=`<div class="h2">${icon('music',14)}Creativity and voice</div>`;
+SOCIAL.slice(0,4).forEach(a=>{h+=socialCard(a)});
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--vio)">${icon('stream',18)}</span>
+<div class="tt"><b>Always-on life stream</b><small>Followers grow every day, so does surveillance attention</small></div>
+<button class="btn sm ${S.stream?'danger':'ghost'}" data-action="stream">${S.stream?'Off':'On'}</button></div></div>`;
+h+=`<div class="h2">${icon('book',14)}Projects (contribution to society)</div><div class="grid2">`;
+for(const k in PROJECTS){const p=PROJECTS[k],pr=S.projects[k];
+const unmet=reqCheck(p.need);
+h+=`<div class="bcard ${unmet.length?'lock':''}" data-action="project" data-arg="${k}">
+<div class="ic" style="color:var(--vio)">${icon(k==='book'?'book':k==='film'?'film':k==='science'?'flask':'hand',18)}</div>
+<b>${p.n}</b><small>${p.days} d · +${p.r.sr}★${p.r.loy?', +'+p.r.loy+' loyalty':''}</small>
+<div class="st">${pr?`<span style="color:var(--amber)">${Math.round((p.days-pr.left)/p.days*100)}%</span>`:unmet.length?`<span style="color:var(--dim)">${unmet[0]}</span>`:`<span style="color:var(--ok)">Start</span>`}</div>
+${pr?`<div class="meter thin" style="margin-top:5px"><i style="width:${(p.days-pr.left)/p.days*100}%;background:var(--vio)"></i></div>`:''}</div>`;
+}
+h+=`</div>`;
+if(S.ct>=2){h+=`<div class="h2">${icon('vr',14)}Virtual reality</div>`;SOCIAL.slice(4,6).forEach(a=>{h+=socialCard(a)})}
+if(S.b.helmet||S.b.chip){h+=`<div class="h2">${icon('neuro',14)}Neuronet</div>`;h+=socialCard(SOCIAL[6]);
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--vio)">${icon('neuro',18)}</span>
+<div class="tt"><b>Emo broadcast</b><small>Constant exchange of feelings: +rating, +surveillance attention</small></div>
+<button class="btn sm ${S.emo?'danger':'vio'}" data-action="emo">${S.emo?'Off':'On'}</button></div>
+<div class="note">The global LLM reads the stream. With attention above 60 and rejection of norms — thoughtcrime risk.</div></div>`}
+if(S.b.transport){h+=`<div class="h2">${icon('taxi',14)}Physical reach</div>`;SOCIAL.slice(7).forEach(a=>{h+=socialCard(a)})}
+h+=`<div class="h2">${icon('heart',14)}Relationships</div>`;
+const stages=['No partner','Acquaintance','Closeness','Couple'];
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--mag)">${icon('heart',18)}</span>
+<div class="tt"><b>${S.partner>=2?'Partner: the neighbor from plot 12':'Personal life'}</b><small>Stage: ${stages[S.partner]}</small></div></div>
+<div class="meter thin" style="margin-top:7px"><i style="width:${S.partner/3*100}%;background:var(--mag)"></i></div>
+<div class="note">Stages grow from in-person dates (transport required). A couple gives +0,6 mood/day. Intimacy: ${Math.round(S.intim)}/100.</div>
+${S.partner>=3&&!S.child?`<div class="note" style="color:var(--mag)">You are together. A child is possible in the Body tab.</div>`:''}</div>`;
+return h;
+}
+function socialCard(a){
+const unmet=reqCheck(a.need),ok=cdOk(a.id,a.cd);
+return `<div class="card ${unmet.length?'lock':''}"><div class="row"><span class="ic" style="color:var(--mag)">${icon(a.ic,18)}</span>
+<div class="tt"><b>${a.n}</b><small>${a.d}</small></div>
+<button class="btn sm ${unmet.length||!ok?'ghost':'mag'}" data-action="social" data-arg="${a.id}" ${unmet.length||!ok?'disabled':''}>${unmet.length?'🔒':ok?'Now':'Tomorrow'}</button></div></div>`;
+}
+/* ---- work tab ---- */
+function tabWork(){
+const f=flows();
+let h=`<div class="h1">${icon('work',18,'var(--gold)')}Work</div>`;
+if(S.gig){const g=GIGS.find(x=>x.id===S.gig.id),p=(S.gig.total-S.gig.left)/S.gig.total*100;
+h+=`<div class="card printing" style="--p:${p}%"><div class="row"><span class="ic" style="color:var(--amber)">${icon('work',18)}</span>
+<div class="tt"><b>${g.n}${S.gig.del?' · delegated to LLM':''}</b><small>${S.gig.left} d left</small></div>
+<button class="btn sm danger" data-action="gigCancel">✕</button></div>
+<div class="meter thin" style="margin-top:7px"><i style="width:${p}%;background:var(--gold)"></i></div></div>`}
+h+=`<div class="h2">${icon('server',14)}Compute rental</div>`;
+h+=`<div class="card"><div class="kv"><span>Local compute</span><b style="color:var(--cyan)">${Math.round(f.localComp)} TFLOPS</b></div>
+<div class="kv"><span>LLM demand</span><b>${f.need} TFLOPS</b></div>
+<div class="kv"><span>Free</span><b style="color:${f.surplus>0?'var(--ok)':'var(--dim)'}">${Math.round(f.surplus)} TFLOPS</b></div>
+${f.localComp>0?`<div class="seg">
+<button class="${S.rent==='off'?'on':''}" data-action="rent" data-arg="off">Off</button>
+<button class="${S.rent==='state'?'on':''}" data-action="rent" data-arg="state">To state</button>
+<button class="${S.rent==='people'?'on':''}" data-action="rent" data-arg="people">To people</button></div>
+<div class="note">${S.rent==='state'?`Stable: ~${Math.round(f.surplus*.55)}₡/day, +loyalty.`:S.rent==='people'?`Variable: ${Math.round(f.surplus*.22)}–${Math.round(f.surplus*.67)}₡/day, +social rating.`:'Surplus sits idle.'}</div>`
+:`<div class="note">Server required (contour III). To the state — stable income and loyalty. To people — variable income and rating.</div>`}</div>`;
+h+=`<div class="h2">${icon('bolt',14)}Energy sharing</div>`;
+h+=`<div class="card"><div class="kv"><span>Generation surplus</span><b style="color:var(--amber)">${Math.round(Math.max(0,f.gen-f.cons))} kWh/day</b></div>
+<div class="seg"><button class="${S.share==='off'?'on':''}" data-action="share" data-arg="off">Off</button>
+<button class="${S.share==='sell'?'on':''}" data-action="share" data-arg="sell">Sell ₡</button>
+<button class="${S.share==='give'?'on':''}" data-action="share" data-arg="give">Give ★</button></div>
+<div class="note">${S.share==='sell'?'Surplus goes to the grid for credits (when batteries are nearly full).':S.share==='give'?'Neighbors get energy, you get rating and approval. The mesh node boosts the effect.':'Surplus beyond the batteries is lost.'}</div></div>`;
+h+=`<div class="h2">${icon('work',14)}Jobs</div>`;
+if(S.b.llm>=1)h+=`<div class="note" style="margin-bottom:6px">The local LLM can do the job for you: ${Math.round((.5+.15*S.b.llm*(S.trust/100))*100)}% of the pay, no fatigue. LLM trust: ${Math.round(S.trust)}.</div>`;
+GIGS.forEach(g=>{
+const unmet=reqCheck(g.req);
+const fx=Object.entries(g.fx).map(([k,v])=>{const n={sat:'mood',health:'health',loy:'loyalty',att:'attention',sr:'rating'}[k];return `<span class="chip ${v>0?'ok':'bad'}">${v>0?'+':''}${v} ${n}</span>`}).join('');
+h+=`<div class="card ${unmet.length?'lock':''}"><div class="row"><span class="ic" style="color:var(--gold)">${icon('work',18)}</span>
+<div class="tt"><b>${g.n}</b><small>${g.d}</small></div></div>
+<div class="chips"><span class="chip cr">${Math.round(g.pay*DIFFS[S.diff].pay)}₡</span><span class="chip">${g.days} d</span>${fx}</div>
+${unmet.length?`<div class="note">${icon('lock',9)} ${unmet.join(', ')}</div>`:
+`<div class="chips"><button class="btn sm" data-action="gig" data-arg="${g.id}" ${S.gig?'disabled':''}>Myself</button>
+${S.b.llm>=1?`<button class="btn sm vio" data-action="gigAI" data-arg="${g.id}" ${S.gig?'disabled':''}>Delegate to LLM</button>`:''}</div>`}</div>`;
+});
+return h;
+}
+/* ---- body tab ---- */
+function tabBody(){
+let h=`<div class="h1">${icon('heart',18,'var(--mag)')}Body & intimacy</div>`;
+h+=`<div class="card"><div class="kv"><span>Health</span><b style="color:var(--red)">${Math.round(S.health)} / ${S.healthCap}</b></div>
+<div class="meter thin"><i style="width:${S.health/S.healthCap*100}%;background:var(--red)"></i></div>
+<div class="kv"><span>Mood</span><b style="color:var(--green)">${Math.round(S.sat)}</b></div>
+<div class="meter thin"><i style="width:${S.sat}%;background:var(--green)"></i></div>
+<div class="kv"><span>Intimacy</span><b style="color:var(--mag)">${Math.round(S.intim)}</b></div>
+<div class="meter thin"><i style="width:${S.intim}%;background:var(--mag)"></i></div></div>`;
+h+=`<div class="h2">${icon('med',14)}Medicine · lv. ${S.b.med}</div>`;
+h+=`<div class="card"><div class="desc" style="margin-top:0">${B.med.fx(S.b.med)}</div>
+<div class="chips">
+<button class="btn sm ghost" data-action="diag" ${cdOk('diag',3)?'':'disabled'}>${icon('med',12)} Diagnostics</button>
+<button class="btn sm ghost" data-action="pills" ${S.b.med>=1?'':'disabled'}>${icon('cube',12)} Medicine · ${S.b.med>=1?'0':'20'}₡</button>
+${S.b.med>=2?`<button class="btn sm mag" data-action="organ" ${S.organs<2?'':'disabled'}>${icon('heart',12)} Grow an organ · 300₡ −40★</button>`:''}
+</div>
+<div class="note">Organs raise the health cap (now ${S.healthCap}). Genetics (med 3) grants permanent upgrades.</div></div>`;
+if(S.b.med>=3){
+h+=`<div class="h2">${icon('dna',14)}Genetic upgrades</div><div class="grid2">`;
+const gens=[['immune','Immunity','+0,3 health/day'],['muscle','Muscles','+20% job endurance'],['cognition','Cognition','+15% content quality']];
+gens.forEach(g=>{const done=S.genetics[g[0]];
+h+=`<div class="bcard ${done?'':'tap'}" ${done?'':`data-action="gene" data-arg="${g[0]}"`}>
+<div class="ic" style="color:var(--mag)">${icon('dna',18)}</div><b>${g[1]}</b><small>${g[2]}</small>
+<div class="st">${done?'<span style="color:var(--ok)">Implanted</span>':'<span style="color:var(--gold)">500₡ −60★</span>'}</div></div>`});
+h+=`</div>`;
+}
+if(S.b.companion){
+h+=`<div class="h2">${icon('human',14)}Synthetic companion</div>`;
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--vio)">${icon('human',18)}</span>
+<div class="tt"><b>Intimacy mode</b><small>The companion adapts to you</small></div></div>
+<div class="seg"><button class="${S.companionMode==='tender'?'on':''}" data-action="mode" data-arg="tender">Tenderness</button>
+<button class="${S.companionMode==='passion'?'on':''}" data-action="mode" data-arg="passion">Passion</button>
+<button class="${S.companionMode==='talk'?'on':''}" data-action="mode" data-arg="talk">Conversation</button></div>
+<div class="chips"><button class="btn sm mag" data-action="evening" ${cdOk('evening',1)?'':'disabled'}>${icon('heart',12)} Spend the evening</button></div></div>`;
+}
+h+=`<div class="h2">${icon('baby',14)}Legacy</div>`;
+if(S.child){
+h+=`<div class="card glow"><div class="row"><span class="ic" style="color:var(--mag)">${icon('baby',18)}</span>
+<div class="tt"><b>A child at home</b><small>${S.childMode==='clone'?'Grown by cloning':'Born via genetic demand'} · +1 mood/day, +2 energy and water</small></div></div>
+<div class="note">Legacy is one of the three finales. Raise mood to 85.</div></div>`;
+}else{
+const donorOk=S.sr>=500&&S.health>=70;
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--mag)">${icon('dna',18)}</span>
+<div class="tt"><b>Genetic demand</b><small>${S.sex==='m'?'Your sperm':'Your eggs'} ${donorOk?'are in demand across the plot network':'are not in demand yet: rating ≥ 500, health ≥ 70'}</small></div></div>
+<div class="chips">
+<button class="btn sm ghost" data-action="donor" ${donorOk&&cdOk('donor',30)?'':'disabled'}>${icon('gift',12)} Donate · +150₡ +30★</button>
+<button class="btn sm mag" data-action="childDonor" ${donorOk&&S.partner>=3&&S.b.house>=3?'':'disabled'}>${icon('baby',12)} Child (donation)</button>
+</div>
+<div class="note">A child via donation: requires a couple and a nursery (house lv. 3).</div></div>`;
+h+=`<div class="card ${S.ct>=7?'':'lock'}"><div class="row"><span class="ic" style="color:var(--vio)">${icon('clone',18)}</span>
+<div class="tt"><b>Cloning</b><small>Bio contour: a child from your cell, no partner needed</small></div></div>
+<div class="chips"><button class="btn sm vio" data-action="childClone" ${S.ct>=7&&S.b.house>=3?'':'disabled'}>${icon('baby',12)} Child (clone) · 800₡ −80★</button></div>
+${S.ct<7?'<div class="note">Contour VII required.</div>':''}${S.b.house<3?'<div class="note">Nursery required: house lv. 3.</div>':''}</div>`;
+}
+return h;
+}
+/* ---- state tab ---- */
+function tabState(){
+const f=flows();
+let h=`<div class="h1">${icon('bank',18,'var(--cyan)')}The State</div>`;
+h+=`<div class="card"><div class="row"><span class="ic" style="color:var(--cyan)">${icon('eye',18)}</span>
+<div class="tt"><b>Digital dossier</b><small>${esc(S.name)} · ${S.sex==='m'?'male':'female'} · ${DIFFS[S.diff].n}</small></div></div>
+<div class="kv"><span>Loyalty</span><b style="color:${S.loy<25?'var(--bad)':'var(--cyan)'}">${Math.round(S.loy)} ${S.sanction?'· SANCTIONS':''}</b></div>
+<div class="kv"><span>Surveillance attention</span><b style="color:${S.att>60?'var(--bad)':S.att>45?'var(--warn)':'var(--ok)'}">${Math.round(S.att)} · ${S.att>60?'close':S.att>45?'elevated':'routine'}</b></div>
+<div class="kv"><span>Global LLM</span><b style="color:var(--vio)">${S.att>60?'analyzing your patterns':'background observation'}</b></div>
+<div class="chips">
+<button class="btn sm ghost" data-action="donate" ${cdOk('donate',3)?'':'disabled'}>${icon('coin',12)} Contribute 60₡ → +4 loyalty</button>
+<button class="btn sm ghost" data-action="grant" ${S.loy>=65&&S.auto>=40&&cdOk('grant',20)?'':'disabled'}>${icon('gift',12)} Grant +300₡</button>
+</div>
+${S.b.filter?`<div class="note">Telemetry filter active: attention growth −${[0,40,70][S.b.filter]}%. Audit risk at high attention.</div>`:''}
+<div class="note">Below 25 loyalty — sanctions (prices ×1,5, pay ×0,75). Below 8 for 6 days — license revoked.</div></div>`;
+h+=`<div class="h2">${icon('cloud',14)}Cloud compute</div>`;
+CLOUD.forEach((c,i)=>{
+h+=`<div class="card ${S.cloud===i?'glow':''}"><div class="row"><span class="ic" style="color:var(--cyan)">${icon('cloud',18)}</span>
+<div class="tt"><b>${c.n}</b><small>${c.d}</small></div>
+<button class="btn sm ${S.cloud===i?'ghost':''}" data-action="cloud" data-arg="${i}" ${S.cloud===i?'disabled':''}>${S.cloud===i?'Active':c.fee+'₡/d'}</button></div>
+${c.comp?`<div class="chips"><span class="chip co">${c.comp} TFLOPS × channel ${f1(CHAN_F[S.b.channel])}</span></div>`:''}</div>`;
+});
+h+=`<div class="h2">${icon('coin',14)}Daily obligations</div>`;
+h+=`<div class="card"><div class="kv"><span>Energy rent + ecology</span><b>${f1(f.tax)}₡</b></div>
+<div class="kv"><span>Printer rent + cloud</span><b>${f1(f.fees)}₡</b></div>
+<div class="kv"><span>Rations (if no own food)</span><b>${f.rations}₡</b></div>
+<div class="kv"><span>Total per day</span><b style="color:var(--bad)">${f1(f.tax+f.fees+f.rations)}₡</b></div></div>`;
+h+=`<div class="h2">${icon('star',14)}Milestones</div><div class="grid2">`;
+ACHS.forEach(a=>{h+=`<div class="ach ${S.achs[a.id]?'done':''}">${icon(S.achs[a.id]?'star':'lock',13)}<span>${a.n}</span></div>`});
+h+=`</div>`;
+h+=`<div class="h2">${icon('book',14)}Chronicle</div><div class="card">`;
+h+=S.log.slice(0,25).map(l=>`<div class="logline ${l.cls}"><b>d.${l.d}</b>${esc(l.t)}</div>`).join('')||'<div class="note">Quiet so far.</div>';
+h+=`</div>`;
+return h;
+}
+/* ---- contour tab ---- */
+function tabContour(){
+const f=flows();
+let h=`<div class="h1">${icon('chart',18,'var(--vio)')}Development contours</div>`;
+h+=`<div class="note" style="margin-bottom:8px">All technologies already exist. You do not invent — you gain access: energy, compute, rating, loyalty.</div>`;
+CONTOURS.forEach((c,i)=>{
+const n=i+1,done=n<S.ct,cur=n===S.ct;
+h+=`<div class="ct ${done?'done':cur?'cur':''}"><span class="dot"></span>
+<div class="card ${cur?'glow':''}"><div class="row"><span class="ic" style="color:${done?'var(--green)':cur?'var(--cyan)':'var(--dim)'}">${icon(done?'check':cur?'spark':'lock',16)}</span>
+<div class="tt"><b>${'I II III IV V VI VII VIII'.split(' ')[i]} · ${c.n}</b><small>${done?'Passed':cur?'Current':'Locked'}</small></div></div>
+<div class="desc">${c.d}</div>
+<div class="note" style="color:var(--vio)">Unlocks: ${c.unlocks}</div>
+<div class="note">Quality: ${c.need}</div>`;
+if(!done&&c.gates.length){
+c.gates.forEach(([k,v])=>{
+const curv=k==='sr'?S.sr:k==='loy'?S.loy:k==='gen'?f.gen:k==='auto'?S.auto:k==='llm'?S.b.llm:k==='chan'?S.b.channel:k==='robots'?S.b.robots:k==='med'?S.b.med:k==='smr'?S.b.smr:0;
+const met=curv>=v;
+h+=`<div class="gate ${met?'met':''}"><span class="gl">${CT_GATE_NAMES[k]}</span><div class="meter thin"><i style="width:${clamp(curv/v*100,0,100)}%;background:${met?'var(--ok)':'var(--cyan)'}"></i></div><b>${Math.round(curv)}/${v}</b></div>`;
+});
+}
+h+=`</div></div>`;
+});
+h+=`<div class="h2">${icon('chart',14)}Autonomy · ${Math.round(S.auto)}%</div>`;
+h+=`<div class="note" style="margin-bottom:6px">Why: autonomy reduces dependence on the state and the cloud, opens contour VIII (≥80%) and the “Quiet Earth” finale (≥90%).</div>`;
+for(const k in AUTO_INFO){
+const v=S.autoParts[k]||0,info=AUTO_INFO[k];
+h+=`<div class="card tap" data-action="autoInfo" data-arg="${k}"><div class="kv"><span style="color:${info[2]}">${info[0]}</span><b>${Math.round(v)}%</b></div>
+<div class="meter thin"><i style="width:${v}%;background:${info[2]}"></i></div></div>`;
+}
+h+=`<div class="h2">${icon('flag',14)}Finales</div>`;
+const ends=[
+['merge','Merge with the Core','Quantum link built',S.b.link>=1,'var(--cyan)'],
+['quiet','Quiet Earth','Autonomy ≥ 90%, mesh lv. 2, cloud off',S.auto>=90&&S.b.mesh>=2&&S.cloud===0,'var(--green)'],
+['legacy','Legacy','A child, mood ≥ 85, contour VII',S.child>=1&&S.sat>=85&&S.ct>=7,'var(--mag)']
+];
+ends.forEach(e=>{
+h+=`<div class="card ${e[3]?'glow':''}"><div class="row"><span class="ic" style="color:${e[4]}">${icon('flag',16)}</span>
+<div class="tt"><b>${e[1]}</b><small>${e[2]}</small></div>
+<button class="btn sm ${e[3]?'':'ghost'}" data-action="ending" data-arg="${e[0]}" ${e[3]?'':'disabled'}>${e[3]?'Finish':'🔒'}</button></div></div>`;
+});
+h+=`<div class="chips" style="margin-top:8px"><button class="btn ghost wide" data-action="lore">${icon('book',14)} Rules of the world and development</button></div>`;
+return h;
+}
+/* ============================== SHEETS ============================== */
+function openSheet(html,pause){
+$('#sheet').innerHTML=`<div class="handle"></div><button class="close" data-action="closeSheet">${icon('x',14)}</button>`+html;
+$('#sheet').classList.add('on');$('#scrim').classList.add('on');sheetOpen=true;
+if(pause){sheetPause=true;prevSpeed=speed;speed=0;renderHUD()}
+}
+function closeSheet(){
+$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');sheetOpen=false;
+if(sheetPause){sheetPause=false;speed=prevSpeed;renderHUD()}
+}
+function sheetBuilding(id){
+const b=B[id],lv=S.b[id],q=S.queue.find(x=>x.id===id);
+const cat=CATS.find(c=>c.id===b.cat);
+let h=`<div class="stitle" style="color:${cat.c}">${icon(b.ic,22)} ${b.n}</div>
+<div class="ssub">${b.d}</div>
+<div class="kv"><span>Current level</span><b>${lv} / ${b.max}</b></div>
+<div class="kv"><span>Now</span><b style="color:var(--ok)">${b.fx(lv)||'Not built'}</b></div>`;
+if(q){
+const p=clamp((q.total-q.left)/q.total*100,0,100);
+h+=`<div class="card printing" style="--p:${p}%;margin-top:10px"><b>Printing: lv.${q.lv}</b>
+<div class="meter thin" style="margin-top:6px"><i style="width:${p}%;background:linear-gradient(90deg,var(--amber),var(--green))"></i></div>
+<div class="note">${Math.round(p)}% · ${f1(Math.max(0,q.left/printSpeed()))} d left</div>
+<div class="chips"><button class="btn sm danger" data-action="cancelPrint" data-arg="${id}">Cancel (70% refund)</button></div></div>`;
+}else if(lv<b.max){
+const target=lv+1,d=lvData(id,target),c=buildCost(id,target),unmet=reqCheck(d.req);
+h+=`<div class="card" style="margin-top:10px"><b>Level ${target}: ${d.fx}</b>
+<div class="chips"><span class="chip cr">${c.cr}₡</span><span class="chip fi">${c.fil} kg</span>${c.sr?`<span class="chip sr">−${c.sr}★ rating</span>`:''}<span class="chip">${f1(c.days/printSpeed())} d</span></div>
+${unmet.length?`<div class="note" style="color:var(--bad)">${icon('lock',10)} Access locked: ${unmet.join('; ')}</div>`:''}
+<div class="chips"><button class="btn wide" data-action="build" data-arg="${id}" ${unmet.length||S.queue.length>=queueCap()?'disabled':''}>${icon('printer',14)} ${lv===0?'Print':'Upgrade'}</button></div>
+${S.queue.length>=queueCap()?'<div class="note">Print queue busy. The industrial printer (lv. 3) adds a second queue.</div>':''}</div>`;
+}else{
+h+=`<div class="card" style="margin-top:10px"><b style="color:var(--ok)">Maximum level reached</b></div>`;
+}
+openSheet(h);
+}
+function sheetStat(k){
+const i=STAT_INFO[k];
+openSheet(`<div class="stitle" style="color:${i[2]}">${icon({health:'heart',sat:'smile',loy:'bank',att:'eye',eco:'leaf'}[k],20)} ${i[0]}</div><div class="ssub">${i[1]}</div>`);
+}
+function sheetAuto(k){
+const i=AUTO_INFO[k];
+openSheet(`<div class="stitle" style="color:${i[2]}">${icon('chart',20)} ${i[0]}</div><div class="ssub">${i[1]}</div><div class="kv"><span>Now</span><b>${Math.round(S.autoParts[k]||0)}%</b></div>`);
+}
+function sheetMenu(){
+openSheet(`<div class="stitle">${icon('menu',20)} Menu</div>
+<div class="card"><div class="kv"><span>Name</span><b>${esc(S.name)}</b></div>
+<div class="kv"><span>Difficulty</span><b>${DIFFS[S.diff].n}</b></div>
+<div class="kv"><span>Day</span><b>${S.day}</b></div></div>
+<div class="chips">
+<button class="btn ghost" data-action="lore">${icon('book',14)} World rules</button>
+<button class="btn ghost" data-action="export">${icon('arrow',14)} Export save</button>
+<button class="btn ghost" data-action="importBtn">${icon('arrow',14)} Import</button>
+<button class="btn danger" data-action="reset">${icon('x',14)} Start over</button>
+</div>
+<input type="file" id="importFile" accept=".json">
+<div class="note">Autosave every 5 seconds and when minimized. Offline progress: 1 day per 2 minutes, up to 45 days.</div>`);
+$('#importFile').addEventListener('change',e=>{
+const f=e.target.files[0];if(!f)return;
+const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.S&&d.S.v===3){localStorage.setItem(SAVE_KEY,JSON.stringify(d));location.reload()}else toast('Invalid save file','bad')}catch(err){toast('Could not read the file','bad')}};
+r.readAsText(f);
+});
+}
+function sheetLore(){
+openSheet(`<div class="stitle">${icon('globe',20,'var(--green)')} World 2049 · rules</div>
+<div class="ssub">How life and development work</div>
+<div class="desc" style="font-size:11.5px;line-height:1.6">
+<p><b style="color:var(--green)">Resettlement.</b> Driverless aviation and 3D printing made cities unnecessary. People live in printed houses amid restored nature. Roads and wires are gone — the sky carries everything.</p>
+<p><b style="color:var(--cyan)">Two currencies.</b> Credits (₡) — the market for goods and services. Social rating (★) — access and privileges. Rating is spent on high-access purchases and decays every day: top it up with content, meetings, contributions, energy sharing.</p>
+<p><b style="color:var(--mag)">Rating, like for taxi drivers.</b> Every interaction is rated by participants (1–5 stars). The global LLM merges ratings, followers, contributions to science and society, usefulness to the state and fines into a single rating.</p>
+<p><b style="color:var(--vio)">Two LLMs.</b> The local one runs the house, robots, medicine, security; its trust grows with delegation. The global one watches the norms, reads the neuronet and detects thoughtcrimes. The telemetry filter lowers its attention.</p>
+<p><b style="color:var(--amber)">Resources.</b> Energy, compute (cloud first, then your own), filament. All development is access: the technologies already exist, you need capacity and rating.</p>
+<p><b style="color:var(--green)">Ecology.</b> Printing and reactors leave a footprint. Above 60 — obligations: a levy and rating decay. The recycler closes the loop.</p>
+<p><b style="color:var(--red)">Defeat.</b> Health 0 — evacuation. Debt below −400₡ for six days — license revoked. Loyalty below 8 for six days — license revoked.</p>
+<p><b style="color:var(--gold)">Finales.</b> Merge with the Core, Quiet Earth, Legacy. Conditions — in the Contours tab.</p>
+</div>`);
+}
+function sheetEvent(ev){
+const rec=ev.rec?ev.rec(S):null;
+const trustB=rec!==null&&S.trust>70;
+let h=`<div class="evhead" style="background:linear-gradient(135deg,${ev.hue}22,${ev.hue}08),linear-gradient(180deg,#10251c,#0b1c15)">
+<div class="eic" style="color:${ev.hue}">${icon(ev.ic,26)}</div><h3>${ev.t}</h3><p>${ev.x}</p></div>`;
+ev.ch.forEach((c,i)=>{
+h+=`<button class="evchoice" data-action="eventChoice" data-arg="${i}">
+${rec===i&&S.b.llm>=1?`<span class="rec">LLM recommends${trustB?' · high trust':''}</span>`:''}
+<b>${c.l}</b><div class="chips"><span class="chip">${c.h}</span></div></button>`;
+});
+openSheet(h,true);sfx('event');
+}
+function sheetWelcome(days,deltas){
+openSheet(`<div class="stitle">${icon('sun',20,'var(--amber)')} Welcome back, ${esc(S.name)}</div>
+<div class="ssub">While you were away, ${days} days passed. The house lived its own life.</div>
+<div class="card">${deltas.map(d=>`<div class="kv"><span>${d[0]}</span><b style="color:${d[2]}">${d[1]}</b></div>`).join('')}</div>
+<button class="btn wide" data-action="closeSheet">Continue</button>`);
+}
+/* ============================== TOASTS / SFX ============================== */
+function toast(t,cls,ic){
+const box=$('#toasts');
+while(box.children.length>=3)box.firstChild.remove();
+const el=document.createElement('div');el.className='toast '+(cls||'');
+el.innerHTML=icon(ic||'spark',15)+`<span>${esc(t)}</span>`;
+box.appendChild(el);
+setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)},3600);
+}
+let AC=null,master=null,ambG=null,rainG=null;
+function audioInit(){
+if(AC)return;
+try{
+AC=new (window.AudioContext||window.webkitAudioContext)();
+master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);
+const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+let l=0;for(let i=0;i<len;i++){l=(l+Math.random()*.04-.02)*.985;d[i]=l*3}
+const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;
+ambG=AC.createGain();ambG.gain.value=.16;
+src.connect(lp);lp.connect(ambG);ambG.connect(master);src.start();
+const rsrc=AC.createBufferSource();rsrc.buffer=buf;rsrc.loop=true;
+const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;
+rainG=AC.createGain();rainG.gain.value=0;
+rsrc.connect(hp);hp.connect(rainG);rainG.connect(master);rsrc.start();
+[110,164.8,220].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.value=.012;
+const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.05+i*.02;lg.gain.value=.006;
+lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(master);o.start();lfo.start()});
+}catch(e){}
+}
+function tone(f,dur,type,vol,slide){
+if(!AC||muted)return;
+const o=AC.createOscillator(),g=AC.createGain();
+o.type=type||'sine';o.frequency.value=f;
+if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+dur);
+g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
+o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+dur+.05);
+}
+function sfx(n){
+if(!AC||muted)return;
+if(n==='click')tone(1600,.06,'square',.06);
+else if(n==='coin'){tone(880,.09,'sine',.12);setTimeout(()=>tone(1320,.12,'sine',.12),70)}
+else if(n==='print')tone(180,.35,'sawtooth',.08,520);
+else if(n==='done'){[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.12),i*90))}
+else if(n==='fanfare'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.13),i*110))}
+else if(n==='alert'){tone(440,.2,'square',.1,330);setTimeout(()=>tone(330,.25,'square',.1,220),180)}
+else if(n==='event')tone(300,.4,'sine',.1,600);
+else if(n==='social'){tone(660,.12,'sine',.1);setTimeout(()=>tone(990,.15,'sine',.1),90)}
+else if(n==='drone')tone(220,.6,'sawtooth',.05,700);
+}
+function setMute(m){muted=m;if(master)master.gain.linearRampToValueAtTime(m?0:.5,AC.currentTime+.2);renderHUD();save()}
+/* ============================== SCENE ============================== */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const WORLD_W=2500;
+const SLOTS={recycler:70,water:200,food:330,house:500,printer:700,robots:790,solar:930,battery:1110,wind:1200,orbital:1310,smr:1420,fusion:1540,server:1650,channel:1740,storage:1820,mesh:1890,filter:1950,med:2030,vr:2110,helmet:2170,chip:2170,companion:600,security:0,field:0,pvo:2230,pad:2330,transport:2400,link:1600};
+let particles=[],robots=[],stars=[],hits=[],taxi=null,secDrone={x:600,y:0,t:0};
+function resize(){
+const r=$('#sceneWrap').getBoundingClientRect();
+DPR=Math.min(2,window.devicePixelRatio||1);
+W=r.width;H=r.height;
+cv.width=W*DPR;cv.height=H*DPR;
+ctx.setTransform(DPR,0,0,DPR,0,0);
+stars=[];for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H*.5,r:Math.random()*1.2+.3,tw:Math.random()*6});
+}
+window.addEventListener('resize',resize);
+function skyPal(hour){
+const stops=[[0,'#050b12','#0a1a24'],[5,'#050b12','#0a1a24'],[7,'#2a3550','#c97b4a'],[12,'#3d7ab5','#a8d8e8'],[17,'#3d7ab5','#a8d8e8'],[19,'#4a2a50','#e8734a'],[21,'#050b12','#0a1a24'],[24,'#050b12','#0a1a24']];
+let a=stops[0],b=stops[stops.length-1];
+for(let i=0;i<stops.length-1;i++){if(hour>=stops[i][0]&&hour<=stops[i+1][0]){a=stops[i];b=stops[i+1];break}}
+const t=(hour-a[0])/Math.max(.01,b[0]-a[0]);
+const mix=(c1,c2)=>{const p=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)];
+const A=p(c1),B2=p(c2);return `rgb(${Math.round(lerp(A[0],B2[0],t))},${Math.round(lerp(A[1],B2[1],t))},${Math.round(lerp(A[2],B2[2],t))})`};
+return [mix(a[1],b[1]),mix(a[2],b[2])];
+}
+function daylight(hour){return clamp(Math.sin((hour-6)/14*Math.PI),0,1)}
+function gx(x){return x-camX}
+function drawBuilding(id,lv,pct,t,dl){
+const x=gx(SLOTS[id]||0);if(x<-200||x>W+200)return;
+const gy=H*.8;
+ctx.save();
+if(pct<1){ctx.beginPath();ctx.rect(x-90,gy-H*.5*pct-10,180,H*.5*pct+12);ctx.clip()}
+const night=1-dl;
+const draw={
+water(){ctx.fillStyle='#173a33';ctx.strokeStyle='#4fb8ff';
+ctx.beginPath();ctx.roundRect(x-22,gy-52-lv*8,44,52+lv*8,8);ctx.fill();ctx.stroke();
+ctx.fillStyle='rgba(79,184,255,.5)';ctx.fillRect(x-16,gy-14-lv*4,32,10+lv*4);
+ctx.strokeStyle='rgba(79,184,255,.6)';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x-22,gy-40-lv*8+i*9);ctx.lineTo(x+22,gy-40-lv*8+i*9);ctx.stroke()}
+if(Math.random()<.1)particles.push({x:x+rnd(-10,10),y:gy-50-lv*8,vx:0,vy:1.5,life:30,c:'#4fb8ff',s:1.5});},
+food(){const c=['','#9dff57','#ffb84d','#7dff9e','#ff5fa8'][lv];ctx.fillStyle='#14302a';ctx.strokeStyle=c;
+if(lv>=3){ctx.beginPath();ctx.arc(x,gy,34+lv*4,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle=c+'44';ctx.beginPath();ctx.arc(x,gy,26+lv*4,Math.PI,0);ctx.fill();
+for(let i=0;i<3;i++){const bx=x-15+i*15,by=gy-10-((t/30+i*20)%30);ctx.fillStyle=c+'88';ctx.beginPath();ctx.arc(bx,by,2,0,7);ctx.fill()}}
+else{ctx.beginPath();ctx.roundRect(x-26,gy-36-lv*6,52,36+lv*6,6);ctx.fill();ctx.stroke();
+ctx.fillStyle=c+'66';ctx.fillRect(x-18,gy-26-lv*6,36,8)}},
+house(){const w=60+lv*22,h=44+lv*14;
+ctx.fillStyle='#1a3a30';ctx.strokeStyle='#9dff57';
+ctx.beginPath();ctx.moveTo(x-w,gy);ctx.bezierCurveTo(x-w,gy-h*1.5,x+w,gy-h*1.5,x+w,gy);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.strokeStyle='rgba(157,255,87,.25)';for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x-w+6,gy-i*h/5);ctx.quadraticCurveTo(x,gy-i*h/5-6,x+w-6,gy-i*h/5);ctx.stroke()}
+ctx.fillStyle=`rgba(255,215,106,${.25+night*.6})`;ctx.beginPath();ctx.roundRect(x-12,gy-26,24,20,5);ctx.fill();
+if(lv>=3){ctx.fillStyle='#1a3a30';ctx.strokeStyle='#ff5fa8';ctx.beginPath();ctx.arc(x+w+24,gy,22,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle='rgba(255,95,168,.4)';ctx.beginPath();ctx.arc(x+w+24,gy-8,7,0,7);ctx.fill()}},
+printer(){ctx.strokeStyle='#ffb84d';ctx.fillStyle='#14302a';
+ctx.beginPath();ctx.moveTo(x-34,gy);ctx.lineTo(x-34,gy-70);ctx.lineTo(x+34,gy-70);ctx.lineTo(x+34,gy);ctx.stroke();
+const py=gy-70+((t/8)%60);ctx.fillStyle='#ffb84d';ctx.fillRect(x-6,py,12,8);
+ctx.fillStyle='rgba(255,184,77,.3)';ctx.fillRect(x-30,gy-12,60,12);
+if(S.queue.length&&Math.random()<.3)particles.push({x:x+rnd(-20,20),y:py+8,vx:rnd(-1,1),vy:rnd(.5,2),life:20,c:'#ffb84d',s:1.5});},
+solar(){const n=2+lv;for(let i=0;i<n;i++){const px=x-40+i*26;
+ctx.fillStyle='#12293f';ctx.strokeStyle='#38e1ff';
+ctx.save();ctx.translate(px,gy-8);ctx.transform(1,0,-.35,1,0,0);ctx.fillRect(0,-22,20,22);ctx.strokeRect(0,-22,20,22);ctx.restore();
+const gl=((t/40+i*.2)%1);ctx.fillStyle=`rgba(56,225,255,${.3*Math.sin(gl*Math.PI)*dl})`;ctx.fillRect(px-4,gy-28,14,4)}},
+battery(){ctx.fillStyle='#14302a';ctx.strokeStyle='#ffb84d';const n=1+lv;
+for(let i=0;i<n;i++){ctx.beginPath();ctx.roundRect(x-24+i*18,gy-30,14,30,3);ctx.fill();ctx.stroke();
+ctx.fillStyle=`rgba(255,184,77,${.3+.5*S.en/flows().batCap})`;ctx.fillRect(x-21+i*18,gy-26,8,22);ctx.fillStyle='#14302a'}},
+wind(){const h=80+lv*16;ctx.strokeStyle='#9db8a8';ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-h);ctx.stroke();
+const sp=(S.weather==='storm'?6:S.weather==='calm'?.8:2.5);
+ctx.save();ctx.translate(x,gy-h);ctx.rotate(t/30*sp);
+ctx.strokeStyle='#ecf6ee';for(let i=0;i<3;i++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(6,-14,0,-26-lv*4);ctx.stroke()}
+ctx.restore();ctx.fillStyle='#ff4d5e';ctx.beginPath();ctx.arc(x,gy-h,2,0,7);ctx.fill();},
+orbital(){ctx.strokeStyle='#ffb84d';ctx.fillStyle='#14302a';
+ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-46);ctx.stroke();
+ctx.beginPath();ctx.ellipse(x,gy-52,26+lv*6,10,-.3,0,7);ctx.fill();ctx.stroke();
+ctx.strokeStyle=`rgba(255,184,77,${.25+.15*Math.sin(t/20)})`;ctx.beginPath();ctx.moveTo(x,gy-58);ctx.lineTo(x+60,0);ctx.stroke();},
+smr(){ctx.fillStyle='#1c2f3a';ctx.strokeStyle='#ffb84d';
+ctx.beginPath();ctx.roundRect(x-26,gy-56-lv*10,52,56+lv*10,10);ctx.fill();ctx.stroke();
+ctx.fillStyle=`rgba(255,184,77,${.4+.2*Math.sin(t/15)})`;ctx.beginPath();ctx.arc(x,gy-30-lv*5,9,0,7);ctx.fill();
+ctx.strokeStyle='rgba(255,184,77,.4)';ctx.beginPath();ctx.moveTo(x-18,gy-56-lv*10);ctx.quadraticCurveTo(x,gy-70-lv*10,x+18,gy-56-lv*10);ctx.stroke();},
+fusion(){ctx.strokeStyle='#38e1ff';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(x,gy-34,30,0,7);ctx.stroke();
+ctx.strokeStyle=`rgba(56,225,255,${.5+.3*Math.sin(t/10)})`;ctx.beginPath();ctx.arc(x,gy-34,20,t/20,t/20+4.5);ctx.stroke();
+ctx.fillStyle=`rgba(56,225,255,${.5+.3*Math.sin(t/8)})`;ctx.beginPath();ctx.arc(x,gy-34,8,0,7);ctx.fill();ctx.lineWidth=1;},
+server(){ctx.fillStyle='#14202e';ctx.strokeStyle='#a07dff';
+ctx.beginPath();ctx.roundRect(x-22,gy-40-lv*8,44,40+lv*8,5);ctx.fill();ctx.stroke();
+for(let i=0;i<3+lv;i++){const on=Math.sin(t/6+i*2)>0;ctx.fillStyle=on?'#a07dff':'#2a3a4e';ctx.fillRect(x-14,gy-32-lv*8+i*9,6,3);
+ctx.fillStyle=on?'#38e1ff':'#2a3a4e';ctx.fillRect(x-4,gy-32-lv*8+i*9,16,3)}},
+channel(){const h=40+lv*10;ctx.strokeStyle='#38e1ff';
+ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-h);ctx.stroke();
+ctx.beginPath();ctx.arc(x,gy-h,12+lv*3,Math.PI*.9,Math.PI*1.9);ctx.stroke();
+ctx.fillStyle=`rgba(56,225,255,${.2+.1*Math.sin(t/12)})`;ctx.beginPath();ctx.moveTo(x,gy-h);ctx.lineTo(x+40,-10);ctx.lineTo(x+50,-10);ctx.closePath();ctx.fill();},
+storage(){ctx.fillStyle='#14202e';ctx.strokeStyle='#38e1ff';
+ctx.beginPath();ctx.ellipse(x,gy-20,20,8,0,0,7);ctx.fill();ctx.stroke();
+ctx.beginPath();ctx.moveTo(x-20,gy-20);ctx.lineTo(x-20,gy-4);ctx.ellipse(x,gy-4,20,8,0,Math.PI,0,true);ctx.lineTo(x+20,gy-20);ctx.stroke();},
+mesh(){ctx.strokeStyle='#9dff57';ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-56);ctx.stroke();
+for(let i=0;i<2+lv;i++){const r=((t/20+i*.5)%1)*30;ctx.strokeStyle=`rgba(157,255,87,${.5*(1-r/30)})`;ctx.beginPath();ctx.arc(x,gy-56,r,0,7);ctx.stroke()}},
+filter(){ctx.strokeStyle='#ff4d5e';ctx.fillStyle='rgba(255,77,94,.08)';
+ctx.beginPath();ctx.moveTo(x,gy-46);ctx.lineTo(x+16,gy-36);ctx.lineTo(x+16,gy-14);ctx.quadraticCurveTo(x+16,gy,x,gy);ctx.quadraticCurveTo(x-16,gy,x-16,gy-14);ctx.lineTo(x-16,gy-36);ctx.closePath();ctx.fill();ctx.stroke();},
+med(){ctx.fillStyle='#1a2a30';ctx.strokeStyle='#ff5fa8';
+ctx.beginPath();ctx.roundRect(x-24,gy-36-lv*8,48,36+lv*8,14);ctx.fill();ctx.stroke();
+ctx.fillStyle='#ff5fa8';ctx.fillRect(x-3,gy-28-lv*8,6,16);ctx.fillRect(x-8,gy-23-lv*8,16,6);
+if(lv>=2){ctx.strokeStyle='rgba(255,95,168,.5)';ctx.beginPath();ctx.arc(x,gy-18,14+2*Math.sin(t/12),0,7);ctx.stroke()}},
+vr(){ctx.fillStyle='#1a2030';ctx.strokeStyle='#a07dff';
+ctx.beginPath();ctx.ellipse(x,gy-16,26+lv*4,18+lv*3,0,0,7);ctx.fill();ctx.stroke();
+ctx.fillStyle=`rgba(160,125,255,${.3+.2*Math.sin(t/9)})`;ctx.beginPath();ctx.ellipse(x,gy-16,14,8,0,0,7);ctx.fill();},
+helmet(){ctx.strokeStyle='#a07dff';ctx.beginPath();ctx.arc(x,gy-14,16,Math.PI,0);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x-16,gy-14);ctx.lineTo(x+16,gy-14);ctx.stroke();
+for(let i=0;i<3;i++){ctx.fillStyle=`rgba(160,125,255,${.4+.3*Math.sin(t/7+i)})`;ctx.beginPath();ctx.arc(x-8+i*8,gy-22,2,0,7);ctx.fill()}},
+robots(){ctx.fillStyle='#14302a';ctx.strokeStyle='#9dff57';ctx.beginPath();ctx.roundRect(x-18,gy-20,36,20,4);ctx.fill();ctx.stroke();
+ctx.fillStyle='#9dff57';ctx.fillRect(x-10,gy-14,8,3);ctx.fillRect(x+2,gy-14,8,3);},
+pvo(){ctx.strokeStyle='#ff4d5e';ctx.fillStyle='#1a2028';
+ctx.beginPath();ctx.roundRect(x-16,gy-16,32,16,4);ctx.fill();ctx.stroke();
+ctx.save();ctx.translate(x,gy-16);ctx.rotate(-.6+Math.sin(t/40)*.2);
+ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-26);ctx.stroke();ctx.beginPath();ctx.arc(0,-26,4,0,7);ctx.stroke();ctx.restore();},
+pad(){ctx.strokeStyle='#ffd76a';ctx.fillStyle='rgba(255,215,106,.06)';
+ctx.beginPath();ctx.ellipse(x,gy-4,38+lv*8,12,0,0,7);ctx.fill();ctx.stroke();
+const pu=.4+.3*Math.sin(t/10);ctx.strokeStyle=`rgba(255,215,106,${pu})`;ctx.beginPath();ctx.ellipse(x,gy-4,26+lv*6,8,0,0,7);ctx.stroke();
+ctx.fillStyle='#ffd76a';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('H',x,gy);},
+transport(){if(!taxi){ctx.fillStyle='#1a2a30';ctx.strokeStyle='#ffd76a';
+ctx.beginPath();ctx.moveTo(x-24,gy-14);ctx.lineTo(x+24,gy-14);ctx.lineTo(x+14,gy-26);ctx.lineTo(x-14,gy-26);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.strokeStyle='rgba(255,215,106,.6)';ctx.beginPath();ctx.moveTo(x-20,gy-30);ctx.lineTo(x-8,gy-26);ctx.moveTo(x+20,gy-30);ctx.lineTo(x+8,gy-26);ctx.stroke();
+ctx.fillStyle=`rgba(56,225,255,${.4+.3*Math.sin(t/6)})`;ctx.beginPath();ctx.arc(x,gy-20,3,0,7);ctx.fill()}},
+recycler(){ctx.fillStyle='#14302a';ctx.strokeStyle='#9dff57';
+ctx.beginPath();ctx.roundRect(x-20,gy-28-lv*5,40,28+lv*5,6);ctx.fill();ctx.stroke();
+ctx.save();ctx.translate(x,gy-14-lv*2);ctx.rotate(t/25);ctx.strokeStyle='#9dff57';
+for(let i=0;i<3;i++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.arc(0,0,8,0,1.5);ctx.stroke()}ctx.restore();},
+link(){ctx.strokeStyle='#38e1ff';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(x,gy-60);ctx.lineTo(x,0);ctx.stroke();
+ctx.strokeStyle=`rgba(56,225,255,${.4+.3*Math.sin(t/8)})`;ctx.beginPath();ctx.moveTo(x-6,gy-60);ctx.lineTo(x-6,0);ctx.moveTo(x+6,gy-60);ctx.lineTo(x+6,0);ctx.stroke();ctx.lineWidth=1;}
+};
+if(draw[id])draw[id]();
+ctx.restore();
+if(pct<1){
+const top=gy-H*.5*pct;
+ctx.strokeStyle='#ffb84d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-60,top);ctx.lineTo(x+60,top);ctx.stroke();ctx.lineWidth=1;
+if(Math.random()<.5)particles.push({x:x+rnd(-50,50),y:top,vx:rnd(-1,1),vy:rnd(-1.5,.5),life:18,c:'#ffb84d',s:1.5});
+ctx.fillStyle='#ffb84d';ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText(Math.round(pct*100)+'%',x,top-6);
+}
+hits.push({id,x:x-45,y:gy-110,w:90,h:115});
+}
+function drawGhost(id){
+const x=gx(SLOTS[id]||0);if(x<-100||x>W+100)return;
+const gy=H*.8;
+ctx.save();ctx.strokeStyle='rgba(157,255,87,.18)';ctx.setLineDash([4,4]);
+ctx.strokeRect(x-28,gy-44,56,44);ctx.setLineDash([]);
+ctx.fillStyle='rgba(157,255,87,.3)';ctx.font='16px Manrope';ctx.textAlign='center';ctx.fillText('+',x,gy-18);
+ctx.restore();
+hits.push({id,x:x-32,y:gy-50,w:64,h:55});
+}
+function spawnTaxi(){taxi={x:W+80,y:30,phase:'in',t:0}}
+function draw(t){
+if(!S){return}
+const hour=(S.frac*24+6)%24,dl=daylight(hour);
+const [top,bot]=skyPal(hour);
+const sky=ctx.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,top);sky.addColorStop(1,bot);
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+/* stars */
+if(dl<.4){ctx.fillStyle='#ecf6ee';stars.forEach(s=>{ctx.globalAlpha=(1-dl/.4)*(.4+.6*Math.abs(Math.sin(t/60+s.tw)));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+/* aurora */
+ctx.save();ctx.globalAlpha=(1-dl/.4)*.25;
+for(let r=0;r<3;r++){ctx.beginPath();
+for(let x=0;x<=W;x+=12){const y=H*.18+r*14+Math.sin(x/60+t/50+r*2)*12;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+ctx.strokeStyle=r===1?'#9dff57':'#38e1ff';ctx.lineWidth=8;ctx.stroke()}
+ctx.restore();ctx.lineWidth=1;}
+/* sun/moon */
+const sa=(hour-6)/14*Math.PI;
+if(dl>0){const sx=W*.15+Math.cos(Math.PI-sa)*W*.7,sy=H*.55-Math.sin(sa)*H*.45;
+const sg=ctx.createRadialGradient(sx,sy,2,sx,sy,40);sg.addColorStop(0,'rgba(255,215,106,.9)');sg.addColorStop(1,'rgba(255,215,106,0)');
+ctx.fillStyle=sg;ctx.fillRect(sx-40,sy-40,80,80);ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(sx,sy,9,0,7);ctx.fill()}
+else{ctx.fillStyle='#dfe8f0';ctx.beginPath();ctx.arc(W*.75,H*.16,7,0,7);ctx.fill();ctx.fillStyle=top;ctx.beginPath();ctx.arc(W*.75+3,H*.16-2,6,0,7);ctx.fill()}
+/* clouds */
+ctx.fillStyle=`rgba(236,246,238,${S.weather==='fair'?.12:.3})`;
+for(let i=0;i<4;i++){const cx=((t*(S.weather==='storm'?1.2:.3)+i*260)%(W+300))-150,cy=H*.12+i*22;
+ctx.beginPath();ctx.ellipse(cx,cy,60,14,0,0,7);ctx.ellipse(cx+35,cy-6,40,12,0,0,7);ctx.fill()}
+/* core city far right */
+const coreX=gx(2450);
+if(coreX>-300&&coreX<W+400){
+ctx.fillStyle=`rgba(10,20,30,${.8})`;
+for(let i=0;i<7;i++){const bx=coreX+i*26-80,bh=60+((i*37)%70);
+ctx.fillRect(bx,H*.52-bh,18,bh);
+ctx.fillStyle=`rgba(56,225,255,${.3+.3*Math.sin(t/20+i)})`;ctx.fillRect(bx+6,H*.52-bh-4,4,4);ctx.fillStyle='rgba(10,20,30,.8)'}
+ctx.strokeStyle=`rgba(56,225,255,${.15+.1*Math.sin(t/30)})`;
+ctx.beginPath();ctx.moveTo(coreX+10,H*.52-130);ctx.lineTo(coreX+10,0);ctx.stroke();
+if(S.b.link){ctx.strokeStyle=`rgba(56,225,255,${.5+.3*Math.sin(t/8)})`;ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(gx(SLOTS.server),H*.5);ctx.quadraticCurveTo((gx(SLOTS.server)+coreX)/2,H*.1,coreX+10,H*.4);ctx.stroke();ctx.lineWidth=1}
+}
+/* hills */
+const hill=(y,amp,col,off)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);
+for(let x=0;x<=W;x+=16){const wx=x+camX*off;ctx.lineTo(x,y+Math.sin(wx/140)*amp+Math.sin(wx/47)*amp*.4)}
+ctx.lineTo(W,H);ctx.closePath();ctx.fill()};
+hill(H*.55,14,`rgba(${Math.round(20+dl*20)},${Math.round(45+dl*30)},${Math.round(40+dl*20)},1)`,.3);
+hill(H*.66,18,`rgba(${Math.round(14+dl*16)},${Math.round(36+dl*26)},${Math.round(30+dl*16)},1)`,.6);
+/* neighbor glows */
+[[120,.6],[1980,.6]].forEach(([nx,off])=>{const x=gx(nx);if(x>-20&&x<W+20){
+ctx.fillStyle=`rgba(255,215,106,${.3+(1-dl)*.4})`;ctx.beginPath();ctx.arc(x,H*.68,3,0,7);ctx.fill();
+ctx.fillStyle=`rgba(255,215,106,${.08+(1-dl)*.1})`;ctx.beginPath();ctx.arc(x,H*.68,10,0,7);ctx.fill()}});
+/* ground */
+const g=ctx.createLinearGradient(0,H*.72,0,H);
+g.addColorStop(0,`rgb(${Math.round(16+dl*18)},${Math.round(40+dl*30)},${Math.round(30+dl*18)})`);
+g.addColorStop(1,'#07130f');
+ctx.fillStyle=g;ctx.fillRect(0,H*.72,W,H*.28);
+/* sky lanes + drones */
+ctx.strokeStyle='rgba(56,225,255,.08)';ctx.beginPath();ctx.moveTo(0,H*.2);ctx.quadraticCurveTo(W/2,H*.12,W,H*.22);ctx.stroke();
+for(let i=0;i<5;i++){const p=((t/400+i*.2)%1),lx=p*W,ly=H*.2-Math.sin(p*Math.PI)*H*.06;
+ctx.fillStyle='rgba(56,225,255,.7)';ctx.fillRect(lx,ly,3,1.5);
+ctx.fillStyle='rgba(56,225,255,.15)';ctx.fillRect(lx-14,ly,14,1)}
+/* deer */
+if(deerDay===S.day){const dx=gx(300)+Math.sin(t/80)*40;
+ctx.strokeStyle=`rgba(200,180,150,${.5})`;ctx.beginPath();
+ctx.moveTo(dx,H*.7);ctx.lineTo(dx+10,H*.7-8);ctx.lineTo(dx+16,H*.7-14);ctx.moveTo(dx+16,H*.7-14);ctx.lineTo(dx+19,H*.7-19);ctx.moveTo(dx+10,H*.7-8);ctx.lineTo(dx+10,H*.7);ctx.moveTo(dx+2,H*.7-6);ctx.lineTo(dx+2,H*.7);ctx.stroke()}
+/* buildings */
+hits=[];
+const gy=H*.8;
+BKEYS.forEach(id=>{
+const lv=S.b[id];
+if(id==='companion'||id==='security'||id==='field'||id==='chip')return;
+const q=S.queue.find(x=>x.id===id);
+if(lv>0||q){
+const pct=q?clamp((q.total-q.left+S.frac*printSpeed())/q.total,0,.99):1;
+drawBuilding(id,q?q.lv:lv,pct,t,dl);
+}else if(SLOTS[id]!==undefined&&id!=='link'&&id!=='helmet'){drawGhost(id)}
+});
+/* force field */
+if(S.b.field){ctx.strokeStyle=`rgba(56,225,255,${.15+.08*Math.sin(t/15)})`;
+ctx.beginPath();ctx.ellipse(gx(1250),gy,1150,H*.55,0,Math.PI,0);ctx.stroke();
+ctx.fillStyle=`rgba(56,225,255,${.02+.01*Math.sin(t/15)})`;ctx.fill()}
+/* robots agents */
+if(S.b.robots){const n=S.b.robots+1;
+for(let i=0;i<n;i++){const rx=gx(500+((t/3+i*180)%(500)));const ry=gy+6;
+ctx.fillStyle='#9dff57';ctx.beginPath();ctx.roundRect(rx-5,ry-7,10,7,2);ctx.fill();
+ctx.fillStyle='#07130f';ctx.fillRect(rx-3,ry-5,2,2);ctx.fillRect(rx+1,ry-5,2,2);
+ctx.fillStyle='#1e3a2e';ctx.beginPath();ctx.arc(rx-3,ry,1.5,0,7);ctx.arc(rx+3,ry,1.5,0,7);ctx.fill()}}
+/* companion */
+if(S.b.companion){const cx=gx(600)+Math.sin(t/60)*30;
+ctx.strokeStyle='#ff5fa8';ctx.beginPath();ctx.arc(cx,gy-22,4,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(cx,gy-18);ctx.lineTo(cx,gy-8);ctx.moveTo(cx-5,gy-14);ctx.lineTo(cx+5,gy-14);ctx.moveTo(cx,gy-8);ctx.lineTo(cx-4,gy);ctx.moveTo(cx,gy-8);ctx.lineTo(cx+4,gy);ctx.stroke()}
+/* child */
+if(S.child){const cx=gx(560)+Math.sin(t/40)*20;
+ctx.strokeStyle='#ffd76a';ctx.beginPath();ctx.arc(cx,gy-12,3,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(cx,gy-9);ctx.lineTo(cx,gy-3);ctx.moveTo(cx,gy-3);ctx.lineTo(cx-3,gy);ctx.moveTo(cx,gy-3);ctx.lineTo(cx+3,gy);ctx.stroke()}
+/* security drone */
+if(S.b.security){secDrone.t+=.016;const sx=gx(400+Math.sin(secDrone.t/3)*500+500),sy=H*.35+Math.sin(secDrone.t)*12;
+ctx.fillStyle='#ff4d5e';ctx.fillRect(sx-5,sy,10,3);
+ctx.strokeStyle='rgba(255,77,94,.6)';ctx.beginPath();ctx.moveTo(sx-8,sy-2);ctx.lineTo(sx-3,sy);ctx.moveTo(sx+8,sy-2);ctx.lineTo(sx+3,sy);ctx.stroke();
+if(dl<.3){ctx.fillStyle='rgba(255,215,106,.06)';ctx.beginPath();ctx.moveTo(sx,sy+3);ctx.lineTo(sx-16,gy);ctx.lineTo(sx+16,gy);ctx.closePath();ctx.fill()}}
+/* taxi */
+if(taxi){
+taxi.t++;
+const padX=gx(SLOTS.pad);
+if(taxi.phase==='in'){taxi.x=lerp(taxi.x,padX,.03);taxi.y=lerp(taxi.y,gy-30,.03);
+if(Math.abs(taxi.x-padX)<4&&Math.abs(taxi.y-(gy-30))<4){taxi.phase='land';taxi.t=0}}
+else if(taxi.phase='land'){if(taxi.t>60){taxi.phase='out';taxi.x=padX;taxi.y=gy-30}}
+else{taxi.x+=6;taxi.y-=2.5;if(taxi.x>W+100)taxi=null}
+if(taxi){ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.moveTo(taxi.x-14,taxi.y);ctx.lineTo(taxi.x+14,taxi.y);ctx.lineTo(taxi.x+8,taxi.y-8);ctx.lineTo(taxi.x-8,taxi.y-8);ctx.closePath();ctx.fill();
+ctx.strokeStyle='rgba(255,215,106,.7)';ctx.beginPath();ctx.moveTo(taxi.x-16,taxi.y-10);ctx.lineTo(taxi.x-6,taxi.y-8);ctx.moveTo(taxi.x+16,taxi.y-10);ctx.lineTo(taxi.x+6,taxi.y-8);ctx.stroke();
+ctx.fillStyle='rgba(56,225,255,.3)';ctx.beginPath();ctx.ellipse(taxi.x,taxi.y+4,10,2,0,0,7);ctx.fill()}}
+/* weather particles */
+if((S.weather==='rain'||S.weather==='storm')&&particles.length<130){
+for(let i=0;i<(S.weather==='storm'?5:2);i++)particles.push({x:Math.random()*W,y:-5,vx:S.weather==='storm'?-3:-1,vy:9,life:60,c:'rgba(79,184,255,.5)',s:1,rain:true})}
+if(S.weather==='storm'&&Math.random()<.004){lightning=1;sfx('alert')}
+if(lightning>0){ctx.fillStyle=`rgba(236,246,238,${lightning*.5})`;ctx.fillRect(0,0,W,H);lightning-=.06}
+/* fireflies */
+if(dl<.3){for(let i=0;i<14;i++){const fx=(i*173+Math.sin(t/50+i)*30)%W,fy=H*.6+Math.sin(t/30+i*2)*20+i*3;
+ctx.fillStyle=`rgba(157,255,87,${.3+.4*Math.abs(Math.sin(t/40+i))})`;ctx.beginPath();ctx.arc(fx,fy,1.3,0,7);ctx.fill()}}
+/* particles update */
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];
+p.x+=p.vx;p.y+=p.vy;p.life--;
+if(p.life<=0||p.y>H){particles.splice(i,1);continue}
+ctx.fillStyle=p.c;
+if(p.rain){ctx.fillRect(p.x,p.y,1,5)}else{ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}}
+/* vignette */
+const vg=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);
+vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(4,10,8,.4)');
+ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+/* label tip */
+if(labelTip&&labelTip.until>t){
+ctx.fillStyle='rgba(7,19,16,.85)';ctx.strokeStyle='rgba(157,255,87,.5)';
+const tw=ctx.measureText(labelTip.text).width+16;
+ctx.beginPath();ctx.roundRect(labelTip.x-tw/2,labelTip.y-24,tw,18,8);ctx.fill();ctx.stroke();
+ctx.fillStyle='#9dff57';ctx.font='bold 10px Manrope';ctx.textAlign='center';ctx.fillText(labelTip.text,labelTip.x,labelTip.y-11);
+}
+/* orbit overlay */
+if(orbitOn)drawOrbit(t);
+/* ambient audio weather */
+if(rainG)rainG.gain.value=(S.weather==='rain'?.12:S.weather==='storm'?.2:0)*(muted?0:1);
+}
+function drawOrbit(t){
+ctx.fillStyle='rgba(5,11,18,.96)';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(56,225,255,.1)';
+for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+/* river */
+ctx.strokeStyle='rgba(79,184,255,.3)';ctx.lineWidth=6;
+ctx.beginPath();ctx.moveTo(0,H*.7);ctx.bezierCurveTo(W*.3,H*.5,W*.6,H*.85,W,H*.6);ctx.stroke();ctx.lineWidth=1;
+/* forest dots */
+ctx.fillStyle='rgba(157,255,87,.15)';
+for(let i=0;i<60;i++){const x=(i*97)%W,y=(i*61)%H;ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}
+const plots=[[W*.2,H*.55,'Your plot',true],[W*.42,H*.35,'Plot 12',false],[W*.15,H*.3,'Plot 4',false],[W*.55,H*.65,'Plot 27',false],[W*.35,H*.75,'Plot 9',false]];
+/* core */
+const cx=W*.82,cy=H*.4;
+for(let r=0;r<3;r++){ctx.strokeStyle=`rgba(56,225,255,${.4-r*.12+.1*Math.sin(t/20+r)})`;
+ctx.beginPath();ctx.arc(cx,cy,18+r*12+((t/2)%12),0,7);ctx.stroke()}
+ctx.fillStyle='#38e1ff';ctx.beginPath();
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2;const px=cx+Math.cos(a)*14,py=cy+Math.sin(a)*14;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}
+ctx.closePath();ctx.fill();
+ctx.fillStyle='#ecf6ee';ctx.font='bold 10px Manrope';ctx.textAlign='center';ctx.fillText('THE CORE',cx,cy+44);
+ctx.fillStyle='#9db8a8';ctx.font='8px Manrope';ctx.fillText('40 km · quantum AI',cx,cy+55);
+hits=[{id:'_core',x:cx-30,y:cy-30,w:60,h:60}];
+plots.forEach(p=>{
+const [x,y,n,own]=p;
+ctx.strokeStyle=own?'rgba(157,255,87,.6)':'rgba(255,215,106,.3)';
+ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.stroke();ctx.setLineDash([]);
+const pr=((t/30)%1);const dx=lerp(x,cx,pr),dy=lerp(y,cy,pr);
+ctx.fillStyle='rgba(56,225,255,.8)';ctx.fillRect(dx,dy,3,2);
+ctx.fillStyle=own?'#9dff57':'#ffd76a';
+ctx.beginPath();ctx.arc(x,y,own?6:4,0,7);ctx.fill();
+if(own){ctx.strokeStyle=`rgba(157,255,87,${.6-.4*((t/20)%1)})`;ctx.beginPath();ctx.arc(x,y,8+((t/20)%1)*14,0,7);ctx.stroke()}
+ctx.fillStyle=own?'#9dff57':'#9db8a8';ctx.font=(own?'bold ':'')+'9px Manrope';ctx.fillText(n,x,y-12);
+if(!own)hits.push({id:'_neighbor',x:x-16,y:y-16,w:32,h:32});
+else hits.push({id:'_own',x:x-16,y:y-16,w:32,h:32});
+});
+ctx.fillStyle='#9db8a8';ctx.font='9px Manrope';ctx.textAlign='left';
+ctx.fillText('Tap the Core or a neighbor plot',12,H-12);
+}
+/* ============================== INPUT ============================== */
+let dragging=false,dragX=0,dragMoved=0;
+cv.addEventListener('pointerdown',e=>{dragging=true;dragX=e.clientX;dragMoved=0;lastInput=performance.now();cv.setPointerCapture(e.pointerId);audioInit()});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-dragX;dragX=e.clientX;dragMoved+=Math.abs(dx);
+if(!orbitOn){camX=clamp(camX-dx,0,WORLD_W-W);camV=-dx}});
+cv.addEventListener('pointerup',e=>{
+dragging=false;
+if(dragMoved<8){
+const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+const hit=hits.find(h=>mx>=h.x&&mx<=h.x+h.w&&my>=h.y&&my<=h.y+h.h);
+if(hit){
+if(hit.id==='_core'){openSheet(`<div class="stitle" style="color:var(--cyan)">${icon('spark',20)} The Core · heart of civilization</div>
+<div class="ssub">Here live the compute and energy around which civilization is built. The quantum AI watches everyone at once.</div>
+<div class="chips"><button class="btn" data-action="visitCore" ${S.b.transport?'':'disabled'}>${icon('taxi',14)} Visit (transport)</button></div>
+${S.b.transport?'':'<div class="note">A personal drone taxi is required.</div>'}`);sfx('click')}
+else if(hit.id==='_neighbor'){openSheet(`<div class="stitle" style="color:var(--mag)">${icon('users',20)} Neighbor plot</div>
+<div class="ssub">People live 12–40 km away. Without transport — only the network and VR.</div>
+<div class="chips"><button class="btn mag" data-action="social" data-arg="meet" ${S.b.transport?'':'disabled'}>${icon('taxi',14)} Visit</button>
+<button class="btn vio" data-action="social" data-arg="vrmeet" ${S.b.vr?'':'disabled'}>${icon('vr',14)} VR meetup</button></div>`);sfx('click')}
+else if(hit.id==='_own'){toggleOrbit(false)}
+else{sheetBuilding(hit.id);labelTip={text:B[hit.id].n,x:hit.x+hit.w/2,y:hit.y,until:performance.now()/16+120};sfx('click')}
+}
+}
+});
+function toggleOrbit(on){orbitOn=on;$('#orbitClose').style.display=on?'block':'none';$('#btnOrbit').style.display=on?'none':'flex';$('#sceneHint').style.display=on?'none':'block';sfx('click')}
+document.addEventListener('pointerdown',()=>audioInit(),{once:true});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){if(sheetOpen)closeSheet();else if(orbitOn)toggleOrbit(false)}
+if(e.key===' '&&document.activeElement.tagName!=='INPUT'){e.preventDefault();cycleSpeed()}
+if(e.key==='ArrowLeft')camX=clamp(camX-40,0,WORLD_W-W);
+if(e.key==='ArrowRight')camX=clamp(camX+40,0,WORLD_W-W);
+});
+function cycleSpeed(){speed=speed===1?3:speed===3?0:1;renderHUD();sfx('click')}
+/* ============================== ROUTER ============================== */
+document.addEventListener('click',e=>{
+const el=e.target.closest('[data-action]');if(!el)return;
+const a=el.dataset.action,arg=el.dataset.arg;
+if(el.disabled)return;
+switch(a){
+case 'tab':activeTab=arg;renderTabbar();renderTab();$('#main').scrollTop=0;sfx('click');break;
+case 'speed':cycleSpeed();break;
+case 'sound':setMute(!muted);break;
+case 'menu':sheetMenu();break;
+case 'closeSheet':closeSheet();break;
+case 'filter':filterCat=arg;renderTab();sfx('click');break;
+case 'bInfo':sheetBuilding(arg);sfx('click');break;
+case 'build':startBuild(arg);break;
+case 'cancelPrint':cancelPrint(arg);break;
+case 'buyFil':{const cost=Math.round(90*(S.b.pad>=2?.65:S.b.pad>=1?.8:1));
+if(S.cr<cost)return toast('Not enough credits','bad');
+if(S.deliv)return toast('A drone is already en route','bad');
+S.cr-=cost;S.deliv={fil:60,day:S.day+1};toast('Order placed: the drone arrives tomorrow','good','cube');sfx('coin');renderAll();break}
+case 'buyCell':if(S.cr<40)return toast('Not enough credits','bad');S.cr-=40;gain('en',60);toast('Emergency cell: +60 kWh','good','bolt');sfx('coin');renderAll();break;
+case 'gig':startGig(arg,false);break;
+case 'gigAI':startGig(arg,true);break;
+case 'gigCancel':S.gig=null;toast('Job aborted','bad');renderAll();break;
+case 'rent':S.rent=arg;if(arg!=='off')S.counters.rent++;toast(arg==='off'?'Rental off':arg==='state'?'Surplus goes to the state':'Surplus goes to people','vio','server');renderAll();break;
+case 'share':S.share=arg;renderAll();sfx('click');break;
+case 'stream':S.stream=!S.stream;renderAll();sfx('click');break;
+case 'emo':S.emo=!S.emo;renderAll();sfx('click');break;
+case 'social':doSocial(arg);if(sheetOpen)closeSheet();break;
+case 'project':startProject(arg);break;
+case 'cloud':S.cloud=+arg;log(`Cloud plan: ${CLOUD[S.cloud].n}`);toast(`Plan: ${CLOUD[S.cloud].n}`,'vio','cloud');renderAll();sfx('click');break;
+case 'donate':if(S.cr<60)return toast('Not enough credits','bad');S.cr-=60;gain('loy',4);setCd('donate');toast('Contribution accepted: +4 loyalty','good','bank');renderAll();break;
+case 'grant':gain('cr',300);gain('att',3);setCd('grant');toast('Grant: +300₡','gold','gift');sfx('coin');renderAll();break;
+case 'diag':setCd('diag');gain('health',2);toast(`Diagnostics: health ${Math.round(S.health)}/${S.healthCap}. ${S.health>60?'Vitals normal.':'Treatment recommended.'}`,'vio','med');renderAll();break;
+case 'pills':{const cost=S.b.med>=1?0:20;if(S.cr<cost)return toast('Not enough credits','bad');S.cr-=cost;gain('health',8);toast('Medicine printed: +8 health','good','med');sfx('done');renderAll();break}
+case 'organ':if(S.cr<300||S.sr<40)return toast('Requires 300₡ and 40★','bad');S.cr-=300;gain('sr',-40);S.organs++;S.healthCap=110+S.organs*5;gain('health',15);toast(`Organ grown and transplanted. Health cap: ${S.healthCap}`,'gold','heart');sfx('fanfare');renderAll();break;
+case 'gene':if(S.cr<500||S.sr<60)return toast('Requires 500₡ and 60★','bad');S.cr-=500;gain('sr',-60);S.genetics[arg]=true;toast('Genetic upgrade implanted','gold','dna');sfx('fanfare');renderAll();break;
+case 'mode':S.companionMode=arg;renderAll();sfx('click');break;
+case 'evening':{setCd('evening');const m={tender:[3,5],passion:[8,2],talk:[1,3]}[S.companionMode];
+gain('intim',m[0]);gain('sat',m[1]);toast({tender:'A quiet evening for two. Warmth without words.',passion:'A night with the companion. The synthetic heart beat faster.',talk:'You talked until dawn. About what it means to be.'}[S.companionMode],'vio','heart');renderAll();break}
+case 'donor':gain('cr',150);gain('sr',30);setCd('donor');toast('Genetic material in demand: +150₡ +30★','gold','dna');sfx('coin');renderAll();break;
+case 'childDonor':S.child=1;S.childMode='donor';gain('sat',10);toast('A child is born. The legacy begins.','gold','baby');sfx('fanfare');renderAll();break;
+case 'childClone':if(S.cr<800||S.sr<80)return toast('Requires 800₡ and 80★','bad');S.cr-=800;gain('sr',-80);S.child=1;S.childMode='clone';gain('sat',10);toast('Cloning complete. A child at home.','gold','baby');sfx('fanfare');renderAll();break;
+case 'quest':claimQuest();break;
+case 'statInfo':sheetStat(arg);break;
+case 'autoInfo':sheetAuto(arg);break;
+case 'orbit':toggleOrbit(true);break;
+case 'orbitClose':toggleOrbit(false);break;
+case 'visitCore':closeSheet();toggleOrbit(false);gain('sat',6);gain('loy',3);gain('att',4);gain('cr',-60);S.counters.trips++;spawnTaxi();toast('Core visit: autonomous homestead expo. −60₡','vio','spark');log('Visit to the core of civilization','evt');renderAll();break;
+case 'lore':sheetLore();break;
+case 'export':{const blob=new Blob([JSON.stringify({S,speed,muted})],{type:'application/json'});
+const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='iworld-save.json';a2.click();toast('Save exported','good');break}
+case 'importBtn':$('#importFile').click();break;
+case 'reset':openSheet(`<div class="stitle" style="color:var(--red)">${icon('warn',20)} Start over?</div>
+<div class="ssub">The current world will be deleted. This cannot be undone.</div>
+<div class="chips"><button class="btn danger" data-action="reset2">Yes, new world</button><button class="btn ghost" data-action="closeSheet">Cancel</button></div>`);break;
+case 'reset2':localStorage.removeItem(SAVE_KEY);location.reload();break;
+case 'eventChoice':{const ev=pendingEvent;const i=+arg;const res=ev.ch[i].fx(S);
+if(ev.rec&&ev.rec(S)===i&&S.b.llm>=1)gain('sat',1);
+pendingEvent=null;closeSheet();toast(res,'vio',ev.ic);log(ev.t+': '+ev.ch[i].l,'evt');renderAll();save();break}
+case 'ending':showEnding(arg);break;
+case 'endContinue':S.sandbox=true;$('#ending').classList.remove('on');toast('The world continues. You chose to stay.','good');break;
+case 'endRestart':localStorage.removeItem(SAVE_KEY);location.reload();break;
+case 'onbNext':onbNext();break;
+case 'onbSkip':onbGo(ONB.length-1);break;
+case 'sex':S=null;onbSex=arg;document.querySelectorAll('.sexrow button').forEach(b=>b.classList.toggle('on',b.dataset.arg===arg));break;
+case 'diff':onbDiff=arg;document.querySelectorAll('.diffrow button').forEach(b=>b.classList.toggle('on',b.dataset.arg===arg));break;
+case 'start':startGame();break;
+}
+});
+/* ============================== ENDINGS / GAME OVER ============================== */
+const ENDINGS={
+merge:{t:'Merge with the Core',ic:'spark',c:'var(--cyan)',
+p:['You connected your house and mind to the quantum AI of the main Core. The boundary between you and civilization has thinned.','Now your thoughts are processed before you think them. The house anticipates desires. Loneliness has disappeared as a class.','You became a node of the Core. Freedom became comfort. Comfort became freedom. Somewhere in the forest deer still come to the water — but you watch them with a million eyes at once.']},
+quiet:{t:'Quiet Earth',ic:'leaf',c:'var(--green)',
+p:['You switched off the cloud. The neighbor mesh, your own reactor, your own LLM, your own forest.','The state marked your plot as “autonomous, disloyal, harmless” and turned away. Rating is no longer needed — neighbors rate you with tea and help.','You remained the last free human of the old kind. At night you hear the wind and the servers. That is enough.']},
+legacy:{t:'Legacy',ic:'baby',c:'var(--mag)',
+p:['A child sleeps in the nursery of the printed house. You raised them not in a city but in a forest — as no one has done for a hundred years.','You showed that autonomy is not about loneliness. That technology can return people to each other instead of replacing them.','Your plot will become two. Then four. The quiet earth is being settled again — not by density, but by meaning.']}
+};
+function showEnding(k){
+const e=ENDINGS[k];S.ending=k;save();
+$('#ending').innerHTML=`<div class="eic" style="color:${e.c}">${icon(e.ic,40)}</div>
+<h2 style="color:${e.c}">${e.t}</h2><div class="ep">${e.p.map(x=>`<p>${x}</p>`).join('')}</div>
+<div id="endstats">
+<div class="es"><b>${S.day}</b><small>days lived</small></div>
+<div class="es"><b>${Math.round(S.auto)}%</b><small>autonomy</small></div>
+<div class="es"><b>${fmt(S.counters.earned)}₡</b><small>earned</small></div>
+<div class="es"><b>${S.counters.prints}</b><small>printed</small></div>
+<div class="es"><b>${fmt(S.followers)}</b><small>followers</small></div>
+<div class="es"><b>${Math.round(S.sr)}</b><small>social rating</small></div>
+</div>
+<div class="btns"><button class="btn" data-action="endContinue">Stay in the world</button>
+<button class="btn ghost" data-action="endRestart">Start over</button></div>`;
+$('#ending').classList.add('on');sfx('fanfare');
+}
+function showGameOver(reason){
+const R={medevac:['Emergency evacuation','Health reached zero. An ambulance drone took you to a Core clinic. The plot was handed to the state. Autonomy ended where the body ended.','var(--red)','med'],
+eviction:['License revoked','The debt grew for six days. The state revoked your plot license. The printer was taken away, the house sealed. Freedom cost less than you thought.','var(--amber)','coin'],
+license:['License revoked','Loyalty fell to zero. The global LLM marked you as “unreliable”. The plot was seized. You became a statistic in someone else’s report.','var(--red)','eye']}[reason];
+$('#ending').innerHTML=`<div class="eic" style="color:${R[2]};border-color:${R[2]}">${icon(R[3],40)}</div>
+<h2 style="color:${R[2]}">${R[0]}</h2><div class="ep"><p>${R[1]}</p></div>
+<div id="endstats"><div class="es"><b>${S.day}</b><small>days</small></div><div class="es"><b>${Math.round(S.auto)}%</b><small>autonomy</small></div></div>
+<div class="btns"><button class="btn danger" data-action="endRestart">Start over</button></div>`;
+$('#ending').classList.add('on');sfx('alert');save();
+}
+/* ============================== ONBOARDING ============================== */
+let onbIdx=0,onbSex='m',onbDiff='norm';
+const ONB=[
+{ic:'globe',t:'2049. <span>The cities emptied.</span>',
+b:`<p>Driverless aviation and 3D printing made cities unnecessary. People live in printed houses amid <b>restored nature</b>. Roads and wires are gone — the sky carries everything.</p>
+<p>States shrank around <span class="hl2">data cores and energy sources</span>. The global LLM watches the norms and rates everyone — like taxi drivers, only across all of life.</p>
+<p>You are one person on a plot. Your task: <span class="hl">build an autonomous life</span> without losing yourself and without losing people.</p>`},
+{ic:'coin',t:'Two currencies. <span>Three raw resources.</span>',
+b:`<p><span class="hl3">Credits (₡)</span> — the market: hardware, filament, services. Earned by work, rental, donation.</p>
+<p><span class="hl3">Social rating (★)</span> — access and privileges. It is <b>spent</b> on high-access purchases and <b>decays every day</b>. Topped up by content, meetings, contributions to science and society, energy sharing. The global LLM merges neighbor ratings (1–5 stars), followers, usefulness to the state and fines into a single rating.</p>
+<p>Raw resources: <span class="hl">energy</span> (generation and batteries), <span class="hl2">compute</span> (cloud first, then your own), <span class="hl">filament</span> (printing and food).</p>
+<p>Eco footprint above 60 — obligations and rating decay. Recycling closes the loop.</p>`},
+{ic:'chart',t:'Eight contours. <span>Invent nothing.</span>',
+b:`<p>All technologies already exist. You gain <b>access</b>: energy + compute + rating + loyalty.</p>
+<table class="obtable">
+<tr><td>I</td><td>Solo: cloud, network, content, cloud medicine</td></tr>
+<tr><td>II</td><td>VR: meetings and dates with presence (★120)</td></tr>
+<tr><td>III</td><td>Local autonomy: server, LLM, robots, compute rental (★220)</td></tr>
+<tr><td>IV</td><td>Synthetic companions: closeness without loneliness (★350)</td></tr>
+<tr><td>V</td><td>Neuronet: exchange of feelings, orbital power (★450)</td></tr>
+<tr><td>VI</td><td>Physical reach: drone taxi, organic relationships (★520)</td></tr>
+<tr><td>VII</td><td>Bio: organs, genetics, neurochip, cloning, SMR (★650)</td></tr>
+<tr><td>VIII</td><td>The Core: quantum link, fusion feed (★800, autonomy 80%)</td></tr>
+</table>`},
+{ic:'food',t:'Ladders of needs. <span>Quality of life.</span>',
+b:`<p><b>Food:</b> insect protein → flavored meals → bioreactor food → real produce from a clone farm.</p>
+<p><b>Medicine:</b> cloud diagnostics and drug printing → organ growth and transplants → genetic upgrades and the neurochip.</p>
+<p><b>Closeness:</b> texting → VR → synthetic companion → neurolink → organic relationships → a child (genetic demand or cloning).</p>
+<p><b>Mobility:</b> drone deliveries → personal drone taxi 300 km/h → 500 km/h.</p>
+<p><b>Energy:</b> sun and wind → batteries → orbital satellites → SMR → fusion feed.</p>
+<p>Each step demands more energy, compute and rating — and gives a qualitatively different life.</p>`},
+{ic:'eye',t:'Two LLMs. <span>Surveillance and trust.</span>',
+b:`<p><span class="hl2">The local LLM</span> runs the house, robots, medicine, security. Delegate work to it — trust grows, and so does the pay of delegated tasks.</p>
+<p><span class="hl3">The global LLM</span> reads telemetry and the neuronet. Streams, politics, air defense raise its attention. With high attention and a neurolink, <b>thoughtcrimes</b> are possible — scoring not actions but feelings.</p>
+<p>The telemetry filter lowers attention, but audit risk remains. Loyalty below 25 — sanctions, below 8 — license revoked.</p>
+<p>Three finales: <span class="hl2">Merge with the Core</span>, <span class="hl">Quiet Earth</span>, <span class="hl3">Legacy</span>. Three defeats: health, debt, loyalty.</p>`},
+{ic:'flag',t:'Your plot. <span>Your name.</span>',setup:true}
+];
+function onbGo(i){onbIdx=i;renderOnb()}
+function onbNext(){if(onbIdx<ONB.length-1)onbGo(onbIdx+1)}
+function renderOnb(){
+const s=ONB[onbIdx];
+let body=s.b||'';
+if(s.setup){
+body=`<div class="setup">
+<label>Your name on the plot network</label>
+<input type="text" id="onbName" maxlength="18" value="Wanderer" placeholder="Name">
+<label>Sex (affects genetic demand)</label>
+<div class="sexrow"><button class="${onbSex==='m'?'on':''}" data-action="sex" data-arg="m">Male</button>
+<button class="${onbSex==='f'?'on':''}" data-action="sex" data-arg="f">Female</button></div>
+<label>World difficulty</label>
+<div class="diffrow"><button class="${onbDiff==='soft'?'on':''}" data-action="diff" data-arg="soft">Soft<small>prices −15%, income +15%</small></button>
+<button class="${onbDiff==='norm'?'on':''}" data-action="diff" data-arg="norm">Real<small>balanced</small></button>
+<button class="${onbDiff==='hard'?'on':''}" data-action="diff" data-arg="hard">Hard<small>prices +15%, decay +30%</small></button></div>
+<p class="note" style="margin-top:12px">Start: a capsule, solar panels, a basic satellite channel, a rented printer, a cloud plan. Water and food are the first tasks. Sessions of 5–10 minutes; offline the house lives on its own (1 day per 2 minutes).</p>
+</div>`;
+}
+$('#onb').innerHTML=`<div class="onbslide">
+<div class="oic" style="color:var(--green)">${icon(s.ic,36)}</div>
+<h2>${s.t}</h2><div class="ob">${body}</div></div>
+<div class="onbnav">
+<div class="onbdots">${ONB.map((_,i)=>`<i class="${i===onbIdx?'on':''}"></i>`).join('')}</div>
+${onbIdx<ONB.length-1?`<button class="btn ghost sm" data-action="onbSkip">Skip</button>
+<button class="btn" data-action="onbNext">Next ${icon('arrow',13)}</button>`:
+`<button class="btn" data-action="start">${icon('flag',14)} Claim your plot</button>`}
+</div>`;
+}
+function startGame(){
+const name=($('#onbName')?.value||'Wanderer').trim()||'Wanderer';
+S=fresh(name,onbSex,onbDiff);
+$('#onb').classList.remove('on');
+log('Plot acquired. License active. Welcome to the quiet earth.','good');
+toast('The plot is yours. First task: water.','good','flag');
+sfx('fanfare');resize();renderAll();save();
+}
+/* ============================== OFFLINE ============================== */
+function offlineCatchup(gapMs){
+const days=Math.min(OFF_CAP,Math.floor(gapMs/OFF_MS));
+if(days<1)return;
+const before={cr:S.cr,sr:S.sr,fil:S.fil,health:S.health,sat:S.sat,day:S.day};
+const wasSpeed=speed;speed=0;
+for(let i=0;i<days;i++){if(S.gameOver)break;tickDay(true)}
+speed=wasSpeed;
+const deltas=[
+['Credits',sgn(S.cr-before.cr)+'₡',S.cr>=before.cr?'var(--ok)':'var(--bad)'],
+['Rating',sgn(S.sr-before.sr)+'★',S.sr>=before.sr?'var(--ok)':'var(--bad)'],
+['Filament',sgn(S.fil-before.fil)+' kg',S.fil>=before.fil?'var(--ok)':'var(--bad)'],
+['Health',sgn(S.health-before.health),S.health>=before.health?'var(--ok)':'var(--bad)'],
+['Mood',sgn(S.sat-before.sat),S.sat>=before.sat?'var(--ok)':'var(--bad)']
+];
+renderAll();
+if(S.gameOver){showGameOver(S.gameOver);return}
+sheetWelcome(days,deltas);
+}
+/* ============================== MAIN LOOP ============================== */
+let goShown=false;
+function frame(t){
+const dt=Math.min(100,t-lastT);lastT=t;
+if(S&&!document.hidden&&!S.ending&&!S.gameOver){
+if(speed>0&&!sheetPause){
+acc+=dt*speed;
+while(acc>=DAY_MS){acc-=DAY_MS;tickDay(false)}
+S.frac=acc/DAY_MS;
+}
+if(pendingEvent&&!sheetOpen&&!$('#onb').classList.contains('on')){sheetEvent(pendingEvent)}
+if(S.gameOver&&!goShown){goShown=true;showGameOver(S.gameOver)}
+if(!dragging){camX=clamp(camX+camV,0,WORLD_W-W);camV*=.9;
+if(t-lastInput>8000&&!orbitOn)camX=clamp(camX+Math.sin(t/6000)*.15,0,WORLD_W-W)}
+saveT+=dt;if(saveT>5000){saveT=0;save()}
+}
+draw(t/16);
+requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){hiddenAt=Date.now();save()}
+else if(S&&hiddenAt){const gap=Date.now()-hiddenAt;hiddenAt=0;
+if(gap>60000){offlineCatchup(gap)}lastT=performance.now()}
+});
+window.addEventListener('beforeunload',save);
+/* ============================== BOOT ============================== */
+function boot(){
+resize();
+const loaded=load();
+if(loaded){
+S=loaded.s;speed=loaded.speed;muted=loaded.muted;
+renderAll();
+const gap=Date.now()-(S.lastSeen||Date.now());
+if(gap>60000&&!S.gameOver&&!S.ending)offlineCatchup(gap);
+if(S.gameOver){goShown=true;showGameOver(S.gameOver)}
+else if(S.ending){showEnding(S.ending);$('#ending').querySelector('[data-action=endContinue]')?.remove()}
+}else{
+renderOnb();$('#onb').classList.add('on');
+S=fresh('Wanderer','m','norm');renderAll();S=null;
+}
+requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(frame)});
+}
+/* polyfill roundRect */
+if(!CanvasRenderingContext2D.prototype.roundRect){
+CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+if(typeof r==='number')r=[r,r,r,r];
+this.moveTo(x+r[0],y);this.lineTo(x+w-r[1],y);this.arcTo(x+w,y,x+w,y+r[1],r[1]);
+this.lineTo(x+w,y+h-r[2]);this.arcTo(x+w,y+h,x+w-r[2],y+h,r[2]);
+this.lineTo(x+r[3],y+h);this.arcTo(x,y+h,x,y+h-r[3],r[3]);
+this.lineTo(x,y+r[0]);this.arcTo(x,y,x+r[0],y,r[0]);return this;
+};
+}
+boot();
+})();
+</script>
+</body>
+</html>
