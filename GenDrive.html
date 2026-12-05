@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Gen Drive — MVP v3</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080c12;--bg2:#111a24;--card:#16202e;--card2:#1d2938;--txt:#e8eef6;--txt2:#8ea3bd;--acc:#00e68a;--acc2:#00b36b;--warn:#ffb020;--dan:#ff4d5e;--info:#4a8cff;--vio:#a86bff;--bd:#28374a}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:74px;font-size:14px;overflow-x:hidden}
+.hdr{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--bd);padding:8px 10px}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.logo{font-size:15px;font-weight:800;color:var(--acc);letter-spacing:.5px}
+.hdr-right{display:flex;gap:6px;align-items:center}
+.badge{background:var(--vio);color:#fff;padding:3px 8px;border-radius:9px;font-size:10px;font-weight:700}
+.gear{background:var(--card);border:1px solid var(--bd);color:var(--txt2);border-radius:8px;padding:4px 8px;font-size:13px}
+.res{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.res-i{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 2px;text-align:center}
+.res-v{font-size:11px;font-weight:800}
+.res-l{font-size:7px;color:var(--txt2);text-transform:uppercase}
+.heat-wrap{margin-top:6px}
+.heat-bar{height:5px;background:var(--card);border-radius:3px;overflow:hidden}
+.heat-fill{height:100%;transition:width .4s,background .4s}
+.heat-lbl{display:flex;justify-content:space-between;font-size:9px;color:var(--txt2);margin-bottom:2px}
+main{padding:10px}
+.screen{display:none}.screen.on{display:block}
+.h2{font-size:13px;font-weight:800;color:var(--acc);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.6px}
+.h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.card.done{border-color:var(--acc2);background:rgba(0,230,138,.05)}
+.card.act{border-color:var(--warn);background:rgba(255,176,32,.05)}
+.card.off{opacity:.55}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.t-name{font-size:13px;font-weight:700}
+.t-desc{font-size:11px;color:var(--txt2);margin:4px 0 6px;line-height:1.45}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--txt2)}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:7px;white-space:nowrap}
+.p-done{background:var(--acc);color:#04120b}.p-act{background:var(--warn);color:#241800}
+.p-ok{background:var(--info);color:#fff}.p-lock{background:var(--bd);color:var(--txt2)}
+.p-leg{background:rgba(0,230,138,.15);color:var(--acc)}.p-gray{background:rgba(255,176,32,.15);color:var(--warn)}.p-ill{background:rgba(255,77,94,.15);color:var(--dan)}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{padding:9px 13px;border-radius:8px;font-size:12px;font-weight:700;background:var(--acc);color:#04120b}
+.btn:disabled{opacity:.4}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--bd)}
+.btn.dan{background:var(--dan);color:#fff}
+.btn.wide{width:100%;margin-top:8px}
+.btn-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.why{font-size:10px;color:var(--warn);margin-top:6px}
+.branch{font-size:11px;color:var(--txt2);border-left:3px solid var(--acc);padding-left:7px;margin:12px 0 6px;font-weight:700}
+.helix{background:linear-gradient(135deg,rgba(168,107,255,.12),rgba(0,230,138,.06));border:1px solid rgba(168,107,255,.4);border-radius:10px;padding:9px;margin-bottom:10px}
+.helix-t{font-size:10px;font-weight:800;color:var(--vio);margin-bottom:3px}
+.helix-x{font-size:11px;color:var(--txt);line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bd);display:flex;z-index:50}
+.nav-i{flex:1;background:none;color:var(--txt2);padding:7px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-i.on{color:var(--acc)}
+.nav-ic{font-size:19px}.nav-l{font-size:8px;font-weight:700}
+.notes{position:fixed;top:96px;left:10px;right:10px;z-index:200;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.note{background:var(--card2);border-left:3px solid var(--acc);border-radius:8px;padding:9px;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:sl .25s ease}
+.note.warn{border-color:var(--warn)}.note.err{border-color:var(--dan)}
+@keyframes sl{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:300;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
+.modal h3{font-size:15px;margin-bottom:8px}
+.modal p{font-size:12px;color:var(--txt2);line-height:1.55;margin-bottom:7px}
+.modal b{color:var(--txt)}
+.empty{text-align:center;padding:26px 14px;color:var(--txt2)}
+.empty-ic{font-size:34px;margin-bottom:8px}
+.empty-tx{font-size:12px}
+.bench{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:10px}
+.steps{display:flex;gap:4px;margin-bottom:9px}
+.step-d{flex:1;height:4px;border-radius:2px;background:var(--bd)}
+.step-d.on{background:var(--warn)}.step-d.ok{background:var(--acc)}
+.step-t{font-size:14px;font-weight:800;margin-bottom:2px}
+.step-s{font-size:10px;color:var(--txt2);margin-bottom:9px}
+.stage{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center}
+svg{display:block;max-width:100%;overflow:visible}
+.reag{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;margin-top:10px}
+.r-btn{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 4px;color:var(--txt);text-align:center}
+.r-btn.sel{border-color:var(--acc);background:rgba(0,230,138,.1)}
+.r-btn.ok{border-color:var(--acc2)}
+.r-n{font-size:9px;font-weight:700;line-height:1.2}
+.r-v{font-size:10px;color:var(--txt2);margin-top:2px}
+.r-dot{width:8px;height:8px;border-radius:50%;margin:0 auto 3px}
+.pip-btn{width:100%;margin-top:9px;padding:14px;border-radius:10px;background:var(--acc);color:#04120b;font-size:13px;font-weight:800;user-select:none;touch-action:none}
+.pip-btn:active{background:var(--acc2)}
+.hint-s{font-size:9px;color:var(--txt2);text-align:center;margin-top:4px}
+.prog-row{display:flex;flex-direction:column;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:6px;transition:border-color .25s}
+.prog-row>div:first-child{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.prog-l{font-size:11px;font-weight:700}
+.prog-sub{font-size:9px;color:var(--txt2)}
+.prog-score{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;margin-bottom:10px;font-size:12px}
+.prog-score b{font-size:16px}
+.prog-hint{font-size:9px;color:var(--txt2);margin-top:3px}
+.prog-bar{height:3px;background:var(--bg);border-radius:2px;overflow:hidden;margin-top:6px;width:100%}
+.prog-bar-fill{height:100%;transition:width .25s,background .25s}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:30px;height:30px;border-radius:7px;background:var(--card2);color:var(--txt);border:1px solid var(--bd);font-size:16px;font-weight:800}
+.stp-v{min-width:52px;text-align:center;font-size:14px;font-weight:800}
+.readout{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--txt2)}
+.readout b{color:var(--acc);font-size:12px}
+.bars{display:flex;gap:6px;width:100%;margin-top:8px}
+.bars .btn{flex:1}
+input[type=range]{width:100%;margin:10px 0;accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:8px;text-align:center}
+.stat-ic{font-size:18px}.stat-n{font-size:8px;color:var(--txt2);margin:2px 0}.stat-v{font-size:15px;font-weight:800;color:var(--acc)}
+.choice{width:100%;text-align:left;background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:9px;color:var(--txt);font-size:12px;margin-top:6px}
+.choice-r{font-size:10px;color:var(--acc);margin-top:3px}
+.choice-task{font-size:10px;color:var(--info);margin-top:3px}
+.choice-k{font-size:10px;color:var(--dan);margin-top:2px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.kv b{color:var(--acc)}
+.bub{animation:bub 2.2s infinite ease-in}
+@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-26px);opacity:0}}
+.align-base{cursor:pointer;padding:0 1px;border-radius:2px;color:var(--txt);display:inline-block}
+.align-base:hover{background:var(--card2)}
+.align-base.found{background:var(--acc);color:#04120b;font-weight:700}
+.align-base.hint{background:rgba(168,107,255,.35);color:var(--vio)}
+.locked-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;user-select:none}
+.locked-header:active{background:var(--card)}
+.locked-arrow{transition:transform .2s;font-size:12px}
+.locked-arrow.open{transform:rotate(180deg)}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">🧬 GEN DRIVE</div>
+    <div class="hdr-right">
+      <div class="badge" id="phase">GARAGE</div>
+      <button class="gear" data-act="settings">⚙️</button>
+    </div>
+  </div>
+  <div class="res">
+    <div class="res-i"><div class="res-v" id="rData">0</div><div class="res-l">🧪 data</div></div>
+    <div class="res-i"><div class="res-v" id="rCr">0</div><div class="res-l">💰 credits</div></div>
+    <div class="res-i"><div class="res-v" id="rDirty">0</div><div class="res-l">💵 dirty</div></div>
+    <div class="res-i"><div class="res-v" id="rRep">0</div><div class="res-l">⭐ rep</div></div>
+    <div class="res-i"><div class="res-v" id="rRun">—</div><div class="res-l">⏱ process</div></div>
+  </div>
+  <div class="heat-wrap">
+    <div class="heat-lbl"><span>Biosurveillance attention</span><span id="heatV">0%</span></div>
+    <div class="heat-bar"><div class="heat-fill" id="heatF" style="width:0%;background:var(--acc)"></div></div>
+  </div>
+</div>
+<div class="notes" id="notes"></div>
+<main>
+  <div class="screen on" id="s-lab"></div>
+  <div class="screen" id="s-tech"></div>
+  <div class="screen" id="s-con"></div>
+  <div class="screen" id="s-you"></div>
+</main>
+<nav>
+  <button class="nav-i on" data-act="tab" data-tab="lab"><span class="nav-ic">🔬</span><span class="nav-l">LAB</span></button>
+  <button class="nav-i" data-act="tab" data-tab="tech"><span class="nav-ic">🧬</span><span class="nav-l">TECH</span></button>
+  <button class="nav-i" data-act="tab" data-tab="con"><span class="nav-ic">📋</span><span class="nav-l">CONTRACTS</span></button>
+  <button class="nav-i" data-act="tab" data-tab="you"><span class="nav-ic">👤</span><span class="nav-l">YOU</span></button>
+</nav>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============================================================
+   Gen Drive — MVP v3 (контракты с протоколами)
+   ============================================================ */
+const PHASES=[[0,'GARAGE'],[300,'STARTUP'],[1500,'LAB'],[6000,'CENTER']];
+
+const TECHS=[
+ {id:'pcr',n:'PCR',br:'Molecular Biology',req:[],d:0,c:0,t:0,heat:0,
+  edu:'Polymerase chain reaction: 25–35 heating/cooling cycles double the number of DNA copies each time.'},
+ {id:'gel',n:'Gel Electrophoresis',br:'Molecular Biology',req:['pcr'],d:50,c:100,t:180,heat:0,
+  edu:'DNA is negatively charged and moves toward the "+". Short fragments run faster — that is how you see the product size.'},
+ {id:'qpcr',n:'qPCR (real-time)',br:'Molecular Biology',req:['pcr'],d:100,c:200,t:240,heat:0,
+  edu:'Fluorescence grows with the copy count. Ct is the cycle at which the signal crossed the threshold.'},
+ {id:'sanger',n:'Sanger Sequencing',br:'Molecular Biology',req:['qpcr'],d:200,c:500,t:360,heat:3,
+  edu:'Chain termination with dideoxynucleotides yields a set of fragments from which the sequence is read.'},
+ {id:'primer_design',n:'Primer Design',br:'Bioinformatics',req:['pcr'],d:120,c:250,t:200,heat:0,
+  edu:'A primer should be 18–24 nt, with a melting temperature of 55–65 °C and 40–60% GC content.'},
+ {id:'seq_analysis',n:'Sequence Analysis',br:'Bioinformatics',req:['sanger'],d:250,c:600,t:420,heat:2,
+  edu:'Aligning a read against the reference reveals mutations, insertions and deletions.'},
+ {id:'ngs',n:'Next-Generation Sequencing',br:'Bioinformatics',req:['seq_analysis'],d:500,c:1200,t:900,heat:5,
+  edu:'Massively parallel reading of millions of fragments: a human genome in a day.'},
+ {id:'protein_design',n:'AI Protein Design',br:'Bioinformatics',req:['seq_analysis'],d:700,c:1600,t:1200,heat:8,
+  edu:'AI predicts protein structure from the sequence and suggests variants with desired properties.'},
+ {id:'transform',n:'Bacterial Transformation',br:'Genetic Engineering',req:['pcr'],d:180,c:300,t:300,heat:4,
+  edu:'A bacterium takes up a plasmid and starts producing a foreign protein — this is how insulin has been made since 1982.'},
+ {id:'cells',n:'Cell Lines',br:'Cell Biology',req:['transform'],d:250,c:500,t:600,heat:5,
+  edu:'Cultured mammalian cells allow drug testing without animals.'},
+ {id:'organoids',n:'Organoids',br:'Cell Biology',req:['cells'],d:450,c:900,t:1000,heat:6,
+  edu:'3D mini-organs in a dish. An ethical alternative to animal models.'},
+ {id:'crispr',n:'CRISPR/Cas9',br:'Genetic Engineering',req:['sanger','cells'],d:500,c:1000,t:900,heat:20,
+  edu:'A guide RNA leads Cas9 to the right address in the genome; the protein makes the cut.'},
+ {id:'base_edit',n:'Base Editing',br:'Genetic Engineering',req:['crispr'],d:650,c:1400,t:1100,heat:18,
+  edu:'Base editors change a single DNA letter without a double-strand break.'},
+ {id:'vectors',n:'Viral Vectors (AAV)',br:'Genetic Engineering',req:['cells'],d:600,c:1500,t:1200,heat:18,
+  edu:'A disabled virus is a "courier": it delivers a working copy of the gene into the cell.'},
+ {id:'mrna',n:'mRNA Platform',br:'Genetic Engineering',req:['vectors'],d:750,c:1800,t:1300,heat:15,
+  edu:'mRNA in lipid nanoparticles teaches the cell to produce an antigen protein.'},
+ {id:'therapy',n:'Somatic Gene Therapy',br:'Gene Therapy',req:['crispr','vectors'],d:2000,c:8000,t:2400,heat:30,
+  edu:'Only somatic cells are edited — the change is not inherited.'},
+ {id:'epigenetics',n:'Epigenetic Reprogramming',br:'Gene Therapy',req:['therapy'],d:2400,c:10000,t:2700,heat:32,
+  edu:'Yamanaka factors return the cell to a "young" state without changing the DNA.'},
+ {id:'hack',n:'Biohacking: Cognitive',br:'Gene Therapy',req:['therapy'],d:3000,c:12000,t:3000,heat:35,
+  edu:'Neuroplasticity can be modulated, but the risks are oncogenesis and immune response.'}
+];
+const T=id=>TECHS.find(x=>x.id===id);
+
+const UPG=[
+ {id:'cycler',n:'Thermal Cycler Pro',cost:{c:1500},ic:'🌡️',tech:'pcr',d:'Fast-ramp block: cycle runs are 35% faster.',bonus:'⏱ Run speed: −35%'},
+ {id:'pipbot',n:'Semi-Auto Pipette',cost:{c:2500},ic:'🦾',tech:'pcr',d:'Volume tolerance ×1.8. Forgives dosing errors.',bonus:'🧪 Pipetting tolerance: ×1.8'},
+ {id:'spectro',n:'Spectrophotometer',cost:{c:1800},ic:'📈',tech:'gel',d:'DNA purity control: +10% quality for PCR protocols.',bonus:'✨ PCR protocols: +10% quality'},
+ {id:'bioreactor',n:'Bioreactor 2 L',cost:{c:3200},ic:'⚗️',tech:'transform',d:'Volume culturing: +25% credits for culture protocols.',bonus:'💰 Culture protocols: +25%'},
+ {id:'laminar',n:'Laminar Flow Hood II',cost:{c:2000},ic:'🧴',tech:'cells',d:'Sterility: +8% quality for any protocol.',bonus:'✨ Protocol quality: +8%'},
+ {id:'cryo',n:'Cryo Storage',cost:{c:2200},ic:'❄️',tech:'cells',d:'Samples stay intact: +5% reputation for every contract.',bonus:'⭐ +5% reputation from contracts'},
+ {id:'sequencer',n:'Benchtop Sequencer',cost:{c:3500},ic:'🧬',tech:'sanger',d:'Sequencing right in the lab: sequencer runs −30%.',bonus:'⏱ Sequencing: −30%'},
+ {id:'biostat',n:'Bioinformatics Workstation',cost:{c:2800},ic:'🖥️',tech:'seq_analysis',d:'Analysis server: bioinformatics research ×1.5 faster.',bonus:'⚡ Bioinformatics ×1.5'},
+ {id:'graykit',n:'Black-Market Kit',cost:{dirty:1200},ic:'📦',tech:'transform',d:'Reagents with no paperwork: +20% credits from experiments. Attention +8.',bonus:'💰 Experiment income: +20%'}
+];
+
+const R={
+ buf:{n:'Buffer 10×',col:'#7fd1ff',why:'Holds the pH and supplies Mg²⁺ — the polymerase cofactor.'},
+ dntp:{n:'dNTP',col:'#ffd166',why:'The four "bricks" (A,T,G,C) the new strand is built from.'},
+ prim:{n:'Primers',col:'#c792ea',why:'Two short oligos define the borders of the copied region.'},
+ dna:{n:'DNA Template',col:'#00e68a',why:'The source molecule. No template — no product.'},
+ pol:{n:'Taq Polymerase',col:'#ff7b7b',why:'A thermostable enzyme that works at 72 °C.'},
+ h2o:{n:'Water',col:'#43566e',why:'Brings the reaction up to the working volume.'},
+ lb:{n:'LB Medium',col:'#c8a26a',why:'Bacterial food: peptones + yeast extract.'},
+ glu:{n:'Glucose',col:'#ffe08a',why:'A carbon source that speeds up culture growth.'},
+ plasm:{n:'Plasmid',col:'#8ad6ff',why:'Carrier of the target gene + a resistance marker.'},
+ abx:{n:'Antibiotic',col:'#ff9ec4',why:'Selection: only cells with the plasmid survive.'},
+ cas9:{n:'Cas9',col:'#ff7b7b',why:'A nuclease — the "scissors".'},
+ grna:{n:'guide RNA',col:'#c792ea',why:'The address for Cas9. A wrong address = an off-target cut.'},
+ cbuf:{n:'Reaction Buffer',col:'#7fd1ff',why:'The conditions in which Cas9 is active.'},
+ cult:{n:'HEK293 Cells',col:'#00e68a',why:'The human "workhorse" cell line.'}
+};
+
+const EXPS=[
+ {id:'pcr_gfp',n:'PCR: GFP Amplification',ic:'🧬',tech:'pcr',
+  d:'Produce copies of the green fluorescent protein gene (720 bp).',
+  cost:{c:40},rew:{d:70,c:130,rep:1},heat:1,
+  steps:[
+   {k:'pip',t:'Assembling the Reaction Mix',total:50,hint:'The mix is assembled on ice. Each component has its own role; volumes matter.',
+    list:[['buf',5,1.2],['dntp',4,1],['prim',2,.6],['dna',2,.6],['pol',1,.4],['h2o',36,4]]},
+   {k:'prog',t:'Thermal Cycling Program',hint:'Denaturation melts the double helix. Annealing is when primers bind the template.',
+    ideal:{den:95,ann:58,ext:72,cyc:30},tol:{den:2,ann:5,ext:2,cyc:5}},
+   {k:'run',machine:'thermal',dur:36,t:'Cycle Run',hint:'Each cycle doubles the number of copies: 2ⁿ.'},
+   {k:'gel',t:'Electrophoresis: Product Check',size:720,hint:'The target band is ~720 bp, next to the 700 marker.'}
+  ]},
+ {id:'gel_check',n:'Gel Sample Check',ic:'🔍',tech:'gel',
+  d:'A quick check of an external PCR sample: size and purity.',
+  cost:{c:25},rew:{d:45,c:90,rep:1},heat:0,
+  steps:[{k:'gel',t:'Loading and Running',size:450,hint:'The smaller the fragment, the farther it travels from the well.'}]},
+ {id:'qpcr_q',n:'qPCR: Viral Load',ic:'📊',tech:'qpcr',
+  d:'Measure the amount of viral DNA in a patient sample via Ct.',
+  cost:{c:70},rew:{d:110,c:210,rep:2},heat:1,
+  steps:[
+   {k:'pip',t:'Mix with a Fluorescent Probe',total:25,hint:'Here a reporter probe replaces the water.',
+    list:[['buf',2.5,.7],['dntp',2,.6],['prim',1,.4],['dna',1.5,.5],['pol',.5,.25],['h2o',17.5,2.5]]},
+   {k:'prog',t:'Two-Stage Program',two:true,hint:'Two stages are often enough for qPCR.',
+    ideal:{den:95,ann:60,ext:60,cyc:40},tol:{den:2,ann:3,ext:3,cyc:6}},
+   {k:'run',machine:'qpcr',dur:32,t:'Real-Time Amplification',hint:'Ct threshold: the earlier the curve crosses it, the more starting DNA there was.'}
+  ]},
+ {id:'primer_exp',n:'Primer Design',ic:'🧩',tech:'primer_design',
+  d:'Pick primers for a new PCR panel.',
+  cost:{c:50},rew:{d:90,c:180,rep:2},heat:0,
+  steps:[{k:'prog',t:'Tuning Primer Parameters',custom:true,
+    hint:'A length of 18–24 nt gives specificity. Tm 55–65 °C is optimal for annealing.',
+    rows:[['len','Length','nucleotides in the primer',21],['tm','Melting (Tm)','annealing temperature',60],['gc','GC Content','share of G and C',50]],
+    ideal:{len:21,tm:60,gc:50},tol:{len:2,tm:3,gc:8}}]},
+ {id:'sanger_exp',n:'Sample Sequencing',ic:'🧬',tech:'sanger',
+  d:'Read a patient DNA fragment and find differences from the reference.',
+  cost:{c:80},rew:{d:150,c:280,rep:3},heat:1,
+  steps:[
+   {k:'pip',t:'Sequencing Reaction',total:20,hint:'Template, primer, polymerase and labeled dideoxynucleotides.',
+    list:[['buf',2,.6],['prim',2,.6],['dna',2,.6],['pol',1,.4],['h2o',13,2]]},
+   {k:'run',machine:'sequencer',dur:30,t:'Sequencer Run',hint:'Capillary electrophoresis separates the labeled fragments.'},
+   {k:'align',t:'Chromatogram Analysis',muts:3,hint:'Compare the read with the reference. Tap the positions where the nucleotide differs.'}
+  ]},
+ {id:'culture',n:'E. coli Culture',ic:'🦠',tech:'transform',
+  d:'Grow a culture carrying the plasmid.',
+  cost:{c:60},rew:{d:120,c:240,rep:1},heat:3,
+  steps:[
+   {k:'pip',t:'Medium Preparation',total:30,hint:'The antibiotic is the selection.',
+    list:[['lb',24,3],['glu',3,.8],['plasm',2,.6],['abx',1,.4]]},
+   {k:'run',machine:'incub',dur:40,t:'Incubation at 37 °C',hint:'E. coli divides every ~20 min.'},
+   {k:'focus',t:'Microscopy ×1000',hint:'Adjust the focus.'}
+  ]},
+ {id:'micro',n:'Cell Line Microscopy',ic:'🔬',tech:'cells',
+  d:'Assess the state of the HEK293 culture.',
+  cost:{c:45},rew:{d:90,c:150,rep:2},heat:2,
+  steps:[{k:'focus',t:'Focusing ×400',hint:'The cells should be spread flat.'}]},
+ {id:'ngs_exp',n:'NGS Panel',ic:'📊',tech:'ngs',
+  d:'Massively parallel sequencing of an oncology panel.',
+  cost:{c:200},rew:{d:400,c:700,rep:5},heat:4,
+  steps:[
+   {k:'pip',t:'Library Preparation',total:30,hint:'Fragmentation, adapter ligation, amplification.',
+    list:[['buf',3,.8],['dna',3,.8],['pol',1,.4],['h2o',23,3]]},
+   {k:'run',machine:'sequencer',dur:45,t:'Panel Sequencing',hint:'Millions of clusters are read simultaneously.'},
+   {k:'align',t:'Read Alignment',muts:5,hint:'NGS gives hundreds of reads. Find all the driver variants.'}
+  ]},
+ {id:'protein_exp',n:'Enzyme Design',ic:'🥩',tech:'protein_design',
+  d:'Design an enzyme with a target activity.',
+  cost:{c:150},rew:{d:300,c:550,rep:4},heat:2,
+  steps:[
+   {k:'prog',t:'Design Parameters',custom:true,
+    hint:'AI balances protein stability, activity and expression.',
+    rows:[['len','Chain Length','amino acids',120],['tm','Stability','denaturation temperature',65],['gc','Activity','arbitrary units',50]],
+    ideal:{len:120,tm:65,gc:50},tol:{len:15,tm:5,gc:10}},
+   {k:'run',machine:'incub',dur:25,t:'Folding Simulation',hint:'AI folds the protein.'}
+  ]},
+ {id:'organoid_exp',n:'Organoid Growth',ic:'🫀',tech:'organoids',
+  d:'Grow a mini-gut from stem cells.',
+  cost:{c:120},rew:{d:220,c:420,rep:4},heat:1,
+  steps:[
+   {k:'pip',t:'Matrix and Growth Factors',total:30,hint:'Organoids grow in a matrix.',
+    list:[['lb',20,3],['glu',3,.8],['cult',5,1.2],['h2o',2,.6]]},
+   {k:'run',machine:'incub',dur:35,t:'Differentiation',hint:'Stem cells self-organize.'},
+   {k:'focus',t:'Organoid Microscopy',hint:'Look for crypts and villi.'}
+  ]},
+ {id:'crispr_ed',n:'CRISPR: Gene Edit',ic:'✂️',tech:'crispr',
+  d:'Assemble the RNP complex and deliver it into cells.',
+  cost:{c:180},rew:{d:420,c:780,rep:3},heat:12,
+  steps:[
+   {k:'pip',t:'RNP Complex Assembly',total:20,hint:'Cas9 + guide RNA first form a complex.',
+    list:[['cbuf',2,.6],['cas9',1.5,.5],['grna',1.5,.5],['cult',5,1.2],['h2o',10,2]]},
+   {k:'run',machine:'incub',dur:34,t:'Editing',hint:'The cell "stitches up" the cut itself.'},
+   {k:'gel',t:'Edit Check',size:300,hint:'Cut fragments run slightly differently.'}
+  ]},
+ {id:'base_edit_exp',n:'Point Edit',ic:'✂️',tech:'base_edit',
+  d:'Fix a single DNA letter without a double-strand break.',
+  cost:{c:200},rew:{d:380,c:650,rep:5},heat:10,
+  steps:[
+   {k:'pip',t:'Base Editor Assembly',total:20,hint:'Cas9 nickase + deaminase.',
+    list:[['cbuf',2,.6],['cas9',1.5,.5],['grna',1.5,.5],['cult',5,1.2],['h2o',10,2]]},
+   {k:'run',machine:'incub',dur:25,t:'Editing',hint:'The deaminase converts the base.'},
+   {k:'align',t:'Edit Verification',muts:1,hint:'Make sure exactly one letter was replaced.'}
+  ]},
+ {id:'mrna_exp',n:'mRNA Vaccine Synthesis',ic:'💉',tech:'mrna',
+  d:'Synthesize mRNA and package it into lipid nanoparticles.',
+  cost:{c:180},rew:{d:320,c:600,rep:5},heat:6,
+  steps:[
+   {k:'pip',t:'Transcription Reaction',total:30,hint:'DNA template → mRNA via T7 polymerase.',
+    list:[['buf',3,.8],['dntp',4,1],['dna',2,.6],['pol',1,.4],['h2o',20,3]]},
+   {k:'run',machine:'incub',dur:30,t:'Transcription and Packaging',hint:'The mRNA is packaged into lipid nanoparticles.'},
+   {k:'gel',t:'mRNA Check',size:800,hint:'On the gel, mRNA appears as a sharp band.'}
+  ]},
+ {id:'epigen_exp',n:'Epigenetic Reprogramming',ic:'⏳',tech:'epigenetics',
+  d:'Return patient cells to a "young" state.',
+  cost:{c:250},rew:{d:450,c:800,rep:6},heat:14,
+  steps:[
+   {k:'pip',t:'Reprogramming Factors',total:25,hint:'Oct4, Sox2, Klf4, c-Myc.',
+    list:[['buf',2,.6],['dna',2,.6],['pol',1,.4],['cult',10,2],['h2o',10,2]]},
+   {k:'run',machine:'incub',dur:40,t:'Reprogramming',hint:'Epigenetic marks are erased.'},
+   {k:'focus',t:'Pluripotency Assessment',hint:'Embryonic stem cell colonies.'}
+  ]}
+];
+const E=id=>EXPS.find(x=>x.id===id);
+
+/* ============================================================
+   КОНТРАКТЫ — каждый выбор может запускать протокол
+   ============================================================ */
+const CONS=[
+ {id:'first',n:'First Client',type:'legal',tech:['pcr'],
+  d:'A clinic asks you to confirm the pathogen in a patient by PCR.',
+  ch:[
+   {t:'Do it honestly',task:'pcr_gfp',minQ:70,rew:{d:40,c:220,rep:5},heat:0,edu:'PCR is the gold standard of infection diagnostics.'},
+   {t:'Inflate the bill',task:'pcr_gfp',minQ:50,rew:{d:20,c:90,dirty:300},heat:6,edu:'The difference went "off the books" — that is already dirty money.'}
+  ],
+  prod:{ic:'🧪',name:'PCR Diagnostics',stats:'Specificity 99.2% · 5 samples',use:'Pathogen confirmation for the clinic'}},
+ {id:'sample',n:'Suspicious Sample',type:'gray',tech:['pcr'],
+  d:'A stranger pays cash to analyze genetic material from another person without donor consent.',
+  ch:[
+   {t:'Take the job',task:'pcr_gfp',minQ:60,rew:{d:30,dirty:1200},heat:14,edu:'Genetic data is personal data. Analysis without consent is illegal.'},
+   {t:'Decline',rew:{rep:10,c:150},heat:-3,edu:'Refusing work without consent is basic bioethics.'}
+  ],
+  prod:{ic:'🧬',name:'Genetic Profile',stats:'16 loci · STR analysis',use:'Identity verification without consent'}},
+ {id:'viral_load',n:'Viral Load Monitoring',type:'legal',tech:['qpcr'],
+  d:'A patient on therapy needs the amount of virus monitored.',
+  ch:[{t:'Run the monitoring',task:'qpcr_q',minQ:70,rew:{d:80,c:320,rep:8},heat:1,edu:'Ct over time shows whether the therapy is working.'}],
+  prod:{ic:'📉',name:'Viral Load Trend',stats:'Ct 18→31 over 4 weeks',use:'Therapy effectiveness control'}},
+ {id:'insulin',n:'Insulin for a Pharma Company',type:'legal',tech:['transform'],
+  d:'Set up production of recombinant human insulin.',
+  ch:[{t:'Set up production',task:'culture',minQ:70,rew:{d:150,c:600,rep:12},heat:2,edu:'The first recombinant drug was insulin, 1982.'}],
+  prod:{ic:'💉',name:'Recombinant Insulin',stats:'Purity 98% · 10,000 doses',use:'Type 1 diabetes treatment'}},
+ {id:'gene_passport',n:'Genetic Passport',type:'legal',tech:['sanger'],
+  d:'An athlete ordered a personal genetic profile.',
+  ch:[
+   {t:'Do it with consent',task:'sanger_exp',minQ:70,rew:{d:120,c:400,rep:6},heat:0,edu:'Personal genomics helps tailor training loads.'},
+   {t:'Sell the data to insurers',task:'sanger_exp',minQ:50,rew:{d:50,dirty:900},heat:15,edu:'Selling genetic data without consent is a violation.'}
+  ],
+  prod:{ic:'🪪',name:'Genetic Passport',stats:'42 SNP markers · 9 loci',use:'Personalized recommendations'}},
+ {id:'paternity',n:'Paternity Test',type:'legal',tech:['sanger','primer_design'],
+  d:'A law firm asks you to run a paternity test.',
+  ch:[{t:'Run it officially',task:'sanger_exp',minQ:75,rew:{d:100,c:450,rep:10},heat:0,edu:'STR profiling compares repeating DNA regions.'}],
+  prod:{ic:'⚖️',name:'Paternity Report',stats:'Probability 99.99%',use:'Court ruling'}},
+ {id:'mutation_report',n:'Mutation Interpretation',type:'legal',tech:['seq_analysis'],
+  d:'A clinical geneticist sent a patient chromatogram and asks you to confirm the pathogenicity of the variant.',
+  ch:[{t:'Prepare the report',task:'sanger_exp',minQ:70,rew:{d:160,c:500,rep:8},heat:0,edu:'Variants are interpreted using the ACMG classification.'}],
+  prod:{ic:'📋',name:'Variant Report',stats:'Variant classified as pathogenic',use:'A diagnosis for the patient'}},
+ {id:'primer_order',n:'Primer Order',type:'legal',tech:['primer_design'],
+  d:'A university ordered primer design for panel PCR.',
+  ch:[{t:'Design them',task:'primer_exp',minQ:75,rew:{d:80,c:300,rep:5},heat:0,edu:'Good primers are half of PCR success.'}],
+  prod:{ic:'🧩',name:'Primer Set',stats:'12 pairs · Specificity 98%',use:'Panel diagnostics'}},
+ {id:'cancer_panel',n:'Oncology Panel',type:'legal',tech:['ngs'],
+  d:'A cancer center ordered tumor tissue sequencing to select therapy.',
+  ch:[
+   {t:'Sequence the panel',task:'ngs_exp',minQ:70,rew:{d:400,c:1500,rep:15},heat:2,edu:'Finding driver mutations makes it possible to pick a targeted drug.'},
+   {t:'Sell the data to pharma without consent',task:'ngs_exp',minQ:50,rew:{d:100,dirty:3500},heat:20,edu:'Patient genomic data is protected by law.'}
+  ],
+  prod:{ic:'🎯',name:'Tumor Profile',stats:'5 driver mutations found',use:'Targeted therapy selection'}},
+ {id:'enzyme_design',n:'Enzyme Design',type:'legal',tech:['protein_design'],
+  d:'A startup wants an enzyme that breaks down plastic.',
+  ch:[{t:'Design the enzyme',task:'protein_exp',minQ:75,rew:{d:500,c:2200,rep:18},heat:3,edu:'AI enzyme design is one of the most promising areas of biotech.'}],
+  prod:{ic:'♻️',name:'PETase-2 Enzyme',stats:'Activity ×3 vs wild type',use:'Plastic waste recycling'}},
+ {id:'organoid_test',n:'Drug Test on Organoids',type:'legal',tech:['organoids'],
+  d:'A pharma company is looking for an ethical alternative to animal testing.',
+  ch:[{t:'Run it on organoids',task:'organoid_exp',minQ:70,rew:{d:350,c:1300,rep:16},heat:0,edu:'Organoids are an ethical and often more accurate alternative to animal models.'}],
+  prod:{ic:'🫀',name:'Organoid Report',stats:'Toxicity assessed on 3 cell types',use:'Animal-free preclinical testing'}},
+ {id:'base_edit_fix',n:'Point Mutation Fix',type:'legal',tech:['base_edit','therapy'],
+  d:'The patient has sickle cell anemia — one letter in the hemoglobin gene.',
+  ch:[{t:'Fix the mutation',task:'base_edit_exp',minQ:75,rew:{d:600,c:2500,rep:20},heat:5,edu:'Base editing is used in sickle cell anemia therapy.'}],
+  prod:{ic:'🩸',name:'HBB Gene Correction',stats:'A→G replaced · 87% of cells',use:'Anemia treatment'}},
+ {id:'mrna_vax',n:'mRNA Vaccine',type:'legal',tech:['mrna'],
+  d:'An epidemiology center ordered a vaccine prototype against a new strain.',
+  ch:[
+   {t:'Develop the prototype',task:'mrna_exp',minQ:70,rew:{d:550,c:2400,rep:20},heat:2,edu:'mRNA vaccines are created in weeks — a record for vaccinology.'},
+   {t:'Sell the patent bypassing the regulator',task:'mrna_exp',minQ:50,rew:{d:200,dirty:5000},heat:22,edu:'Vaccines without regulator approval are dangerous.'}
+  ],
+  prod:{ic:'💉',name:'mRNA Vaccine Prototype',stats:'Spike protein stabilized · LNP packaging',use:'Emergency vaccination'}},
+ {id:'rejuvenation',n:'Rejuvenation Clinic',type:'illegal',tech:['epigenetics'],
+  d:'A private clinic for billionaires wants "epigenetic rejuvenation" without permits.',
+  ch:[
+   {t:'Run the procedures',task:'epigen_exp',minQ:60,rew:{d:300,dirty:60000},heat:50,edu:'Epigenetic reprogramming outside trials carries a risk of oncogenesis.'},
+   {t:'Decline and publish the data',rew:{rep:30,c:1200},heat:-10,edu:'Publishing results is the legal path to recognition.'}
+  ],
+  prod:{ic:'⏳',name:'"Rejuvenation" Protocol',stats:'Yamanaka factors · unlicensed',use:'Illegal procedures'}},
+ {id:'wheat',n:'Drought-Resistant Wheat',type:'legal',tech:['crispr'],
+  d:'An agribusiness wants a variety with an edited stress-response gene.',
+  ch:[
+   {t:'Register the variety',task:'crispr_ed',minQ:70,rew:{d:350,c:1500,rep:18},heat:3,edu:'GM varieties must be registered.'},
+   {t:'Sell without registration',task:'crispr_ed',minQ:50,rew:{d:150,c:500,dirty:2600},heat:16,edu:'Trading unregistered GM seeds is a violation.'}
+  ],
+  prod:{ic:'🌾',name:'Gen Drive-1 Variety',stats:'Resistance +85% · Yield +15%',use:'Arid regions'}},
+ {id:'doping',n:'"Sports Upgrade"',type:'gray',tech:['vectors'],
+  d:'A coach asks for a vector that boosts endurance in athletes.',
+  ch:[
+   {t:'Do it disguised as therapy',task:'mrna_exp',minQ:60,rew:{d:120,dirty:6000},heat:22,edu:'Gene doping is banned by WADA.'},
+   {t:'Decline',rew:{rep:12},heat:-2,edu:'Somatic therapy ≠ enhancing healthy people.'}
+  ],
+  prod:{ic:'💪',name:'EPO-Boost Vector',stats:'Endurance +30% · AAV carrier',use:'Covert performance enhancement'}},
+ {id:'baby',n:'Designer Baby',type:'illegal',tech:['crispr'],
+  d:'A wealthy couple wants to choose the intelligence and looks of their future child.',
+  ch:[
+   {t:'Take the contract',task:'crispr_ed',minQ:60,rew:{d:250,dirty:50000},heat:45,edu:'Germline editing is heritable and banned.'},
+   {t:'Decline and notify the regulator',rew:{rep:25,c:800},heat:-8,edu:'The He Jiankui case (2018) ended in a prison sentence.'}
+  ],
+  prod:{ic:'👶',name:'Edited Embryo',stats:'3 edits · Mosaicism 12%',use:'Selected intelligence and appearance traits'}},
+ {id:'bioweapon',n:'Pathogen Order',type:'illegal',tech:['crispr','vectors'],
+  d:'An anonymous client pays for an "enhanced" version of a known virus.',
+  ch:[
+   {t:'Agree',task:'mrna_exp',minQ:60,rew:{dirty:120000},heat:70,edu:'Developing bioweapons violates the 1972 Convention.'},
+   {t:'Report to the authorities',rew:{rep:35,c:2500},heat:-15,edu:'Dual-use research of concern.'}
+  ],
+  prod:{ic:'🦠',name:'Modified Virus',stats:'R₀ 4.2 · Fatality rate 3%',use:'Biological weapon (banned)'}},
+ {id:'self',n:'Self-Experiment',type:'gray',tech:['therapy'],
+  d:'You can apply your own therapy to yourself.',
+  ch:[
+   {t:'Inject yourself',task:'epigen_exp',minQ:50,rew:{selfBoost:true},heat:18,edu:'DIY gene therapy: immune response, mosaicism.'},
+   {t:'Wait for trials',rew:{rep:14},heat:-2,edu:'Phases I–III exist for a reason.'}
+  ],
+  prod:{ic:'🧬',name:'Self-Modification',stats:'+6 cognitive · Immune response risk',use:'Boosting your own stats'}}
+];
+
+const MODS=[
+ {id:'m_cog',n:'Memory Therapy (BDNF)',ic:'🧠',tech:['hack'],cost:{d:1200,c:4000},eff:{cog:15},heat:22,risk:.35,edu:'Boosts neuroplasticity. Risk: tissue hyperproliferation.'},
+ {id:'m_end',n:'Myostatin Blockade',ic:'💪',tech:['therapy'],cost:{d:900,c:3000},eff:{end:18},heat:18,risk:.3,edu:'Muscle mass and motor precision grow. Risk: strain on the heart.'},
+ {id:'m_imm',n:'Immune Boost',ic:'🛡️',tech:['vectors'],cost:{d:800,c:2500},eff:{imm:20},heat:15,risk:.3,edu:'Lowers the chance of side effects. Risk: autoimmunity.'},
+ {id:'m_str',n:'Stress Resistance',ic:'😌',tech:['therapy'],cost:{d:1000,c:3500},eff:{str:16},heat:16,risk:.28,edu:'The HPA axis is under control.'},
+ {id:'m_cha',n:'Neuro-Charisma',ic:'✨',tech:['hack'],cost:{d:1400,c:5000},eff:{cha:18},heat:20,risk:.32,edu:'Speech and facial expressions become more persuasive.'}
+];
+
+const STAFF=[
+ {id:'lab_tech',n:'Lab Technician',ic:'🧑‍🔬',cost:{c:1200},d:'Prepares mixes for you: pipetting tolerance ×1.4, instrument runs −10%.',bonus:'🧪 Tolerance ×1.4 · ⏱ Runs −10%'},
+ {id:'bioinf',n:'Bioinformatician',ic:'💻',cost:{c:2000},d:'Analyzes data: bioinformatics research ×2 faster.',bonus:'⚡ Bioinformatics ×2'},
+ {id:'geneticist',n:'Geneticist',ic:'🧬',cost:{c:2500},d:'All genetic engineering and therapy research ×1.5 faster.',bonus:'⚡ Genetic engineering ×1.5'},
+ {id:'coordinator',n:'Coordinator',ic:'📋',cost:{c:3000},d:'Organizes the work: all research ×1.3 faster.',bonus:'⚡ All research ×1.3'}
+];
+
+/* ---------- СОСТОЯНИЕ ---------- */
+const DEF=()=>({
+ res:{d:120,c:600,dirty:0,rep:0,heat:0},
+ tech:{pcr:'done'},
+ research:null,
+ run:null,
+ activeContract:null,
+ cons:{},mods:[],upg:[],staff:[],
+ av:{cog:10,end:10,imm:10,str:10,cha:10},
+ debuff:null,demo:false,tab:'lab',seen:{}
+});
+let S=DEF();
+let lockedOpen=false;
+const KEY='genDrive_v3';
+
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function load(){
+ try{
+  const r=localStorage.getItem(KEY);
+  if(r){
+   S=Object.assign(DEF(),JSON.parse(r));
+   if(!S.staff)S.staff=[];
+   if(!S.upg)S.upg=[];
+   if(!S.activeContract)S.activeContract=null;
+  }
+ }catch(e){}
+}
+
+/* ---------- ПРОИЗВОДНЫЕ ---------- */
+const has=id=>S.tech[id]==='done';
+const dataMult=()=>(1+S.av.cog/200)*(S.debuff?.k==='cog'?.85:1);
+const crMult=()=>(1+S.av.cha/200)*(S.upg.includes('graykit')?1.2:1);
+const tolMult=()=>(1+S.av.end/200)*(S.upg.includes('pipbot')?1.8:1)*(S.staff.includes('lab_tech')?1.4:1);
+const qBonus=()=>(S.upg.includes('laminar')?.08:0);
+const durMult=()=>(S.upg.includes('cycler')?.65:1)*(S.staff.includes('lab_tech')?.9:1)*(S.demo?.033:1);
+const tmult=()=>S.demo?.033:1;
+const phase=()=>PHASES.filter(p=>S.res.rep>=p[0]).pop()[1];
+const researchSpeedMult=(id)=>{
+ let m=1;const br=T(id).br;
+ if(S.staff.includes('coordinator'))m/=1.3;
+ if(S.staff.includes('geneticist')&&(br==='Genetic Engineering'||br==='Gene Therapy'))m/=1.5;
+ if(S.staff.includes('bioinf')&&br==='Bioinformatics')m/=2;
+ if(S.upg.includes('biostat')&&br==='Bioinformatics')m/=1.5;
+ return m;
+};
+
+/* ============================================================
+   ПРОТОКОЛ ЭКСПЕРИМЕНТА
+   ============================================================ */
+function startExp(id){
+ const e=E(id);
+ if(!has(e.tech))return note('Tech required: '+T(e.tech).n,'err');
+ if(S.run)return note('Finish the current protocol first','warn');
+ if(S.res.c<(e.cost.c||0))return note('Not enough credits for consumables','err');
+ S.res.c-=e.cost.c||0;
+ const st=e.steps[0];
+ S.run={id,step:0,sc:{},pip:{},sel:st.k==='pip'?st.list[0][0]:null,
+        prog:{den:80,ann:45,ext:60,cyc:20,len:18,tm:50,gc:40},
+        gel:{loaded:false,volt:100,t0:0,done:false},
+        focus:{v:20,target:35+Math.floor(Math.random()*45)},
+        align:null,t0:0,t1:0};
+ save();render();
+ note('Protocol started: '+e.n);
+}
+function abortExp(){S.run=null;S.activeContract=null;save();render();note('Protocol aborted. Contract canceled.','warn')}
+function curStep(){const r=S.run;return r?E(r.id).steps[r.step]:null}
+
+function pipAdd(v){
+ const st=curStep();if(!st||st.k!=='pip')return;
+ const id=S.run.sel;const cur=S.run.pip[id]||0;
+ S.run.pip[id]=Math.min(st.total*1.6,+(cur+v).toFixed(2));
+ drawTube();drawReag();
+}
+function pipScore(st){
+ let s=0;
+ st.list.forEach(([id,tg,tol])=>{
+  const v=S.run.pip[id]||0,t=tol*tolMult();
+  const err=Math.abs(v-tg)/t;
+  s+=err<=1?1:Math.max(0,1-(err-1)/2);
+ });
+ return s/st.list.length;
+}
+function progAdj(k,d){
+ const st=curStep();const p=S.run.prog;
+ const lim={den:[70,99,1],ann:[35,75,1],ext:[55,80,1],cyc:[15,45,1],len:[15,30,1],tm:[45,75,1],gc:[30,70,1]}[k];
+ if(!lim)return;
+ p[k]=Math.max(lim[0],Math.min(lim[1],p[k]+d*lim[2]));
+ save();render();
+}
+function progScore(st){
+ let s=0,n=0;let keys;
+ if(st.custom&&st.rows)keys=st.rows.map(r=>r[0]);
+ else keys=st.two?['den','ann','cyc']:['den','ann','ext','cyc'];
+ keys.forEach(k=>{
+  if(S.run.prog[k]===undefined)return;
+  const err=Math.abs(S.run.prog[k]-st.ideal[k])/st.tol[k];
+  s+=err<=1?1:Math.max(0,1-(err-1)/2);n++;
+ });
+ return n?s/n:0.7;
+}
+function beginRun(){
+ const st=curStep();
+ let m=durMult();
+ if(st.machine==='sequencer'&&S.upg.includes('sequencer'))m*=0.7;
+ const dur=Math.max(4000,st.dur*1000*m);
+ S.run.t0=Date.now();S.run.t1=Date.now()+dur;save();render();
+}
+function runPhaseAt(frac){
+ const st=curStep(),cyc=S.run.prog.cyc||30;
+ const x=frac*cyc,c=Math.floor(x),p=x-c;
+ const pr=S.run.prog;
+ let temp,ph;
+ if(p<.3){temp=pr.den;ph='den'}
+ else if(p<.45){temp=pr.den+(pr.ann-pr.den)*((p-.3)/.15);ph='cool'}
+ else if(p<.65){temp=pr.ann;ph='ann'}
+ else if(p<.78){temp=pr.ann+(pr.ext-pr.ann)*((p-.65)/.13);ph='warm'}
+ else{temp=pr.ext;ph='ext'}
+ return{temp,cycle:Math.min(c+1,cyc),ph};
+}
+function gelLoad(){S.run.gel.loaded=true;save();render()}
+function gelVolt(v){S.run.gel.volt=v;save();render()}
+function gelStart(){
+ S.run.gel.t0=Date.now();
+ S.run.gel.t1=Date.now()+Math.max(3000,7000*durMult());
+ save();render();
+}
+function gelBands(){
+ const st=curStep(),r=S.run;
+ const pipS=r.sc[Object.keys(r.sc).find(k=>E(r.id).steps[k].k==='pip')]??1;
+ const pr=r.prog,hasProg=E(r.id).steps.some(s=>s.k==='prog');
+ const noProduct=hasProg&&(pr.den<88||(r.pip.dna!==undefined&&r.pip.dna<.4)||(r.pip.pol!==undefined&&r.pip.pol<.2));
+ const faint=pipS<.6||(hasProg&&pr.ann>68);
+ const extra=hasProg&&pr.ann<50;
+ const smear=r.gel.volt>=140;
+ return{noProduct,faint,extra,smear,pipS};
+}
+function gelScore(){
+ const b=gelBands();let s=1;
+ if(b.noProduct)s=.1;
+ if(b.faint)s-=.3;
+ if(b.extra)s-=.3;
+ if(b.smear)s-=.2;
+ if(S.run.gel.volt===100)s+=.05;
+ return Math.max(0,Math.min(1,s));
+}
+function focusSet(v){S.run.focus.v=+v;drawFocus()}
+function focusScore(){const f=S.run.focus;return Math.max(0,1-Math.abs(f.v-f.target)/28)}
+function ensureAlign(st){
+ if(S.run.align)return;
+ const n=60,bases=['A','T','G','C'];
+ let ref='';
+ for(let i=0;i<n;i++)ref+=bases[Math.floor(Math.random()*4)];
+ const arr=ref.split('');
+ const muts=[],mutCount=st.muts||3;
+ while(muts.length<mutCount){
+  const pos=Math.floor(Math.random()*n);
+  if(muts.some(m=>m.pos===pos))continue;
+  const orig=arr[pos];
+  let nb=bases[Math.floor(Math.random()*4)];
+  while(nb===orig)nb=bases[Math.floor(Math.random()*4)];
+  arr[pos]=nb;
+  muts.push({pos,from:orig,to:nb});
+ }
+ S.run.align={ref,sample:arr.join(''),muts,found:[],errors:0};
+ save();
+}
+function alignClick(idx){
+ const a=S.run.align;if(!a)return;
+ if(a.found.includes(idx))return;
+ if(a.muts.some(m=>m.pos===idx)){
+  a.found.push(idx);
+  note('✓ Mutation found: '+a.ref[idx]+'→'+a.sample[idx]);
+ }else{
+  a.errors++;
+  note('✗ No difference here','warn');
+ }
+ save();render();
+}
+function alignScore(st){
+ const a=S.run.align;if(!a)return 0.5;
+ const foundRatio=a.found.length/(a.muts.length||1);
+ const penalty=Math.min(0.5,a.errors*0.1);
+ return Math.max(0,foundRatio-penalty);
+}
+function nextStep(){
+ const e=E(S.run.id),st=e.steps[S.run.step];
+ if(st.k==='pip'){
+  const empty=st.list.some(([id])=>!S.run.pip[id]);
+  if(empty)return note('Not all components added','warn');
+  S.run.sc[S.run.step]=pipScore(st);
+ }
+ if(st.k==='prog')S.run.sc[S.run.step]=progScore(st);
+ if(st.k==='run'){
+  if(!S.run.t1)return note('Start the instrument first','warn');
+  if(Date.now()<S.run.t1)return note('The process is still running','warn');
+  S.run.sc[S.run.step]=.7+.3*(S.run.sc[S.run.step-1]??.8);
+ }
+ if(st.k==='gel'){
+  if(!S.run.gel.done)return note('Wait for the run to finish','warn');
+  S.run.sc[S.run.step]=gelScore();
+ }
+ if(st.k==='focus')S.run.sc[S.run.step]=focusScore();
+ if(st.k==='align'){
+  if(!S.run.align||S.run.align.found.length===0)return note('Find at least one mutation','warn');
+  S.run.sc[S.run.step]=alignScore(st);
+ }
+ if(S.run.step<e.steps.length-1){
+  S.run.step++;S.run.t0=0;S.run.t1=0;
+  const ns=e.steps[S.run.step];
+  S.run.sel=ns.k==='pip'?ns.list[0][0]:null;
+  save();render();
+ }else finishExp();
+}
+function finishExp(){
+ const e=E(S.run.id),sc=S.run.sc;
+ let q=Object.values(sc).reduce((a,b)=>a+b,0)/e.steps.length;
+ q=Math.max(0,Math.min(1,q+qBonus()));
+ if(S.upg.includes('spectro')&&e.steps.some(s=>s.k==='run'&&(s.machine==='thermal'||s.machine==='qpcr')))q=Math.min(1,q+0.1);
+ const lines=e.steps.map((s,i)=>`${s.t}: ${Math.round((sc[i]??0)*100)}%`);
+
+ /* --- РАБОТА ПО КОНТРАКТУ --- */
+ if(S.activeContract){
+  S.res.heat=Math.min(100,S.res.heat+(e.heat||0)*(1+(1-q)*.6));
+  S.run=null;
+  resolveContract(q);
+  S.activeContract=null;
+  save();render();
+  return;
+ }
+
+ /* --- ОБЫЧНЫЙ ФАРМ --- */
+ const m=.45+q*.95;
+ let cGain=Math.round((e.rew.c||0)*m*crMult());
+ if(S.upg.includes('bioreactor')&&e.steps.some(s=>s.k==='run'&&s.machine==='incub'))cGain=Math.round(cGain*1.25);
+ const gain={d:Math.round((e.rew.d||0)*m*dataMult()),c:cGain,rep:q>=.75?(e.rew.rep||0):0};
+ S.res.d+=gain.d;S.res.c+=gain.c;S.res.rep+=gain.rep;
+ S.res.heat=Math.min(100,S.res.heat+(e.heat||0)*(1+(1-q)*.6));
+ const verdict=q>=.85?'Excellent protocol.':q>=.6?'A workable result.':'Protocol completed with errors.';
+ const gelNote=e.steps.some(s=>s.k==='gel')?gelExplain():'';
+ S.run=null;save();render();
+ modal(`<h3>${q>=.6?'✅':'⚠️'} Protocol complete</h3>
+  <p><b>${e.n}</b><br>Quality: <b>${Math.round(q*100)}%</b></p>
+  ${lines.map(l=>`<div class="kv"><span>${l.split(':')[0]}</span><b>${l.split(':')[1]}</b></div>`).join('')}
+  <p style="margin-top:9px">${verdict}</p>
+  ${gelNote?`<p>🔎 ${gelNote}</p>`:''}
+  <p><b>Awarded:</b> 🧪 +${gain.d} · 💰 +${gain.c}${gain.rep?` · ⭐ +${gain.rep}`:''}</p>
+  <button class="btn wide" data-act="close">Collect result</button>`);
+}
+function gelExplain(){
+ const r=S.run;if(!r)return'';
+ const st=curStep();if(!st||st.k!=='gel')return'';
+ const b=gelBands();
+ if(b.noProduct)return'No band: denaturation below 88 °C did not melt the helix.';
+ let s=[];
+ if(b.extra)s.push('extra bands — annealing temperature too low');
+ if(b.faint)s.push('faint band — too little product');
+ if(b.smear)s.push('smear — 140 V overheats the gel');
+ if(!s.length)s.push('one sharp band of the right size');
+ return s.join('; ')+'.';
+}
+
+/* ============================================================
+   КОНТРАКТЫ С ПРОТОКОЛАМИ
+   ============================================================ */
+function acceptContract(id,ci){
+ const c=CONS.find(x=>x.id===id);
+ const ch=c.ch[ci];
+ if(S.cons[id])return;
+ if(S.run)return note('Finish the current protocol first','warn');
+ if(ch.task){
+  const e=E(ch.task);
+  if(!has(e.tech))return note('Tech required: '+T(e.tech).n,'err');
+  if(S.res.c<(e.cost.c||0))return note('Not enough credits for consumables','err');
+  startExpForContract(ch.task,id,ci);
+ }else{
+  doCon(id,ci);
+ }
+}
+function startExpForContract(expId,contractId,choiceIdx){
+ const e=E(expId);
+ S.res.c-=e.cost.c||0;
+ const st=e.steps[0];
+ S.run={id:expId,step:0,sc:{},pip:{},sel:st.k==='pip'?st.list[0][0]:null,
+        prog:{den:80,ann:45,ext:60,cyc:20,len:18,tm:50,gc:40},
+        gel:{loaded:false,volt:100,t0:0,done:false},
+        focus:{v:20,target:35+Math.floor(Math.random()*45)},
+        align:null,t0:0,t1:0};
+ S.activeContract={id:contractId,choiceIdx:choiceIdx};
+ save();render();
+ note('📋 Contract accepted. Protocol: '+e.n);
+}
+function resolveContract(quality){
+ const ac=S.activeContract;
+ const c=CONS.find(x=>x.id===ac.id);
+ const ch=c.ch[ac.choiceIdx];
+ const minQ=(ch.minQ||70)/100;
+ let mult=1,verdict='';
+ if(quality>=0.9){mult=1.2;verdict='Superb quality: +20% pay'}
+ else if(quality>=minQ){mult=1;verdict='Quality within spec: full pay'}
+ else{mult=0.5;verdict='Low quality: −50% pay'}
+ const r=ch.rew;
+ const g={
+  d:r.d?Math.round(r.d*dataMult()*mult):0,
+  c:r.c?Math.round(r.c*crMult()*mult):0,
+  dirty:r.dirty?Math.round(r.dirty*mult):0,
+  rep:r.rep?Math.round(r.rep*(S.upg.includes('cryo')?1.05:1)):0
+ };
+ S.res.d+=g.d;S.res.c+=g.c;S.res.dirty+=g.dirty;S.res.rep+=g.rep;
+ if(r.selfBoost){
+  if(Math.random()<.5){S.av.cog+=6;S.av.end+=4;note('🧬 It took hold: +6 cognitive, +4 endurance')}
+  else{S.debuff={k:'cog',until:Date.now()+300000};S.av.cog=Math.max(1,S.av.cog-4);note('⚠️ Immune response: −4 cognitive for 5 min','err')}
+ }
+ S.res.heat=Math.max(0,Math.min(100,S.res.heat+(ch.heat||0)));
+ S.cons[ac.id]='done';
+ const p=c.prod;
+ modal(`<h3>${quality>=minQ?'✅':'⚠️'} Contract complete: ${c.n}</h3>
+  <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:12px;margin:10px 0;text-align:center">
+   <div style="font-size:48px;margin-bottom:8px">${p.ic}</div>
+   <div style="font-size:14px;font-weight:700;margin-bottom:6px">${p.name}</div>
+   <div style="font-size:11px;color:var(--txt2);margin-bottom:4px">${p.stats}</div>
+   <div style="font-size:10px;color:var(--txt2)">${p.use}</div>
+  </div>
+  <div class="kv"><span>Protocol quality</span><b>${Math.round(quality*100)}%</b></div>
+  <div class="kv"><span>Verdict</span><b>${verdict}</b></div>
+  <p style="font-size:12px;color:var(--txt2);margin-top:8px">${ch.edu}</p>
+  <p style="margin-top:8px"><b>Payment:</b> ${[g.d?`🧪 +${g.d}`:'',g.c?`💰 +${g.c}`:'',g.dirty?`💵 +${g.dirty}`:'',g.rep?`⭐ +${g.rep}`:''].filter(Boolean).join(' · ')}</p>
+  <button class="btn wide" data-act="close">Collect</button>`);
+}
+function doCon(id,ci){
+ const c=CONS.find(x=>x.id===id),ch=c.ch[ci];
+ if(S.cons[id])return;
+ const r=ch.rew;
+ if(r.d)S.res.d+=Math.round(r.d*dataMult());
+ if(r.c)S.res.c+=Math.round(r.c*crMult());
+ if(r.dirty)S.res.dirty+=r.dirty;
+ if(r.rep)S.res.rep+=Math.round(r.rep*(S.upg.includes('cryo')?1.05:1));
+ S.res.heat=Math.max(0,Math.min(100,S.res.heat+(ch.heat||0)));
+ if(r.selfBoost){
+  if(Math.random()<.5){S.av.cog+=6;S.av.end+=4;note('🧬 It took hold: +6 cognitive, +4 endurance')}
+  else{S.debuff={k:'cog',until:Date.now()+300000};S.av.cog=Math.max(1,S.av.cog-4);note('⚠️ Immune response: −4 cognitive for 5 min','err')}
+ }
+ S.cons[id]='done';save();render();
+ const p=c.prod;
+ modal(`<h3>${p.ic} PRODUCT: ${p.name}</h3>
+  <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:12px;margin:10px 0;text-align:center">
+   <div style="font-size:48px;margin-bottom:8px">${p.ic}</div>
+   <div style="font-size:14px;font-weight:700;margin-bottom:6px">${p.name}</div>
+   <div style="font-size:11px;color:var(--txt2);margin-bottom:4px">${p.stats}</div>
+   <div style="font-size:10px;color:var(--txt2)">${p.use}</div>
+  </div>
+  <p style="font-size:12px;color:var(--txt2)">${ch.edu}</p>
+  <button class="btn wide" data-act="close">Collect</button>`);
+}
+
+/* ============================================================
+   ИССЛЕДОВАНИЯ / ПЕРСОНАЛ / МОДИФИКАЦИИ / ОБОРУДОВАНИЕ
+   ============================================================ */
+function researchCheck(id){
+ const t=T(id);
+ if(has(id))return{ok:false,why:'Already researched'};
+ if(S.research?.id===id)return{ok:false,why:'In progress'};
+ const miss=t.req.filter(r=>!has(r));
+ if(miss.length)return{ok:false,why:'Requires: '+miss.map(m=>T(m).n).join(', ')};
+ if(S.research)return{ok:false,why:'Busy with another topic'};
+ if(S.res.d<t.d)return{ok:false,why:`Not enough data: ${Math.ceil(t.d-S.res.d)}`};
+ if(S.res.c<t.c)return{ok:false,why:`Not enough credits: ${Math.ceil(t.c-S.res.c)}`};
+ return{ok:true};
+}
+function research(id){
+ const chk=researchCheck(id);if(!chk.ok)return note(chk.why,'warn');
+ const t=T(id);S.res.d-=t.d;S.res.c-=t.c;
+ const dur=t.t*1000*tmult()*researchSpeedMult(id);
+ S.research={id,start:Date.now(),end:Date.now()+dur};
+ save();render();note('Research started: '+t.n);
+}
+function applyMod(id){
+ const m=MODS.find(x=>x.id===id);
+ if(S.mods.includes(id))return;
+ if(!m.tech.every(has))return note('Tech missing','warn');
+ if(S.res.d<m.cost.d||S.res.c<m.cost.c)return note('Not enough resources','warn');
+ S.res.d-=m.cost.d;S.res.c-=m.cost.c;
+ for(const k in m.eff)S.av[k]+=m.eff[k];
+ S.res.heat=Math.min(100,S.res.heat+m.heat);
+ const risk=Math.max(.05,m.risk-S.av.imm/300);
+ let extra='';
+ if(Math.random()<risk){S.av.imm=Math.max(1,S.av.imm-5);extra='<p>⚠️ Side effect: −5 immunity.</p>'}
+ S.mods.push(id);save();render();
+ modal(`<h3>${m.ic} ${m.n}</h3><p>${m.edu}</p>${extra}<button class="btn wide" data-act="close">Close</button>`);
+}
+function buyUpg(id){
+ const u=UPG.find(x=>x.id===id);if(S.upg.includes(id))return;
+ const c=u.cost;
+ if(c.c&&S.res.c<c.c)return note('Not enough credits','warn');
+ if(c.dirty&&S.res.dirty<c.dirty)return note('Not enough dirty money','warn');
+ if(c.c)S.res.c-=c.c;
+ if(c.dirty){S.res.dirty-=c.dirty;S.res.heat=Math.min(100,S.res.heat+8)}
+ S.upg.push(id);save();render();note('Installed: '+u.n);
+}
+function hireStaff(id){
+ const st=STAFF.find(x=>x.id===id);
+ if(S.staff.includes(id))return;
+ if(S.res.c<st.cost.c)return note('Not enough credits','warn');
+ S.res.c-=st.cost.c;
+ S.staff.push(id);
+ save();render();note('🤝 Hired: '+st.n);
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+function render(){
+ document.getElementById('rData').textContent=fmt(S.res.d);
+ document.getElementById('rCr').textContent=fmt(S.res.c);
+ document.getElementById('rDirty').textContent=fmt(S.res.dirty);
+ document.getElementById('rRep').textContent=fmt(S.res.rep);
+ document.getElementById('phase').textContent=phase();
+ const h=Math.round(S.res.heat);
+ document.getElementById('heatV').textContent=h+'%';
+ const f=document.getElementById('heatF');f.style.width=h+'%';
+ f.style.background=h<35?'var(--acc)':h<70?'var(--warn)':'var(--dan)';
+ document.getElementById('rRun').textContent=S.run?'protocol':S.research?short(S.research.end-Date.now()):'—';
+ ['lab','tech','con','you'].forEach(t=>{
+  document.getElementById('s-'+t).classList.toggle('on',S.tab===t)});
+ document.querySelectorAll('.nav-i').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+ if(S.tab==='lab')renderLab();
+ if(S.tab==='tech')renderTech();
+ if(S.tab==='con')renderCon();
+ if(S.tab==='you')renderYou();
+}
+
+function renderLab(){
+ const el=document.getElementById('s-lab');
+ let h='';
+ if(S.run){
+  h=renderProtocol();
+  el.innerHTML=h;
+  const st=curStep();
+  if(st){if(st.k==='pip'){drawTube();drawReag()}if(st.k==='focus')drawFocus()}
+  return;
+ }
+ h+=benchSVG();
+ h+=helix('Helix','The bench is free. Pick a protocol.');
+ if(S.research){
+  const t=T(S.research.id);
+  h+=`<div class="card act"><div class="row"><div class="t-name">🌡️ Researching: ${t.n}</div><div class="pill p-act" id="resLeft">${short(S.research.end-Date.now())}</div></div>
+  <div class="t-desc">${t.edu}</div></div>`;
+ }
+ const activeBuffs=S.upg.map(id=>UPG.find(u=>u.id===id)).filter(Boolean);
+ if(activeBuffs.length){
+  h+=`<div class="card done"><div class="t-name">⚙️ Active equipment</div>`;
+  activeBuffs.forEach(u=>{h+=`<div class="t-desc" style="margin-top:4px">${u.ic} ${u.n}: <span style="color:var(--acc)">${u.bonus}</span></div>`});
+  h+=`</div>`;
+ }
+ h+='<div class="h2">Protocols</div>';
+ const availExps=EXPS.filter(e=>has(e.tech));
+ const lockedExps=EXPS.filter(e=>!has(e.tech));
+ availExps.forEach(e=>{
+  const steps=e.steps.map(s=>({pip:'🧪',prog:'🌡️',run:'⚙️',gel:'📊',focus:'🔬',align:'🧩'}[s.k])).join(' ');
+  h+=`<div class="card">
+   <div class="row"><div class="t-name">${e.ic} ${e.n}</div><div class="pill p-ok">${steps}</div></div>
+   <div class="t-desc">${e.d}</div>
+   <div class="meta"><span>💰 consumables ${e.cost.c||0}</span><span>🧪 +${e.rew.d}</span><span>💰 +${e.rew.c}</span>${e.heat?`<span style="color:var(--warn)">👁 +${e.heat}</span>`:''}</div>
+   <button class="btn wide" data-act="exp" data-id="${e.id}">Start protocol</button>
+  </div>`;
+ });
+ if(lockedExps.length){
+  h+=`<div class="locked-header" data-act="toggleLocked">
+   <span style="font-size:11px;color:var(--txt2)">🔒 Locked protocols (${lockedExps.length})</span>
+   <span class="locked-arrow ${lockedOpen?'open':''}">▼</span>
+  </div>`;
+  if(lockedOpen){
+   lockedExps.forEach(e=>{
+    const steps=e.steps.map(s=>({pip:'🧪',prog:'🌡️',run:'⚙️',gel:'📊',focus:'🔬',align:'🧩'}[s.k])).join(' ');
+    h+=`<div class="card off">
+     <div class="row"><div class="t-name">${e.ic} ${e.n}</div><div class="pill p-lock">${steps}</div></div>
+     <div class="t-desc">${e.d}</div>
+     <div class="why">🔒 Tech required: ${T(e.tech).n}</div>
+    </div>`;
+   });
+  }
+ }
+ h+='<div class="h2">Equipment</div>';
+ const availUpg=UPG.filter(u=>!u.tech||has(u.tech));
+ const lockedUpg=UPG.filter(u=>u.tech&&!has(u.tech)&&!S.upg.includes(u.id));
+ availUpg.forEach(u=>{
+  const own=S.upg.includes(u.id);
+  const cost=u.cost.c?`💰 ${u.cost.c}`:`💵 ${u.cost.dirty}`;
+  h+=`<div class="card ${own?'done':''}"><div class="row"><div class="t-name">${u.ic} ${u.n}</div>${own?'<div class="pill p-done">installed</div>':`<div class="pill p-lock">${cost}</div>`}</div>
+  <div class="t-desc">${u.d}</div>
+  <div class="why" style="color:var(--acc)">${u.bonus}</div>
+  ${own?'':`<button class="btn wide" data-act="buy" data-id="${u.id}">Buy</button>`}</div>`;
+ });
+ if(lockedUpg.length){
+  h+=`<div class="t-desc" style="margin-top:6px;color:var(--txt2)">🔒 ${lockedUpg.length} more equipment items will unlock with new technologies</div>`;
+ }
+ h+='<div class="h2">Team</div>';
+ STAFF.forEach(u=>{
+  const own=S.staff.includes(u.id);
+  h+=`<div class="card ${own?'done':''}"><div class="row"><div class="t-name">${u.ic} ${u.n}</div>${own?'<div class="pill p-done">on staff</div>':`<div class="pill p-lock">💰 ${u.cost.c}</div>`}</div>
+  <div class="t-desc">${u.d}</div>
+  <div class="why" style="color:var(--acc)">${u.bonus}</div>
+  ${own?'':`<button class="btn wide" data-act="hire" data-id="${u.id}">Hire</button>`}</div>`;
+ });
+ el.innerHTML=h;
+}
+
+function renderProtocol(){
+ const e=E(S.run.id),st=curStep(),i=S.run.step;
+ const contractInfo=S.activeContract?`<div class="step-s" style="color:var(--info)">📋 Contract job: ${CONS.find(x=>x.id===S.activeContract.id)?.n||''}</div>`:'';
+ let h=`<div class="row" style="margin-bottom:8px">
+   <div><div class="t-name">${e.ic} ${e.n}</div><div class="step-s">Step ${i+1} of ${e.steps.length}</div>${contractInfo}</div>
+   <button class="btn sec" data-act="abort">Abort</button></div>
+  <div class="steps">${e.steps.map((s,k)=>`<div class="step-d ${k<i?'ok':k===i?'on':''}"></div>`).join('')}</div>
+  <div class="step-t">${st.t}</div>`;
+ h+=helix('Helix · why it works',st.hint);
+ h+='<div class="stage">';
+ if(st.k==='pip')h+=pipHTML(st);
+ if(st.k==='prog')h+=progHTML(st);
+ if(st.k==='run')h+=runHTML(st);
+ if(st.k==='gel')h+=gelHTML(st);
+ if(st.k==='focus')h+=focusHTML(st);
+ if(st.k==='align')h+=alignHTML(st);
+ h+='</div>';
+ let label='Next →',dis='';
+ if(st.k==='run'){if(!S.run.t1){label='▶ Start the instrument'}else if(Date.now()<S.run.t1){label='Running…';dis='disabled'}}
+ if(st.k==='gel'){if(!S.run.gel.loaded){label='Load the sample into the well'}else if(!S.run.gel.t0){label='▶ Start electrophoresis'}else if(!S.run.gel.done){label='Running…';dis='disabled'}}
+ if(i===e.steps.length-1&&['gel','focus','run','align'].includes(st.k))label='Finish protocol ✓';
+ const act=st.k==='run'?(S.run.t1?'next':'run'):st.k==='gel'?(!S.run.gel.loaded?'gload':!S.run.gel.t0?'gstart':'next'):'next';
+ h+=`<button class="btn wide" data-act="${act}" ${dis}>${label}</button>`;
+ if(st.k==='pip')h+=`<div class="hint-s">tap = +0.5 µL · hold = pours fast · tolerance ×${tolMult().toFixed(1)}</div>`;
+ return h;
+}
+
+function pipHTML(st){
+ return `<svg viewBox="0 0 220 190" width="220" height="190">
+  <defs><clipPath id="tclip"><path d="M92 44 h36 v54 l-18 32 -18-32 z"/></clipPath></defs>
+  <g id="pipG"><rect x="100" y="2" width="20" height="26" rx="5" fill="#2b3a4d" stroke="#43566e"/><rect x="105" y="26" width="10" height="12" fill="#43566e"/><path d="M107 38 h6 l-3 12 z" fill="#8ea3bd"/></g>
+  <ellipse id="drop" cx="110" cy="52" rx="3" ry="4" fill="#00e68a" opacity="0"/>
+  <rect x="88" y="30" width="44" height="14" rx="4" fill="#2b3a4d" stroke="#43566e"/>
+  <g clip-path="url(#tclip)"><g id="layers"></g><g id="bubbles"></g></g>
+  <path d="M92 44 h36 v54 l-18 32 -18-32 z" fill="none" stroke="#5a708c" stroke-width="2"/>
+  <text id="volTxt" x="150" y="80" fill="#8ea3bd" font-size="11">0 µL</text>
+  <text x="150" y="94" fill="#43566e" font-size="9">target ${st.total}</text>
+  <rect x="60" y="160" width="100" height="18" rx="6" fill="#1d2938" stroke="#2b3a4d"/>
+  <text x="110" y="173" fill="#43566e" font-size="9" text-anchor="middle">ice · 0 °C</text>
+ </svg>
+ <div class="reag" id="reag"></div>
+ <button class="pip-btn" data-act="piphold">💧 PIPETTE</button>
+ <div class="btn-row"><button class="btn sec" style="flex:1" data-act="pipreset">Reset component</button></div>`;
+}
+function drawTube(){
+ const st=curStep();if(!st||st.k!=='pip')return;
+ const g=document.getElementById('layers');if(!g)return;
+ const H=86,bottom=130;
+ let acc=0,html='';
+ st.list.forEach(([id])=>{
+  const v=S.run.pip[id]||0;if(!v)return;
+  const hh=Math.min(H-acc,(v/st.total)*H);
+  html+=`<rect x="88" y="${bottom-acc-hh}" width="44" height="${hh}" fill="${R[id].col}" opacity=".85"/>`;
+  acc+=hh;
+ });
+ g.innerHTML=html;
+ const tot=Object.values(S.run.pip).reduce((a,b)=>a+b,0);
+ const t=document.getElementById('volTxt');if(t)t.textContent=tot.toFixed(1)+' µL';
+}
+function drawReag(){
+ const st=curStep();if(!st||st.k!=='pip')return;
+ const w=document.getElementById('reag');if(!w)return;
+ w.innerHTML=st.list.map(([id,tg,tol])=>{
+  const v=S.run.pip[id]||0,t=tol*tolMult();
+  const ok=Math.abs(v-tg)<=t;
+  return `<button class="r-btn ${S.run.sel===id?'sel':''} ${ok?'ok':''}" data-act="sel" data-r="${id}">
+   <div class="r-dot" style="background:${R[id].col}"></div>
+   <div class="r-n">${R[id].n}</div>
+   <div class="r-v">${v.toFixed(1)} / ${tg}</div></button>`}).join('');
+}
+function progHTML(st){
+ const p=S.run.prog;
+ let rows,isCycler=!st.custom;
+ if(st.custom&&st.rows){rows=st.rows.map(([k,n,s])=>[k,n,s,st.ideal[k]])}
+ else{
+  rows=[['den','Denaturation','melt the double helix',95],
+        ['ann',st.two?'Annealing + extension':'Annealing','primers bind the template',st.ideal.ann],
+        ...(st.two?[]:[['ext','Extension','Taq builds the new strand',72]]),
+        ['cyc','Cycles','each cycle doubles the copies',st.ideal.cyc]];
+ }
+ const scores=rows.map(([k])=>{
+  if(p[k]===undefined)return 0.7;
+  const err=Math.abs(p[k]-st.ideal[k])/st.tol[k];
+  return err<=1?1:Math.max(0,1-(err-1)/2);
+ });
+ const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
+ const pct=Math.round(avg*100);
+ const col=s=>s>=.9?'var(--acc)':s>=.6?'var(--warn)':'var(--dan)';
+ return `${isCycler?cyclerSVG()+tempProfileSVG(p,st):''}
+  <div class="prog-score"><span>Program quality</span><b style="color:${col(avg)}">${pct}%</b></div>
+  <div style="width:100%">
+  ${rows.map(([k,n,s,ideal],i)=>{
+   const sc=scores[i],c=col(sc);
+   const cur=p[k]??ideal;
+   const diff=cur-ideal;
+   const unit=(k==='cyc'||k==='len'||k==='gc')?'':'°';
+   const hint=Math.abs(diff)<0.001?'✓ on target':diff>0?'↑ above target':'↓ below target';
+   return `<div class="prog-row" style="border-color:${c}55">
+    <div><div style="flex:1">
+      <div class="prog-l">${n}</div>
+      <div class="prog-sub">${s}</div>
+      <div class="prog-hint">target: ${ideal}${k==='cyc'?' cycles':unit?' '+unit:''} · <span style="color:${c}">${hint}</span></div>
+     </div>
+     <div class="stp">
+      <button data-act="prog" data-k="${k}" data-d="-1">−</button>
+      <div class="stp-v" style="color:${c}">${cur}${k==='cyc'?'':unit}</div>
+      <button data-act="prog" data-k="${k}" data-d="1">+</button>
+     </div></div>
+    <div class="prog-bar"><div class="prog-bar-fill" style="width:${sc*100}%;background:${c}"></div></div>
+   </div>`}).join('')}
+  </div>`;
+}
+function cyclerSVG(){
+ return `<svg viewBox="0 0 220 110" width="220" height="110">
+  <rect x="20" y="24" width="180" height="70" rx="8" fill="#1d2938" stroke="#43566e"/>
+  <rect x="20" y="14" width="180" height="14" rx="6" fill="#2b3a4d" stroke="#43566e"/>
+  <rect id="blockGlow" x="34" y="52" width="112" height="30" rx="4" fill="#243244"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${38+i*14}" y="56" width="9" height="22" rx="3" fill="${i===0?'#00e68a':'#33455c'}"/>`).join('')}
+  <rect x="154" y="52" width="40" height="20" rx="3" fill="#0b1420" stroke="#2b3a4d"/>
+  <text id="cycTemp" x="174" y="66" fill="#00e68a" font-size="11" text-anchor="middle">--°C</text>
+  <circle cx="164" cy="82" r="3" fill="#00e68a"/><circle cx="176" cy="82" r="3" fill="#ffb020"/>
+  <text x="110" y="106" fill="#43566e" font-size="9" text-anchor="middle">thermal cycler · 8 wells</text>
+ </svg>`;
+}
+function tempProfileSVG(p,st){
+ const W=320,H=88,pad=14;
+ const hasExt=!st.two;
+ const pts=[{t:p.den,x:0},{t:p.den,x:1},{t:p.ann,x:2},{t:p.ann,x:3}];
+ if(hasExt){pts.push({t:p.ext,x:4});pts.push({t:p.ext,x:5})}
+ pts.push({t:p.den,x:pts[pts.length-1].x+1});
+ const maxX=pts[pts.length-1].x;
+ const y=t=>H-pad-((t-45)/52)*(H-pad*2);
+ const x=xx=>pad+(xx/maxX)*(W-pad*2);
+ let d=`M${x(pts[0].x)},${y(pts[0].t)}`;
+ for(let i=1;i<pts.length;i++){
+  const prev=pts[i-1],cur=pts[i];
+  const midX=(x(prev.x)+x(cur.x))/2;
+  d+=` L${midX},${y(prev.t)} Q${x(cur.x)},${y(prev.t)} ${x(cur.x)},${y(cur.t)}`;
+ }
+ const labels=[];
+ labels.push({x:x(0.5),t:'den',y:y(p.den)-8});
+ labels.push({x:x(1.5),t:'anneal',y:y(p.ann)+14});
+ if(hasExt)labels.push({x:x(3.5),t:'extend',y:y(p.ext)+14});
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="margin:8px 0">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="#0d1622" rx="6"/>
+  <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#2b3a4d"/>
+  <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#2b3a4d"/>
+  <text x="${pad+2}" y="${pad+8}" fill="#43566e" font-size="8">95°</text>
+  <text x="${pad+2}" y="${H-pad-3}" fill="#43566e" font-size="8">50°</text>
+  <path d="${d}" fill="none" stroke="#ffb020" stroke-width="2" stroke-linejoin="round"/>
+  ${labels.map(l=>`<text x="${l.x}" y="${l.y}" fill="#8ea3bd" font-size="8" text-anchor="middle">${l.t}</text>`).join('')}
+ </svg>`;
+}
+function runHTML(st){
+ if(st.machine==='thermal')return `${cyclerSVG()}
+  <svg viewBox="0 0 220 90" width="220" height="90" style="margin-top:6px">
+   <line x1="10" y1="80" x2="210" y2="80" stroke="#2b3a4d"/><line x1="10" y1="10" x2="10" y2="80" stroke="#2b3a4d"/>
+   <path id="tcurve" d="" fill="none" stroke="#ffb020" stroke-width="1.6"/>
+   <text x="14" y="18" fill="#43566e" font-size="8">95°</text><text x="14" y="76" fill="#43566e" font-size="8">55°</text>
+  </svg>${helixSVG()}
+  <div class="readout"><span>cycle <b id="roCyc">0/0</b></span><span>copies <b id="roCopy">1</b></span><span>phase <b id="roPh">—</b></span><span>left <b id="roLeft">—</b></span></div>`;
+ if(st.machine==='qpcr')return `${cyclerSVG()}
+  <svg viewBox="0 0 220 100" width="220" height="100" style="margin-top:6px">
+   <line x1="14" y1="86" x2="212" y2="86" stroke="#2b3a4d"/><line x1="14" y1="8" x2="14" y2="86" stroke="#2b3a4d"/>
+   <line id="thr" x1="14" y1="56" x2="212" y2="56" stroke="#4a8cff" stroke-dasharray="3 3"/>
+   <text x="180" y="52" fill="#4a8cff" font-size="8">threshold</text>
+   <path id="qcurve" d="" fill="none" stroke="#00e68a" stroke-width="1.8"/>
+   <text x="16" y="16" fill="#43566e" font-size="8">F</text>
+  </svg>
+  <div class="readout"><span>cycle <b id="roCyc">0</b></span><span>Ct <b id="roCt">—</b></span><span>left <b id="roLeft">—</b></span></div>`;
+ if(st.machine==='sequencer')return `${cyclerSVG()}
+  <svg viewBox="0 0 220 80" width="220" height="80" style="margin-top:6px">
+   <line x1="10" y1="70" x2="210" y2="70" stroke="#2b3a4d"/>
+   <path id="chromo" d="" fill="none" stroke="#00e68a" stroke-width="1.5"/>
+  </svg>
+  <div class="readout"><span>read <b id="roRead">0 nt</b></span><span>left <b id="roLeft">—</b></span></div>`;
+ return `<svg viewBox="0 0 200 150" width="200" height="150">
+   <path d="M84 18 h32 v22 l26 74 a10 10 0 0 1 -9 14 h-66 a10 10 0 0 1 -9 -14 l26 -74 z" fill="#16202e" stroke="#5a708c" stroke-width="2"/>
+   <clipPath id="fclip"><path d="M84 40 h32 l26 74 a10 10 0 0 1 -9 14 h-66 a10 10 0 0 1 -9 -14 z"/></clipPath>
+   <g clip-path="url(#fclip)"><rect id="turb" x="50" y="70" width="100" height="60" fill="#c8a26a" opacity=".15"/><g id="bub"></g></g>
+   <rect x="80" y="10" width="40" height="10" rx="4" fill="#2b3a4d" stroke="#43566e"/>
+   <text x="100" y="145" fill="#43566e" font-size="9" text-anchor="middle">incubator 37 °C · 200 rpm</text>
+  </svg>
+  <div class="readout"><span>turbidity OD₆₀₀ <b id="roOD">0.02</b></span><span>cells/mL <b id="roCell">1e6</b></span><span>left <b id="roLeft">—</b></span></div>`;
+}
+function helixSVG(){
+ return `<svg viewBox="0 0 220 60" width="220" height="60">
+  <path id="h1" d="" fill="none" stroke="#00e68a" stroke-width="2"/>
+  <path id="h2" d="" fill="none" stroke="#4a8cff" stroke-width="2"/>
+  <g id="rungs"></g></svg>`;
+}
+function gelHTML(st){
+ const g=S.run.gel;
+ return `<svg viewBox="0 0 240 170" width="240" height="170">
+  <rect x="8" y="8" width="224" height="150" rx="6" fill="#0d1622" stroke="#43566e"/>
+  <rect x="16" y="20" width="208" height="126" rx="3" fill="#132030"/>
+  <text x="20" y="16" fill="#4a8cff" font-size="8">− cathode</text>
+  <text x="196" y="164" fill="#ff7b7b" font-size="8">+ anode</text>
+  ${[40,110,180].map(x=>`<rect x="${x-14}" y="24" width="28" height="6" rx="2" fill="#0a121c" stroke="#2b3a4d"/>`).join('')}
+  <text x="40" y="18" fill="#8ea3bd" font-size="7" text-anchor="middle">ladder</text>
+  <text x="110" y="18" fill="#8ea3bd" font-size="7" text-anchor="middle">sample</text>
+  <text x="180" y="18" fill="#8ea3bd" font-size="7" text-anchor="middle">control</text>
+  <g id="bands"></g><g id="ladLbl"></g>
+ </svg>
+ ${g.loaded?`<div class="bars">${[60,100,140].map(v=>`<button class="btn ${g.volt===v?'':'sec'}" data-act="volt" data-v="${v}">${v} V</button>`).join('')}</div>
+ <div class="hint-s">100 V is optimal. 140 V is faster, but the gel heats up.</div>`
+ :`<div class="hint-s">The wells are empty. Load the sample with the button below.</div>`}`;
+}
+function drawGel(){
+ const st=curStep();if(!st||st.k!=='gel')return;
+ const bg=document.getElementById('bands');if(!bg)return;
+ const g=S.run.gel,b=gelBands();
+ const p=g.t0?Math.min(1,(Date.now()-g.t0)/Math.max(1,(g.t1-g.t0))):(g.done?1:0);
+ const maxD=110,y0=30;
+ const pos=s=>y0+maxD*(1-(Math.log(s)-Math.log(80))/(Math.log(2000)-Math.log(80)))*p;
+ let h='';
+ const lad=[100,200,400,700,1000,1500];
+ lad.forEach(s=>{h+=`<rect x="26" y="${pos(s)}" width="28" height="3" rx="1.5" fill="#8ea3bd" opacity=".75"/>`});
+ let lbl='';
+ if(p>.95)lad.forEach(s=>{lbl+=`<text x="58" y="${pos(s)+3}" fill="#43566e" font-size="7">${s}</text>`});
+ const ll=document.getElementById('ladLbl');if(ll)ll.innerHTML=lbl;
+ if(g.loaded&&!b.noProduct){
+  const op=b.faint?.3:.95,w=b.smear?34:28;
+  h+=`<rect x="${110-w/2}" y="${pos(st.size)}" width="${w}" height="${b.smear?6:3.5}" rx="1.5" fill="#00e68a" opacity="${op}" filter="url(#f)"/>`;
+  if(b.extra)h+=`<rect x="96" y="${pos(280)}" width="28" height="3" rx="1.5" fill="#00e68a" opacity=".55"/><rect x="96" y="${pos(1300)}" width="28" height="3" rx="1.5" fill="#00e68a" opacity=".4"/>`;
+  h+=`<rect x="166" y="${pos(st.size)}" width="28" height="3" rx="1.5" fill="#00e68a" opacity=".9"/>`;
+ }
+ bg.innerHTML=`<defs><filter id="f"><feGaussianBlur stdDeviation="${b.smear?1.8:.3}"/></filter></defs>`+h;
+}
+function focusHTML(){
+ return `<svg viewBox="0 0 200 200" width="200" height="200">
+  <defs><clipPath id="fld"><circle cx="100" cy="100" r="86"/></clipPath>
+   <filter id="bl"><feGaussianBlur id="blv" stdDeviation="6"/></filter></defs>
+  <circle cx="100" cy="100" r="88" fill="#0d1622" stroke="#43566e" stroke-width="3"/>
+  <g clip-path="url(#fld)"><rect x="10" y="10" width="180" height="180" fill="#101c28"/><g id="cells" filter="url(#bl)"></g></g>
+  <text x="100" y="192" fill="#43566e" font-size="8" text-anchor="middle">objective ×400</text>
+ </svg>
+ <input type="range" min="0" max="100" value="${S.run.focus.v}" data-act="focus">
+ <div class="hint-s">turn the focus until the cell outlines are sharp</div>`;
+}
+function drawFocus(){
+ const st=curStep();if(!st||st.k!=='focus')return;
+ const f=S.run.focus,dev=Math.abs(f.v-f.target);
+ const b=document.getElementById('blv');if(b)b.setAttribute('stdDeviation',(dev/9).toFixed(2));
+ const c=document.getElementById('cells');if(!c||c.dataset.done)return;
+ let h='';const rnd=(s=>()=>((s=s*16807%2147483647)/2147483647))(42);
+ for(let i=0;i<26;i++){
+  const x=20+rnd()*160,y=20+rnd()*160,rx=8+rnd()*10,ry=6+rnd()*7,a=rnd()*180;
+  h+=`<g transform="translate(${x},${y}) rotate(${a})"><ellipse rx="${rx}" ry="${ry}" fill="#1f6f52" stroke="#00e68a" stroke-width="1"/><ellipse rx="${rx*.35}" ry="${ry*.4}" fill="#0b3b2a"/></g>`;
+ }
+ c.innerHTML=h;c.dataset.done='1';
+}
+function alignHTML(st){
+ ensureAlign(st);
+ const a=S.run.align;
+ const bioHint=S.staff.includes('bioinf');
+ return `<div style="font-family:monospace;width:100%">
+  <div class="hint-s">Reference</div>
+  <div style="letter-spacing:2px;font-size:12px;color:var(--txt2);word-break:break-all">${a.ref}</div>
+  <div class="hint-s" style="margin-top:10px">Read — tap the differences</div>
+  <div style="letter-spacing:2px;font-size:12px;word-break:break-all" id="alignSample">
+   ${a.sample.split('').map((b,i)=>{
+     const isFound=a.found.includes(i);
+     const isMut=a.muts.some(m=>m.pos===i);
+     const hinted=bioHint&&isMut&&!isFound;
+     let cls='align-base';
+     if(isFound)cls+=' found';else if(hinted)cls+=' hint';
+     return `<span class="${cls}" data-act="alignClick" data-i="${i}">${b}</span>`}).join('')}
+  </div>
+  <div class="readout" style="margin-top:12px"><span>found <b>${a.found.length}/${a.muts.length}</b></span><span>errors <b>${a.errors}</b></span></div>
+  ${bioHint?`<div class="hint-s" style="color:var(--vio)">💻 The bioinformatician highlights suspicious positions</div>`:''}
+ </div>`;
+}
+function benchSVG(){
+ const lit=t=>has(t)?'#00e68a':'#33455c';
+ return `<div class="bench"><svg viewBox="0 0 320 96" width="100%" height="96">
+  <rect x="0" y="78" width="320" height="18" rx="4" fill="#1d2938"/>
+  <g><rect x="10" y="40" width="70" height="38" rx="5" fill="#16202e" stroke="#43566e"/><rect x="10" y="33" width="70" height="9" rx="4" fill="#2b3a4d"/><rect x="18" y="52" width="34" height="16" rx="3" fill="#243244"/><circle cx="66" cy="60" r="3" fill="${lit('pcr')}"/><text x="45" y="92" fill="#43566e" font-size="7" text-anchor="middle">PCR</text></g>
+  <g><rect x="92" y="46" width="66" height="32" rx="4" fill="#132030" stroke="#43566e"/><rect x="98" y="52" width="54" height="20" fill="#0d1622"/><circle cx="152" cy="42" r="3" fill="${lit('gel')}"/><text x="125" y="92" fill="#43566e" font-size="7" text-anchor="middle">gel</text></g>
+  <g><rect x="170" y="34" width="60" height="44" rx="5" fill="#16202e" stroke="#43566e"/><path d="M192 44 h12 v8 l9 20 a4 4 0 0 1 -4 5 h-22 a4 4 0 0 1 -4 -5 l9 -20 z" fill="#1d2938" stroke="#5a708c"/><path d="M186 66 h24 l4 8 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill="#c8a26a" opacity="${has('transform')?.6:.15}"/><circle cx="222" cy="40" r="3" fill="${lit('transform')}"/><text x="200" y="92" fill="#43566e" font-size="7" text-anchor="middle">incubator</text></g>
+  <g><rect x="244" y="66" width="46" height="12" rx="3" fill="#2b3a4d"/><rect x="262" y="34" width="10" height="30" rx="3" fill="#16202e" stroke="#43566e"/><rect x="258" y="28" width="18" height="8" rx="3" fill="#2b3a4d"/><circle cx="267" cy="60" r="4" fill="${lit('cells')}"/><text x="267" y="92" fill="#43566e" font-size="7" text-anchor="middle">microscope</text></g>
+ </svg></div>`;
+}
+
+function renderTech(){
+ const el=document.getElementById('s-tech');
+ let h=helix('Helix','Technologies unlock new protocols.');
+ if(S.research){const t=T(S.research.id);
+  h+=`<div class="card act"><div class="row"><div class="t-name">⏳ ${t.n}</div><div class="pill p-act" id="resLeft2">${short(S.research.end-Date.now())}</div></div>
+  <div class="t-desc">${t.edu}</div></div>`}
+ const brs=[...new Set(TECHS.map(t=>t.br))];
+ brs.forEach(br=>{
+  h+=`<div class="branch">${br}</div>`;
+  TECHS.filter(t=>t.br===br).forEach(t=>{
+   const done=has(t),chk=researchCheck(t.id),act=S.research?.id===t.id;
+   h+=`<div class="card ${done?'done':act?'act':chk.ok?'':'off'}">
+    <div class="row"><div class="t-name">${t.n}</div>
+     <div class="pill ${done?'p-done':act?'p-act':chk.ok?'p-ok':'p-lock'}">${done?'done':act?'in progress':chk.ok?'available':'locked'}</div></div>
+    <div class="t-desc">${t.edu}</div>
+    <div class="meta"><span>🧪 ${t.d}</span><span>💰 ${t.c}</span><span>⏱ ${t.t?short(t.t*1000*tmult()*researchSpeedMult(t.id)):'instant'}</span>${t.heat?`<span style="color:var(--warn)">👁 +${t.heat}</span>`:''}</div>
+    ${!done&&!act?`<button class="btn wide" data-act="res" data-id="${t.id}" ${chk.ok?'':'disabled'}>Research</button>`:''}
+    ${!chk.ok&&!done&&!act?`<div class="why">${chk.why}</div>`:''}
+   </div>`;
+  });
+ });
+ el.innerHTML=h;
+}
+
+function renderCon(){
+ const el=document.getElementById('s-con');
+ const av=CONS.filter(c=>!S.cons[c.id]&&c.tech.every(has));
+ const done=CONS.filter(c=>S.cons[c.id]);
+ let h=helix('Helix','Legal contracts earn reputation. Illegal ones bring fast money and regulator attention.');
+ if(S.res.heat>=70)h+=`<div class="card" style="border-color:var(--dan)"><div class="t-name">🚨 Attention ${Math.round(S.res.heat)}%</div><div class="t-desc">Get ready for an inspection.</div></div>`;
+ h+='<div class="h2">Available</div>';
+ if(!av.length)h+='<div class="empty"><div class="empty-ic">📭</div><div class="empty-tx">New orders will appear with new technologies</div></div>';
+ av.forEach(c=>{
+  h+=`<div class="card"><div class="row"><div class="t-name">${c.prod.ic} ${c.n}</div>
+   <div class="pill p-${c.type==='legal'?'leg':c.type==='gray'?'gray':'ill'}">${c.type==='legal'?'legal':c.type==='gray'?'gray area':'illegal'}</div></div>
+   <div class="t-desc">${c.d}</div>
+   ${c.ch.map((ch,i)=>`<button class="choice" data-act="con" data-id="${c.id}" data-c="${i}">${ch.t}
+     ${ch.task?`<div class="choice-task">🔬 Starts protocol: ${E(ch.task).n} (min quality ${ch.minQ}%)</div>`:''}
+     <div class="choice-r">${[ch.rew.d?`🧪+${ch.rew.d}`:'',ch.rew.c?`💰+${ch.rew.c}`:'',ch.rew.dirty?`💵+${ch.rew.dirty}`:'',ch.rew.rep?`⭐+${ch.rew.rep}`:'',ch.rew.selfBoost?'🧬 modification':''].filter(Boolean).join(' · ')}</div>
+     ${ch.heat?`<div class="choice-k">👁 attention ${ch.heat>0?'+':''}${ch.heat}</div>`:''}</button>`).join('')}
+  </div>`;
+ });
+ if(done.length){h+='<div class="h2">Completed</div>';
+  done.forEach(c=>h+=`<div class="card done"><div class="row"><div class="t-name">${c.prod.ic} ${c.n}</div><div class="pill p-done">✓</div></div></div>`)}
+ el.innerHTML=h;
+}
+
+function renderYou(){
+ const el=document.getElementById('s-you');
+ const st=[['cog','Cognitive','🧠'],['end','Endurance','💪'],['imm','Immunity','🛡️'],['str','Stress res.','😌'],['cha','Charisma','✨']];
+ let h=helix('Helix','Modifications change more than just numbers.');
+ if(S.debuff)h+=`<div class="card" style="border-color:var(--dan)"><div class="t-name">⚠️ Side effect</div><div class="t-desc">Immune response: −15% data for ${short(S.debuff.until-Date.now())} more</div></div>`;
+ h+='<div class="h2">Stats</div><div class="stats">'+st.map(([k,n,ic])=>
+  `<div class="stat"><div class="stat-ic">${ic}</div><div class="stat-n">${n}</div><div class="stat-v">${Math.round(S.av[k])}</div></div>`).join('')+'</div>';
+ h+=`<div class="card" style="margin-top:8px"><div class="t-desc">
+  Data ×${dataMult().toFixed(2)} · Credits ×${crMult().toFixed(2)} · Pipette tolerance ×${tolMult().toFixed(2)} · Side-effect risk −${Math.round(S.av.imm/3)}%
+ </div></div>`;
+ h+='<div class="h2">Self-Experiments</div>';
+ MODS.forEach(m=>{
+  const own=S.mods.includes(m.id),ok=m.tech.every(has);
+  const risk=Math.max(.05,m.risk-S.av.imm/300);
+  h+=`<div class="card ${own?'done':ok?'':'off'}">
+   <div class="row"><div class="t-name">${m.ic} ${m.n}</div>${own?'<div class="pill p-done">applied</div>':''}</div>
+   <div class="t-desc">${m.edu}</div>
+   <div class="meta"><span>🧪 ${m.cost.d}</span><span>💰 ${m.cost.c}</span><span style="color:var(--warn)">👁 +${m.heat}</span><span style="color:var(--dan)">risk ${Math.round(risk*100)}%</span></div>
+   ${own?'':`<button class="btn wide" data-act="mod" data-id="${m.id}" ${ok&&S.res.d>=m.cost.d&&S.res.c>=m.cost.c?'':'disabled'}>Apply</button>`}
+   ${!ok?`<div class="why">🔒 ${m.tech.map(t=>T(t).n).join(', ')}</div>`:''}
+  </div>`;
+ });
+ el.innerHTML=h;
+}
+
+/* ============================================================
+   ТИК / АНИМАЦИЯ
+   ============================================================ */
+let last=0;
+function tick(){
+ const now=Date.now();
+ if(S.research&&now>=S.research.end){
+  const t=T(S.research.id);S.tech[t.id]='done';S.research=null;
+  S.res.heat=Math.min(100,S.res.heat+(t.heat||0));
+  note('✅ Researched: '+t.n);save();render();
+ }
+ if(S.debuff&&now>=S.debuff.until){S.debuff=null;note('The immune response has passed');save();render()}
+ if(S.res.heat>0){S.res.heat=Math.max(0,S.res.heat-0.008*(1+S.av.str/100))}
+ if(S.run){
+  const st=curStep();
+  if(st?.k==='gel'&&S.run.gel.t1&&now>=S.run.gel.t1&&!S.run.gel.done){
+   S.run.gel.done=true;save();render();
+  }
+  if(st?.k==='run'&&S.run.t1&&now>=S.run.t1){
+   const b=document.querySelector('[data-act="next"][disabled]');
+   if(b){b.disabled=false;b.textContent=S.run.step===E(S.run.id).steps.length-1?'Finish protocol ✓':'Next →'}
+  }
+ }
+ anim();
+ if(now-last>1000){last=now;
+  document.getElementById('rData').textContent=fmt(S.res.d);
+  document.getElementById('rCr').textContent=fmt(S.res.c);
+  document.getElementById('rRun').textContent=S.run?'protocol':S.research?short(S.research.end-Date.now()):'—';
+  const h=Math.round(S.res.heat);document.getElementById('heatV').textContent=h+'%';
+  const f=document.getElementById('heatF');f.style.width=h+'%';
+  f.style.background=h<35?'var(--acc)':h<70?'var(--warn)':'var(--dan)';
+  const a=document.getElementById('resLeft'),b=document.getElementById('resLeft2');
+  if(S.research){const s=short(S.research.end-now);if(a)a.textContent=s;if(b)b.textContent=s}
+  save();
+ }
+}
+function anim(){
+ if(!S.run||S.tab!=='lab')return;
+ const st=curStep();if(!st)return;
+ const now=Date.now();
+ if(st.k==='run'&&S.run.t1){
+  const total=S.run.t1-S.run.t0;
+  const frac=Math.max(0,Math.min(1,(now-S.run.t0)/total));
+  const left=Math.max(0,S.run.t1-now);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('roLeft',short(left));
+  if(st.machine==='thermal'){
+   const r=runPhaseAt(frac);
+   set('roCyc',r.cycle+'/'+S.run.prog.cyc);
+   set('roCopy',fmt(Math.pow(2,Math.min(r.cycle,30))));
+   set('roPh',{den:'denaturation',cool:'cooling',ann:'annealing',warm:'heating',ext:'extension'}[r.ph]);
+   const tp=document.getElementById('cycTemp');if(tp)tp.textContent=Math.round(r.temp)+'°C';
+   const gl=document.getElementById('blockGlow');
+   if(gl){const t=(r.temp-50)/48;gl.setAttribute('fill',`rgb(${Math.round(40+180*t)},${Math.round(50+40*(1-t))},${Math.round(70-40*t)})`)}
+   const cv=document.getElementById('tcurve');
+   if(cv){let d='';const N=160;
+    for(let i=0;i<=N*frac;i++){const f=i/N;const rr=runPhaseAt(f);
+     const x=10+200*f,y=80-((rr.temp-50)/48)*68;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+    cv.setAttribute('d',d)}
+   const h1=document.getElementById('h1'),h2=document.getElementById('h2'),rg=document.getElementById('rungs');
+   if(h1){
+    const open=r.ph==='den'?1:r.ph==='cool'?.5:0;
+    const grow=r.ph==='ext'?((frac*S.run.prog.cyc)%1-.78)/.22:0;
+    let d1='',d2='',rungs='';
+    for(let x=0;x<=200;x+=4){
+     const ph=x/22+now/420;
+     const amp=9*(1-open*.8);
+     const y1=30+Math.sin(ph)*amp-open*7,y2=30-Math.sin(ph)*amp+open*7;
+     d1+=(x?'L':'M')+(10+x)+' '+y1.toFixed(1);
+     d2+=(x?'L':'M')+(10+x)+' '+y2.toFixed(1);
+     if(x%16===0&&open<.6)rungs+=`<line x1="${10+x}" y1="${y1}" x2="${10+x}" y2="${y2}" stroke="${grow>0&&x<grow*200?'#00e68a':'#43566e'}" stroke-width="1.5"/>`;
+    }
+    h1.setAttribute('d',d1);h2.setAttribute('d',d2);rg.innerHTML=rungs;
+   }
+  }
+  if(st.machine==='qpcr'){
+   const cyc=Math.floor(frac*(S.run.prog.cyc||40));
+   const q=S.run.sc[0]??.8,ct=Math.round(34-q*16);
+   set('roCyc',cyc);set('roCt',cyc>=ct?ct:'—');
+   const tp=document.getElementById('cycTemp');if(tp)tp.textContent=(frac%0.05<.025?95:60)+'°C';
+   const cv=document.getElementById('qcurve');
+   if(cv){let d='';const N=S.run.prog.cyc||40;
+    for(let i=0;i<=cyc;i++){const F=1/(1+Math.exp(-(i-ct)/2.1));
+     const x=14+(198*i/N),y=86-F*74;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+    cv.setAttribute('d',d)}
+  }
+  if(st.machine==='sequencer'){
+   set('roRead',Math.floor(frac*600)+' nt');
+   const cv=document.getElementById('chromo');
+   if(cv){
+    const pseudo=i=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
+    let d='';const N=200;
+    for(let i=0;i<=N*frac;i++){
+     const f=i/N,x=10+200*f,y=55-(pseudo(i)*30+Math.sin(f*40)*8);
+     d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    cv.setAttribute('d',d);
+   }
+  }
+  if(st.machine==='incub'){
+   const od=(0.02*Math.pow(60,frac)).toFixed(2);
+   set('roOD',od);set('roCell',(1e6*Math.pow(200,frac)).toExponential(1));
+   const t=document.getElementById('turb');if(t)t.setAttribute('opacity',(.12+frac*.6).toFixed(2));
+   const b=document.getElementById('bub');
+   if(b&&Math.random()<.25){
+    const x=70+Math.random()*60;
+    b.innerHTML+=`<circle class="bub" cx="${x}" cy="120" r="${1.5+Math.random()*2}" fill="#ffe08a" opacity=".7"/>`;
+    if(b.childNodes.length>14)b.removeChild(b.firstChild);
+   }
+  }
+ }
+ if(st.k==='gel'&&S.run.gel.t0)drawGel();
+}
+
+/* ============================================================
+   СОБЫТИЯ / UI
+   ============================================================ */
+let holdT=null,holdI=null;
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-act="piphold"]');if(!b)return;
+ e.preventDefault();pipAdd(.5);flashDrop();
+ holdT=setTimeout(()=>{holdI=setInterval(()=>{pipAdd(.6);flashDrop()},60)},260);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>{
+ clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;save();
+}));
+function flashDrop(){
+ const d=document.getElementById('drop');if(!d)return;
+ d.setAttribute('opacity','1');
+ const col=R[S.run.sel]?.col||'#00e68a';d.setAttribute('fill',col);
+ d.setAttribute('cy','52');
+ setTimeout(()=>{d.setAttribute('cy','70');setTimeout(()=>d.setAttribute('opacity','0'),90)},40);
+}
+document.addEventListener('input',e=>{
+ const a=e.target.closest('[data-act="focus"]');if(a)focusSet(a.value);
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,id=b.dataset.id;
+ switch(a){
+  case 'tab':S.tab=b.dataset.tab;save();render();window.scrollTo(0,0);break;
+  case 'exp':startExp(id);break;
+  case 'abort':abortExp();break;
+  case 'sel':S.run.sel=b.dataset.r;drawReag();save();break;
+  case 'pipreset':S.run.pip[S.run.sel]=0;drawTube();drawReag();save();break;
+  case 'prog':progAdj(b.dataset.k,+b.dataset.d);break;
+  case 'run':beginRun();break;
+  case 'next':nextStep();break;
+  case 'gload':gelLoad();break;
+  case 'volt':gelVolt(+b.dataset.v);break;
+  case 'gstart':gelStart();break;
+  case 'res':research(id);break;
+  case 'con':acceptContract(id,+b.dataset.c);break;
+  case 'mod':applyMod(id);break;
+  case 'buy':buyUpg(id);break;
+  case 'hire':hireStaff(id);break;
+  case 'alignClick':alignClick(+b.dataset.i);break;
+  case 'toggleLocked':lockedOpen=!lockedOpen;render();break;
+  case 'close':closeM();render();break;
+  case 'settings':settings();break;
+  case 'demo':{
+   const wasOn=S.demo;S.demo=!S.demo;
+   const factor=S.demo&&!wasOn?0.1/0.33:(!S.demo&&wasOn)?3.3:1;
+   if(S.research){const remain=S.research.end-Date.now();if(remain>0)S.research.end=Date.now()+remain*factor}
+   if(S.run){
+    if(S.run.t1&&Date.now()<S.run.t1){const remain=S.run.t1-Date.now();S.run.t1=Date.now()+remain*factor}
+    if(S.run.gel&&S.run.gel.t1&&Date.now()<S.run.gel.t1){const remain=S.run.gel.t1-Date.now();S.run.gel.t1=Date.now()+remain*factor}
+   }
+   save();closeM();render();
+   note('Demo speed-up: '+(S.demo?'ON ×30':'off'));
+   break;
+  }
+  case 'wipe':localStorage.removeItem(KEY);S=DEF();save();closeM();render();note('New game');break;
+ }
+});
+function settings(){
+ modal(`<h3>⚙️ Settings</h3>
+  <p>Progress is stored locally in your browser.</p>
+  <button class="btn wide ${S.demo?'':'sec'}" data-act="demo">⏩ Demo speed-up ×30: ${S.demo?'ON':'off'}</button>
+  <p style="margin-top:8px">Speeds up research and instrument runs.</p>
+  <button class="btn dan wide" data-act="wipe">Reset progress</button>
+  <button class="btn sec wide" data-act="close">Close</button>`);
+}
+function helix(t,x){return `<div class="helix"><div class="helix-t">🤖 ${t}</div><div class="helix-x">${x}</div></div>`}
+function modal(h){document.getElementById('modal').innerHTML=h;document.getElementById('ov').classList.add('on')}
+function closeM(){document.getElementById('ov').classList.remove('on')}
+function note(m,k=''){
+ const c=document.getElementById('notes'),d=document.createElement('div');
+ d.className='note '+k;d.textContent=m;c.appendChild(d);
+ setTimeout(()=>d.remove(),3800);
+}
+function fmt(n){n=Math.round(n);
+ if(n>=1e9)return(n/1e9).toFixed(1)+'B';
+ if(n>=1e6)return(n/1e6).toFixed(1)+'M';
+ if(n>=1e4)return(n/1e3).toFixed(1)+'K';
+ return String(n)}
+function short(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);
+ if(s<60)return s+'s';const m=Math.floor(s/60);
+ if(m<60)return m+'m'+(s%60?' '+(s%60)+'s':'');
+ const h=Math.floor(m/60);return h+'h '+(m%60)+'m'}
+
+/* ---- СТАРТ ---- */
+load();
+if(!S.seen.intro){S.seen.intro=1;save();
+ setTimeout(()=>modal(`<h3>🧬 Garage, bench, ice</h3>
+ <p>You have a thermal cycler and a starter kit. Your first order: produce the <b>GFP</b> gene.</p>
+ <p>A 4-step protocol: <b>mix → program → run → gel</b>.</p>
+ <p>Tip: turn on <b>demo speed-up ×30</b> in ⚙️.</p>
+ <button class="btn wide" data-act="close">To the bench</button>`),350);
+}
+render();setInterval(tick,100);
+</script>
+</body>
+</html>
